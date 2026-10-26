@@ -9,19 +9,16 @@ const slides = [
   {
     title: "Showcase Your Creative Talent",
     subtitle: "Join thousands of artists making an impact with their work",
-    imageUrl: "https://images.unsplash.com/photo-1579546929662-711aa81148cf?auto=format&fit=crop&w=1470&q=80",
     overlay: "hero-overlay-showcase",
   },
   {
     title: "Connect With Global Clients",
     subtitle: "Expand your reach and grow your creative business",
-    imageUrl: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1469&q=80",
     overlay: "hero-overlay-connect",
   },
   {
     title: "Monetize Your Art",
     subtitle: "Turn your passion into a sustainable career",
-    imageUrl: "https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?auto=format&fit=crop&w=1470&q=80",
     overlay: "hero-overlay-earn",
   },
 ];
@@ -57,13 +54,6 @@ const AnimatedHeroSlider = forwardRef<HTMLElement, AnimatedHeroSliderProps>(
             aria-hidden="true"
             className={`absolute inset-0 transition-opacity duration-[var(--hero-crossfade)] ease-apple motion-reduce:transition-none ${index === currentSlide ? "opacity-100" : "opacity-0"}`}
           >
-            <img
-              src={item.imageUrl}
-              alt=""
-              loading={index === 0 ? "eager" : "lazy"}
-              decoding="async"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
             <div className={`absolute inset-0 ${item.overlay}`} />
           </div>
         ))}
@@ -82,7 +72,7 @@ const AnimatedHeroSlider = forwardRef<HTMLElement, AnimatedHeroSliderProps>(
             </div>
           </div>
         </div>
-        <div className="absolute inset-x-0 bottom-6 z-20 flex items-center justify-center gap-1">
+        <div className="group absolute inset-x-0 bottom-3 z-20 flex items-center justify-center gap-0">
           {slides.map((item, index) => (
             <Button
               key={item.title}
@@ -100,7 +90,7 @@ const AnimatedHeroSlider = forwardRef<HTMLElement, AnimatedHeroSliderProps>(
             variant="ghost"
             size="icon"
             aria-label={paused ? "Play slideshow" : "Pause slideshow"}
-            className="h-11 w-11 text-[hsl(var(--hero-foreground))] hover:bg-[hsl(var(--hero-foreground)/0.1)] hover:text-[hsl(var(--hero-foreground))]"
+            className="absolute left-[calc(50%+4.5rem)] h-11 w-11 text-[hsl(var(--hero-foreground))] opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 hover:bg-[hsl(var(--hero-foreground)/0.1)] hover:text-[hsl(var(--hero-foreground))]"
             onClick={() => setPaused((value) => !value)}
           >
             <span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span>
