@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "../_shared/timingSafe.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -106,8 +107,8 @@ serve(async (req) => {
       .map(b => b.toString(16).padStart(2, '0'))
       .join('');
 
-    if (expectedSignature !== razorpay_signature) {
-      console.error('Signature mismatch:', expectedSignature, razorpay_signature);
+    if (!timingSafeEqual(expectedSignature, String(razorpay_signature ?? ""))) {
+      console.error('Signature mismatch');
       return new Response(JSON.stringify({ success: false, error: 'Payment verification failed - invalid signature' }), {
         status: 200,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

@@ -1,6 +1,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { User, Session } from '@supabase/supabase-js';
+import { isPremiumActive } from "@/lib/premium";
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { identifyUser, resetAnalytics, track } from '@/lib/analytics';
@@ -48,7 +49,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [subscription, setSubscription] = useState<any | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const { toast } = useToast();
-  const isPremium = subscription?.is_active === true && subscription?.subscription_tier === 'pro';
+  const isPremium = isPremiumActive(subscription);
 
   const finishLoading = useCallback(() => {
     setLoading(false);

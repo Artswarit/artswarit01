@@ -69,17 +69,23 @@ Deno.serve(async (req) => {
     const [{ data: sub }, { data: profile }] = await Promise.all([
       admin
         .from("subscribers")
-        .select("is_active, subscription_tier")
+        .select("is_active, renew_at")
         .eq("user_id", userId)
         .maybeSingle(),
       admin.from("profiles").select("role").eq("id", userId).maybeSingle(),
     ]);
-    const isPro =
-      (sub?.is_active && sub?.subscription_tier) || profile?.role === "premium";
+    const subActive =
+      sub?.is_active === true &&
+      (sub?.renew_at == null || Date.parse(sub.renew_at) > Date.now());
+    const isPro = subActive || profile?.role === "premium";
     if (!isPro) return json({ error: "Pro subscription required", locked: true }, 403);
 
     const body: Body = await req.json().catch(() => ({}));
     const artistId = body.artist_id ?? userId;
+    if (artistId !== userId) {
+      const { data: isAdmin } = await admin.rpc("is_admin", { _user_id: userId });
+      if (isAdmin !== true) return json({ error: "Forbidden" }, 403);
+    }
     const days = Math.min(Math.max(body.days ?? 30, 7), 90);
 
     const projectId = Deno.env.get("POSTHOG_PROJECT_ID");

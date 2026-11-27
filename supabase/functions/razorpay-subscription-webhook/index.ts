@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "../_shared/timingSafe.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
 import { phCapture } from "../_shared/posthog.ts";
@@ -33,7 +34,7 @@ async function verifyWebhookSignature(
       .map(b => b.toString(16).padStart(2, '0'))
       .join('');
     
-    return computedSignature === signature;
+    return timingSafeEqual(computedSignature, signature);
   } catch (error) {
     console.error("Signature verification error:", error);
     return false;

@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "../_shared/timingSafe.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -138,7 +139,7 @@ serve(async (req) => {
       .map(b => b.toString(16).padStart(2, '0'))
       .join('');
 
-    if (expectedHex !== signature) {
+    if (!timingSafeEqual(expectedHex, signature)) {
       console.error('Webhook signature verification failed');
       return new Response(JSON.stringify({ error: 'Invalid signature' }), {
         status: 401,

@@ -9,7 +9,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
-    exclude: ['node_modules', 'dist', 'tests/**', 'src/lib/__tests__/**'],
+    exclude: ['node_modules', 'dist', 'tests/**', 'src/lib/__tests__/assignmentState.test.ts'],
   },
   resolve: {
     alias: { '@': path.resolve(__dirname, './src') },

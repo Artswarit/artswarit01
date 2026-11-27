@@ -182,6 +182,8 @@ const ArtworkCardModern: React.FC<ArtworkCardProps> = ({
             <div className="flex justify-end p-2 gap-2">
               <button
                 onClick={(e) => { e.stopPropagation(); if (onLike) onLike(); }}
+                aria-label={isLiked ? "Unlike artwork" : "Like artwork"}
+                aria-pressed={isLiked}
                 className={`rounded-full backdrop-blur px-2 py-1 bg-white/30 hover:bg-pink-200/70 text-pink-600 shadow-lg border-none transition flex items-center gap-1 ${isLiked ? "font-bold" : ""}`}
               >
                 <Heart size={16} className={isLiked ? "fill-current" : ""} />
@@ -190,6 +192,7 @@ const ArtworkCardModern: React.FC<ArtworkCardProps> = ({
               {downloadable && (
                 <button
                   onClick={(e) => { e.stopPropagation(); if (onDownload) onDownload(); }}
+                  aria-label="Download artwork"
                   className="rounded-full px-2 py-1 bg-white/40 hover:bg-white/70 text-blue-600 backdrop-blur transition shadow"
                 >
                   <Download size={16} />
@@ -197,6 +200,7 @@ const ArtworkCardModern: React.FC<ArtworkCardProps> = ({
               )}
               <button
                 onClick={(e) => { e.stopPropagation(); if (onViewFull) onViewFull(); }}
+                aria-label="View full artwork"
                 className="rounded-full px-2 py-1 bg-white/30 hover:bg-blue-300/80 text-blue-800 transition backdrop-blur shadow"
               >
                 <Eye size={16} />
