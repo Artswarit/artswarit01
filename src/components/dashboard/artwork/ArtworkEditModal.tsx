@@ -20,9 +20,9 @@ interface ArtworkEditModalProps {
 }
 
 const visibilityOptions = [
-  { id: "public", label: "Public - Visible to everyone" },
-  { id: "private", label: "Private - Only visible to you" },
-  { id: "followers", label: "Followers Only - Visible to your followers" },
+  { id: "public", label: "Public — visible to everyone" },
+  { id: "private", label: "Private — only visible to you" },
+  { id: "followers", label: "Followers only — visible to your followers" },
 ];
 
 const ArtworkEditModal = ({ artwork, isOpen, onClose, onSave }: ArtworkEditModalProps) => {
@@ -176,7 +176,7 @@ const ArtworkEditModal = ({ artwork, isOpen, onClose, onSave }: ArtworkEditModal
             </div>
             <div>
               <DialogTitle className="text-xl sm:text-2xl font-medium tracking-tight">
-                Edit Artwork
+                Edit artwork
               </DialogTitle>
               <DialogDescription className="text-sm font-medium text-muted-foreground/80 mt-1">
                 Update your artwork details, visibility, and pricing
@@ -194,7 +194,7 @@ const ArtworkEditModal = ({ artwork, isOpen, onClose, onSave }: ArtworkEditModal
                 alt={artwork?.title}
                 className="w-24 h-24 sm:w-28 sm:h-28 object-cover rounded-2xl shadow-md transition-transform duration-500 group-hover:scale-105"
               />
-              <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-black/10 group-hover:ring-primary/20 transition-all" />
+              <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-black/10 group-hover:ring-primary/20 transition-[box-shadow]" />
             </div>
             <div className="flex flex-col justify-center min-w-0">
               <h3 className="text-lg font-medium truncate text-foreground/90">{artwork?.title}</h3>
@@ -215,14 +215,14 @@ const ArtworkEditModal = ({ artwork, isOpen, onClose, onSave }: ArtworkEditModal
                 value={formData.title}
                 onChange={(e) => handleInputChange('title', e.target.value)}
                 placeholder="Artwork title"
-                className="h-14 rounded-2xl bg-muted/20 border-primary/10 focus:border-primary/30 focus:ring-4 focus:ring-primary/5 transition-all font-medium"
+                className="h-14 rounded-2xl bg-muted/20 border-primary/10 focus:border-primary/30 focus:ring-4 focus:ring-primary/5 transition-[box-shadow,background-color,border-color,color,fill,stroke] font-medium"
               />
             </div>
 
             <div className="space-y-2.5">
               <Label htmlFor="category" className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground ml-1">Category</Label>
               <Select value={formData.category} onValueChange={(value) => handleInputChange('category', value)}>
-                <SelectTrigger className="h-14 rounded-2xl bg-muted/20 border-primary/10 focus:border-primary/30 focus:ring-4 focus:ring-primary/5 transition-all font-medium">
+                <SelectTrigger className="h-14 rounded-2xl bg-muted/20 border-primary/10 focus:border-primary/30 focus:ring-4 focus:ring-primary/5 transition-[box-shadow,background-color,border-color,color,fill,stroke] font-medium">
                   <SelectValue placeholder="Select category" />
                 </SelectTrigger>
                 <SelectContent className="rounded-2xl border-primary/10 shadow-xl backdrop-blur-xl">
@@ -245,22 +245,22 @@ const ArtworkEditModal = ({ artwork, isOpen, onClose, onSave }: ArtworkEditModal
               onChange={(e) => handleInputChange('description', e.target.value)}
               placeholder="Describe your artwork..."
               rows={4}
-              className="rounded-2xl bg-muted/20 border-primary/10 focus:border-primary/30 focus:ring-4 focus:ring-primary/5 transition-all font-medium resize-none p-4"
+              className="rounded-2xl bg-muted/20 border-primary/10 focus:border-primary/30 focus:ring-4 focus:ring-primary/5 transition-[box-shadow,background-color,border-color,color,fill,stroke] font-medium resize-none p-4"
             />
           </div>
 
           {/* Visibility & Pricing Section */}
           <div className="space-y-6 p-6 bg-primary/5 rounded-[2rem] border border-primary/10 shadow-sm">
             <div>
-              <h3 className="text-sm font-medium uppercase tracking-[0.07em] text-foreground">Visibility & Pricing</h3>
+              <h3 className="text-sm font-medium uppercase tracking-[0.07em] text-foreground">Visibility and pricing</h3>
               <p className="text-xs font-medium text-muted-foreground mt-1">Set who can see your artwork and how they can access it</p>
             </div>
 
             {/* Visibility */}
             <div className="space-y-2.5">
-              <Label className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/70 ml-1">Visibility</Label>
+              <Label htmlFor="visibility" className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/70 ml-1">Visibility</Label>
               <Select value={formData.visibility} onValueChange={(value) => handleInputChange('visibility', value)}>
-                <SelectTrigger className="h-14 rounded-2xl bg-background border-primary/10 focus:border-primary/30 focus:ring-4 focus:ring-primary/5 transition-all font-medium">
+                <SelectTrigger id="visibility" className="h-14 rounded-2xl bg-background border-primary/10 focus:border-primary/30 focus:ring-4 focus:ring-primary/5 transition-[box-shadow,background-color,border-color,color,fill,stroke] font-medium">
                   <SelectValue placeholder="Select visibility" />
                 </SelectTrigger>
                 <SelectContent className="rounded-2xl border-primary/10 shadow-xl backdrop-blur-xl">
@@ -273,8 +273,8 @@ const ArtworkEditModal = ({ artwork, isOpen, onClose, onSave }: ArtworkEditModal
 
             {/* Access Type */}
             <div className="space-y-3">
-              <Label className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/70 ml-1">Access Type</Label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <Label className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/70 ml-1" id="access-type-label">Access type</Label>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" role="radiogroup" aria-labelledby="access-type-label">
                 <button 
                   type="button"
                   className={`relative overflow-hidden rounded-2xl p-4 text-left transition-all hover:-translate-y-1 active:scale-95 min-h-[100px] border-2 shadow-sm ${
@@ -322,7 +322,7 @@ const ArtworkEditModal = ({ artwork, isOpen, onClose, onSave }: ArtworkEditModal
                   <Input
                     id="price"
                     type="number"
-                    className="pl-12 h-14 rounded-2xl bg-background border-primary/10 focus:border-primary/30 focus:ring-4 focus:ring-primary/5 transition-all font-medium text-lg"
+                    className="pl-12 h-14 rounded-2xl bg-background border-primary/10 focus:border-primary/30 focus:ring-4 focus:ring-primary/5 transition-[box-shadow,background-color,border-color,color,fill,stroke] font-medium text-lg tabular-nums"
                     value={formData.price}
                     onChange={(e) => handleInputChange('price', e.target.value)}
                     placeholder="0.00"
@@ -351,7 +351,7 @@ const ArtworkEditModal = ({ artwork, isOpen, onClose, onSave }: ArtworkEditModal
           {/* Pin to Profile */}
           <div className="flex items-center justify-between p-6 bg-primary/5 rounded-[2rem] border border-primary/10 shadow-sm">
             <div className="space-y-1">
-              <Label htmlFor="is_pinned" className="text-sm font-medium uppercase tracking-[0.07em] cursor-pointer">Pin to Profile</Label>
+              <Label htmlFor="is_pinned" className="text-sm font-medium uppercase tracking-[0.07em] cursor-pointer">Pin to profile</Label>
               <p className="text-[10px] font-bold text-primary uppercase tracking-[0.07em]">Feature on your profile</p>
             </div>
             <Switch
@@ -364,14 +364,14 @@ const ArtworkEditModal = ({ artwork, isOpen, onClose, onSave }: ArtworkEditModal
 
           {/* Tags */}
           <div className="space-y-4">
-            <Label className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground ml-1">Tags</Label>
+            <Label htmlFor="new-tag" className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground ml-1">Tags</Label>
             <div className="flex flex-wrap gap-3">
               {formData.tags.map((tag) => (
-                <Badge key={tag} variant="secondary" className="pl-4 pr-1.5 py-1.5 flex items-center gap-2 rounded-2xl bg-background border border-primary/10 text-primary shadow-sm hover:border-primary/30 transition-all group">
+                <Badge key={tag} variant="secondary" className="pl-4 pr-1.5 py-1.5 flex items-center gap-2 rounded-2xl bg-background border border-primary/10 text-primary shadow-sm hover:border-primary/30 transition-[background-color,border-color,color,fill,stroke] group">
                   <span className="text-xs font-medium uppercase tracking-wider">{tag}</span>
                   <button
                     onClick={() => removeTag(tag)}
-                    className="hover:bg-destructive/10 hover:text-destructive p-1.5 rounded-xl transition-all flex items-center justify-center min-w-[44px] min-h-[44px] active:scale-90"
+                    className="hover:bg-destructive/10 hover:text-destructive p-1.5 rounded-xl transition-[transform,background-color,border-color,color,fill,stroke] flex items-center justify-center min-w-[44px] min-h-[44px] active:scale-90"
                     type="button"
                     aria-label={`Remove ${tag} tag`}
                   >
@@ -382,10 +382,11 @@ const ArtworkEditModal = ({ artwork, isOpen, onClose, onSave }: ArtworkEditModal
             </div>
             <div className="flex gap-3">
               <Input
+                id="new-tag"
                 value={newTag}
                 onChange={(e) => setNewTag(e.target.value)}
-                placeholder="Add a tag..."
-                className="h-14 rounded-2xl bg-muted/20 border-primary/10 focus:border-primary/30 focus:ring-4 focus:ring-primary/5 transition-all font-medium"
+                placeholder="e.g. portrait"
+                className="h-14 rounded-2xl bg-muted/20 border-primary/10 focus:border-primary/30 focus:ring-4 focus:ring-primary/5 transition-[box-shadow,background-color,border-color,color,fill,stroke] font-medium"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
@@ -393,7 +394,7 @@ const ArtworkEditModal = ({ artwork, isOpen, onClose, onSave }: ArtworkEditModal
                   }
                 }}
               />
-              <Button type="button" onClick={addTag} size="icon" className="h-14 w-14 rounded-2xl shrink-0 shadow-lg shadow-primary/20 hover:shadow-primary/30 active:scale-95 transition-all" aria-label="Add item">
+              <Button type="button" onClick={addTag} size="icon" className="h-14 w-14 rounded-2xl shrink-0 shadow-lg shadow-primary/20 hover:shadow-primary/30 active:scale-95 transition-[transform,box-shadow]" aria-label="Add tag">
                 <Plus className="h-7 w-7" />
               </Button>
             </div>
@@ -401,12 +402,12 @@ const ArtworkEditModal = ({ artwork, isOpen, onClose, onSave }: ArtworkEditModal
 
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row justify-end gap-4 pt-6 border-t border-primary/10">
-            <Button variant="outline" onClick={onClose} disabled={saving} className="w-full sm:w-auto h-14 rounded-2xl sm:px-10 font-medium uppercase tracking-[0.07em] text-xs border-primary/10 hover:bg-primary/5 hover:border-primary/30 transition-all active:scale-95 order-2 sm:order-1">
+            <Button variant="outline" onClick={onClose} disabled={saving} className="w-full sm:w-auto h-14 rounded-2xl sm:px-10 font-medium uppercase tracking-[0.07em] text-xs border-primary/10 hover:bg-primary/5 hover:border-primary/30 transition-[transform,background-color,border-color,color,fill,stroke] active:scale-95 order-2 sm:order-1">
               Cancel
             </Button>
-            <Button onClick={handleSave} loading={saving} className="w-full sm:w-auto h-14 rounded-2xl sm:px-10 font-medium uppercase tracking-[0.07em] text-xs shadow-xl shadow-primary/20 hover:shadow-primary/30 active:scale-95 transition-all gap-3 order-1 sm:order-2">
+            <Button onClick={handleSave} loading={saving} className="w-full sm:w-auto h-14 rounded-2xl sm:px-10 font-medium uppercase tracking-[0.07em] text-xs shadow-xl shadow-primary/20 hover:shadow-primary/30 active:scale-95 transition-[transform,box-shadow] gap-3 order-1 sm:order-2">
               {!saving && <Save className="h-5 w-5" />}
-              {saving ? "Saving Changes..." : "Save Changes"}
+              {saving ? "Saving changes…" : "Save changes"}
             </Button>
           </div>
         </div>

@@ -12,7 +12,9 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      "inline-flex h-10 items-center justify-start rounded-md bg-muted p-1 text-muted-foreground w-full overflow-x-auto snap-x snap-mandatory",
+      // h-11 so each trigger is a 36px visual inside a 44px row; the
+      // hit-target pseudo-element takes every trigger to 44×44.
+      "inline-flex h-11 items-center justify-start rounded-md bg-muted p-1 text-muted-foreground w-full overflow-x-auto snap-x snap-mandatory",
       className
     )}
     {...props}
@@ -27,7 +29,11 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      "inline-flex items-center justify-center whitespace-normal sm:whitespace-nowrap break-words rounded-sm px-2 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-medium ring-offset-background transition-all duration-200 ease-apple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm min-w-0 snap-start",
+      // Tip 2: the trigger fills the list's 36px inner height, so 12px text
+      // reads 0.47 and 14px text 0.54. Tip 13: 16px sides is 2× the 8px.
+      // `transition-all` replaced by named properties, and the active chip
+      // takes the layered token shadow instead of Tailwind's single drop.
+      "hit-target-44 inline-flex h-full items-center justify-center whitespace-normal sm:whitespace-nowrap break-words rounded-sm px-4 text-xs sm:text-sm font-medium leading-[1.4] ring-offset-background transition-[background-color,color,box-shadow] duration-200 ease-apple hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-token-xs min-w-0 snap-start",
       className
     )}
     {...props}
@@ -42,7 +48,10 @@ const TabsContent = React.forwardRef<
   <TabsPrimitive.Content
     ref={ref}
     className={cn(
-      "mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0 data-[state=active]:animate-fade-in",
+      // Tabs are switched constantly and reachable from the arrow keys, so
+      // the panel shows on the next frame: the 500ms fade-in that used to
+      // run here fell behind the keys and only made people wait.
+      "mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0",
       className
     )}
     {...props}

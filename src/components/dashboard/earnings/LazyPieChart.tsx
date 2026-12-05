@@ -5,11 +5,16 @@ interface LazyPieChartProps {
   data: any[];
 }
 
-const COLORS = ['#8b5cf6', '#a855f7', '#d946ef', '#ec4899', '#f43f5e'];
+/**
+ * Slices are shades of one hue (tip 12) rather than a violet → rose rainbow,
+ * and each slice carries its own name on the chart so nothing has to be
+ * matched back to a colour key (cognitive load).
+ */
+const SLICE_OPACITY = [1, 0.78, 0.56, 0.38, 0.24];
 
 const LazyPieChart = ({ data }: LazyPieChartProps) => {
   const { format } = useCurrencyFormat();
-  
+
   return (
     <ResponsiveContainer width="100%" height="100%">
       <PieChart>
@@ -21,27 +26,34 @@ const LazyPieChart = ({ data }: LazyPieChartProps) => {
           cy="50%"
           innerRadius={60}
           outerRadius={100}
-          paddingAngle={5}
-          fill="#8b5cf6"
-          animationDuration={1500}
-          label={({ name, percent }) => `${(percent * 100).toFixed(0)}%`}
+          paddingAngle={2}
+          fill="hsl(var(--primary))"
+          animationDuration={600}
+          label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+          labelLine={{ stroke: "hsl(var(--border))" }}
         >
           {data.map((entry, index) => (
-            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+            <Cell
+              key={`cell-${index}`}
+              fill="hsl(var(--primary))"
+              fillOpacity={SLICE_OPACITY[index % SLICE_OPACITY.length]}
+              stroke="hsl(var(--card))"
+            />
           ))}
         </Pie>
-        <Tooltip 
-          contentStyle={{ 
-            borderRadius: "16px", 
-            border: "1px solid rgba(139, 92, 246, 0.1)",
-            boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.1)",
-            backgroundColor: "rgba(255, 255, 255, 0.95)",
-            backdropFilter: "blur(8px)",
-            padding: "12px 16px"
+        <Tooltip
+          contentStyle={{
+            borderRadius: "12px",
+            border: "1px solid hsl(var(--border))",
+            background: "hsl(var(--popover))",
+            color: "hsl(var(--popover-foreground))",
+            boxShadow: "var(--shadow-md)",
+            padding: "10px 14px",
+            fontSize: "12px",
           }}
-          labelStyle={{ fontWeight: 900, marginBottom: "4px", color: "#1a1a1a" }}
-          itemStyle={{ fontWeight: 700, fontSize: "12px" }}
-          formatter={(value) => [format(Number(value)), "Revenue"]} 
+          labelStyle={{ fontWeight: 600, marginBottom: "4px", color: "hsl(var(--popover-foreground))" }}
+          itemStyle={{ fontWeight: 500, fontSize: "12px", color: "hsl(var(--popover-foreground))" }}
+          formatter={(value) => [format(Number(value)), "Revenue"]}
         />
       </PieChart>
     </ResponsiveContainer>

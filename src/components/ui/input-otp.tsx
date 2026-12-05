@@ -39,7 +39,10 @@ const InputOTPSlot = React.forwardRef<
     <div
       ref={ref}
       className={cn(
-        "relative flex h-10 w-10 items-center justify-center border-y border-r border-input text-sm transition-all first:rounded-l-md first:border-l last:rounded-r-md",
+        // Tip 2: 16px × 1.4 = 22.4 in a 44px slot = 0.51, and 44px is also the
+        // touch minimum. `tabular-nums` keeps the digits from shifting width
+        // as they are typed. Named properties, not `transition-all`.
+        "relative flex h-11 w-11 items-center justify-center border-y border-r border-input bg-card text-base tabular-nums transition-[box-shadow,border-color,background-color] duration-200 ease-apple first:rounded-l-md first:border-l last:rounded-r-md",
         isActive && "z-10 ring-2 ring-ring ring-offset-background",
         className
       )}

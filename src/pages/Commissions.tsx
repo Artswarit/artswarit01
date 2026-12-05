@@ -15,20 +15,18 @@ const Commissions = () => {
           </div>
           <div className="space-y-3">
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
-              Public Commissions: Coming Soon
+              Public commissions are coming soon
             </h1>
             <p className="text-muted-foreground leading-relaxed">
-              A public marketplace for open commission requests is on the way.
-              In the meantime, you can already commission artists directly from
-              your dashboard or an artist's profile.
+              A public board for open commission requests is on the way. You can already commission artists from their profiles.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
             <Button asChild>
-              <Link to="/explore-artists">Browse Artists</Link>
+              <Link to="/explore-artists">Browse artists</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link to="/client-dashboard?tab=projects">My Projects</Link>
+              <Link to="/client-dashboard?tab=projects">My projects</Link>
             </Button>
           </div>
         </div>

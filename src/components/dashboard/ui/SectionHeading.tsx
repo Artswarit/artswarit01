@@ -33,23 +33,26 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
   return (
     <div
       className={cn(
-        "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between",
+        // Tip 15: a heading belongs to what's under it — much more space above
+        // than below. 32px above / 12px below, and nothing above the first one.
+        "mt-8 flex flex-col gap-2 first:mt-0 sm:flex-row sm:items-center sm:justify-between",
         className,
       )}
     >
       <div className="min-w-0">
         <div className="flex items-center gap-2">
-          {Icon ? <Icon className="size-icon-md shrink-0 text-muted-foreground" /> : null}
+          {Icon ? <Icon className="size-icon-lg shrink-0 text-muted-foreground" /> : null}
           <h2
             className={cn(
-              "font-semibold tracking-tight text-foreground truncate",
+              // Headings take a tighter line than body text (1.1–1.3).
+              "truncate font-semibold leading-tight tracking-tight text-foreground",
               size === "sm" ? "text-base" : "text-lg sm:text-xl",
             )}
           >
             {title}
           </h2>
           {meta ? (
-            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+            <span className="rounded-full bg-muted px-2 py-0.5 text-caption2 font-medium leading-none tabular-nums text-muted-foreground">
               {meta}
             </span>
           ) : null}

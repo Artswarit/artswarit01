@@ -63,6 +63,9 @@ export function MilestoneSubmissionDialog({
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const [agreed, setAgreed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // Peak-end rule: the flow ends on a screen naming what was sent and what
+  // happens next, instead of a toast that fades behind the dialog.
+  const [sent, setSent] = useState<{ files: number; final: boolean } | null>(null);
   // Per-file byte-level upload progress (key = file index, value = 0–100).
   const [progress, setProgress] = useState<Record<number, number>>({});
 
@@ -238,9 +241,8 @@ export function MilestoneSubmissionDialog({
         is_final: isFinalUpload,
         file_count: files.length,
       });
-      toast.success(isFinalUpload ? 'Final files uploaded successfully' : 'Milestone submitted for review');
+      setSent({ files: files.length, final: isFinalUpload });
       onSuccess();
-      onOpenChange(false);
       resetForm();
     } catch (error: any) {
       toast.error(error.message || 'Failed to submit milestone');
@@ -258,12 +260,46 @@ export function MilestoneSubmissionDialog({
     localStorage.removeItem(`milestone_draft_${milestone?.id}`);
   };
 
+  if (sent) {
+    return (
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) setSent(null);
+          onOpenChange(next);
+        }}
+      >
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{sent.final ? 'Final files uploaded' : 'Sent for review'}</DialogTitle>
+            <DialogDescription>
+              {sent.files} file{sent.files === 1 ? '' : 's'} {sent.final ? 'added to' : 'sent to the client for'} “{milestone.title}”.
+              {sent.final
+                ? ' The client can download them from the project at any time.'
+                : ` They have ${autoApproveDays} day${autoApproveDays === 1 ? '' : 's'} to approve or ask for changes; it approves automatically after that, and the payout is released.`}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              onClick={() => {
+                setSent(null);
+                onOpenChange(false);
+              }}
+            >
+              Back to the project
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {isFinalUpload ? 'Upload Final Files' : 'Submit Milestone for Review'}
+            {isFinalUpload ? 'Upload final files' : 'Send this milestone for review'}
           </DialogTitle>
           <DialogDescription>
             {isFinalUpload 
@@ -278,7 +314,7 @@ export function MilestoneSubmissionDialog({
           {!isFinalUpload && (
             <Alert variant="destructive" className="bg-destructive/10 border-destructive/30">
               <AlertTriangle className="h-5 w-5" />
-              <AlertTitle className="text-destructive">Important Reminder</AlertTitle>
+              <AlertTitle className="text-destructive">Before you upload</AlertTitle>
               <AlertDescription className="text-destructive/90 space-y-2">
                 <p>Funds are <strong>held in escrow</strong> — payout happens after client approval.</p>
                 <p>Do <strong>NOT</strong> upload full-quality or final files yet.</p>
@@ -295,10 +331,10 @@ export function MilestoneSubmissionDialog({
 
           {/* Notes */}
           <div className="space-y-2">
-            <Label htmlFor="notes">Notes (Optional)</Label>
+            <Label htmlFor="notes">Notes for the client (optional)</Label>
             <Textarea
               id="notes"
-              placeholder="Add any notes or comments about this submission..."
+              placeholder="e.g., Concept 2 uses the alternate colourway you asked for"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
@@ -307,7 +343,7 @@ export function MilestoneSubmissionDialog({
 
           {/* File Upload */}
           <div className="space-y-2">
-            <Label>Files</Label>
+            <Label htmlFor="submission-files">Files *</Label>
             <div
               className="border-2 border-dashed rounded-lg p-8 text-center cursor-pointer hover:border-primary/50 transition-colors"
               onClick={() => fileInputRef.current?.click()}
@@ -322,9 +358,10 @@ export function MilestoneSubmissionDialog({
             </div>
             <input
               ref={fileInputRef}
+              id="submission-files"
               type="file"
               multiple
-              className="hidden"
+              className="sr-only"
               onChange={handleFileSelect}
               accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.psd,.ai,.zip"
             />
@@ -333,7 +370,7 @@ export function MilestoneSubmissionDialog({
           {/* File List */}
           {files.length > 0 && (
             <div className="space-y-2">
-              <Label>Selected Files ({files.length})</Label>
+              <p className="text-sm font-medium">Selected files ({files.length})</p>
               <div className="space-y-2 max-h-40 overflow-y-auto">
                 {files.map((uploadedFile, index) => {
                   const pct = progress[index];
@@ -399,11 +436,15 @@ export function MilestoneSubmissionDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button 
-            onClick={handleSubmit} 
+          <Button
+            onClick={handleSubmit}
             disabled={submitting || (!isFinalUpload && !agreed) || files.length === 0}
+            loading={submitting}
+            loadingText="Uploading…"
           >
-            {submitting ? 'Uploading...' : isFinalUpload ? 'Upload Files' : 'Submit for Review'}
+            {isFinalUpload
+              ? `Upload ${files.length || ''} final file${files.length === 1 ? '' : 's'}`.replace('  ', ' ')
+              : 'Send for review'}
           </Button>
         </DialogFooter>
       </DialogContent>

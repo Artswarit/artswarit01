@@ -154,7 +154,7 @@ export const AttachmentInput = ({ onAttach, disabled }: AttachmentInputProps) =>
         size="icon"
         aria-label="Attach a file" onClick={() => fileInputRef.current?.click()}
         disabled={disabled || uploading}
-        className="shrink-0 h-11 w-11 sm:h-12 sm:w-12 rounded-xl"
+        className="shrink-0 h-11 w-11 rounded-xl"
       >
         {uploading ? (
           <Loader2 className="h-5 w-5 animate-spin" />
@@ -188,30 +188,34 @@ export const AttachmentPreview: React.FC<AttachmentPreviewProps> = ({
 
 
   return (
-    <div className="relative inline-flex items-center gap-2 p-2 bg-muted rounded-lg max-w-[200px]">
+    // Chip padding: 8px top/bottom, 16px on the trailing side (2x), 8px on the
+    // leading side because the thumbnail already reads as an edge.
+    <div className="relative inline-flex items-center gap-3 py-2 pl-2 pr-4 bg-muted rounded-md max-w-[220px]">
       {isImage ? (
         <img
           src={signedUrl || ""}
-          alt={attachment.name || "Attachment"}
-          className="h-10 w-10 object-cover rounded"
+          alt=""
+          className="h-10 w-10 shrink-0 object-cover rounded-sm"
         />
       ) : (
-        <div className="h-10 w-10 bg-background rounded flex items-center justify-center">
-          <FileText className="h-5 w-5 text-muted-foreground" />
+        <div className="h-10 w-10 shrink-0 bg-background rounded-sm flex items-center justify-center">
+          <FileText className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
         </div>
       )}
 
       <div className="flex-1 min-w-0">
-        <p className="text-xs font-medium truncate">{attachment.name || "Unnamed file"}</p>
-        <p className="text-xs text-muted-foreground">{formatFileSize(attachment.size || 0)}</p>
+        <p className="text-xs font-medium leading-[1.4] truncate">{attachment.name || "Unnamed file"}</p>
+        <p className="text-xs font-normal leading-[1.4] text-muted-foreground tabular-nums">
+          {formatFileSize(attachment.size || 0)}
+        </p>
       </div>
       <Button
         type="button"
         variant="ghost"
         size="icon"
-        className="h-8 w-8 absolute -top-3 -right-3 bg-destructive text-destructive-foreground rounded-full hover:bg-destructive/90 shadow-md border-2 border-background"
+        className="h-8 w-8 absolute -top-3 -right-3 bg-destructive text-destructive-foreground rounded-full hover:bg-destructive/90 shadow-token-sm border-2 border-background after:absolute after:content-[''] after:-inset-1.5 after:rounded-full"
         onClick={onRemove}
-       aria-label="Remove attachment">
+       aria-label={`Remove ${attachment.name || "attachment"}`}>
         <X className="h-4 w-4" />
       </Button>
     </div>
@@ -223,66 +227,116 @@ interface AttachmentDisplayProps {
   isOwnMessage?: boolean;
 }
 
+const formatFileSize = (bytes: number) => {
+  if (typeof bytes !== 'number' || isNaN(bytes)) return '0 B';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
+
+/**
+ * One received attachment.
+ *
+ * This is its own component because the signed-URL hook has to run per
+ * attachment and hooks cannot run inside a `.map()`. The previous version
+ * rendered `attachment.url` — the raw stored path — so every file in the
+ * private `message-attachments` bucket 403'd when opened, even though the
+ * upload preview signed it correctly.
+ *
+ * Until the signed URL resolves the control is inert rather than pointing at
+ * a URL that would fail: no href, aria-disabled, and clicks suppressed.
+ */
+const AttachmentDisplayItem = ({
+  attachment,
+  isOwnMessage,
+}: {
+  attachment: Attachment;
+  isOwnMessage: boolean;
+}) => {
+  const signedUrl = useSignedAttachmentUrl(attachment?.url);
+  const isImage = attachment?.type?.startsWith("image/");
+  const ready = Boolean(signedUrl);
+
+  const guard = (e: React.MouseEvent) => {
+    if (!ready) e.preventDefault();
+  };
+
+  if (!attachment) return null;
+
+  if (isImage) {
+    return (
+      <a
+        href={ready ? signedUrl : undefined}
+        onClick={guard}
+        aria-disabled={!ready}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="block"
+        aria-label={ready ? `Open image ${attachment.name || "attachment"}` : "Preparing image…"}
+      >
+        {ready ? (
+          <img
+            src={signedUrl}
+            alt={attachment.name || "Image attachment"}
+            className="max-w-[280px] sm:max-w-[400px] max-h-[300px] sm:max-h-[500px] rounded-xl object-cover cursor-pointer hover:opacity-90 transition-opacity duration-200 ease-[var(--ease-apple)] shadow-token-xs border border-border/20"
+          />
+        ) : (
+          <div
+            className="w-[280px] sm:w-[400px] h-[200px] rounded-xl bg-muted animate-pulse border border-border/20"
+            role="status"
+            aria-label="Preparing image"
+          />
+        )}
+      </a>
+    );
+  }
+
+  return (
+    <a
+      href={ready ? signedUrl : undefined}
+      onClick={guard}
+      aria-disabled={!ready}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`flex items-center gap-3 py-2.5 px-5 rounded-xl transition-colors duration-200 ease-[var(--ease-apple)] border border-border/20 max-w-[300px] sm:max-w-[400px] min-h-[44px] ${
+        !ready ? "opacity-70 cursor-default " : ""
+      }${
+        isOwnMessage
+          ? "bg-primary-foreground/15 hover:bg-primary-foreground/25 text-primary-foreground"
+          : "bg-background hover:bg-muted text-foreground"
+      }`}
+    >
+      <div className={`p-2 rounded-md shrink-0 ${isOwnMessage ? 'bg-primary-foreground/15' : 'bg-primary/5 text-primary'}`}>
+        <FileText className="h-5 w-5 shrink-0" aria-hidden="true" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium leading-[1.4] truncate">{attachment.name || "Unnamed file"}</p>
+        {/* Full opacity on the coloured bubble — white on --primary is
+            only 4.65:1 to begin with, so any fade drops under 4.5:1. */}
+        <p className={`text-xs font-normal leading-[1.4] tabular-nums ${isOwnMessage ? 'text-primary-foreground' : 'text-muted-foreground'}`}>
+          {formatFileSize(attachment.size || 0)}
+        </p>
+      </div>
+      <Download className={`h-4 w-4 shrink-0 ${isOwnMessage ? 'text-primary-foreground' : 'text-muted-foreground'}`} aria-hidden="true" />
+    </a>
+  );
+};
+
 export const AttachmentDisplay = ({
   attachments,
   isOwnMessage = false,
 }: AttachmentDisplayProps) => {
   if (!attachments || attachments.length === 0) return null;
 
-  const formatFileSize = (bytes: number) => {
-    if (typeof bytes !== 'number' || isNaN(bytes)) return '0 B';
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  };
-
   return (
     <div className="flex flex-col gap-2 mt-2">
-      {attachments.map((attachment, index) => {
-        if (!attachment) return null;
-        const isImage = attachment.type?.startsWith("image/");
-
-        if (isImage) {
-          return (
-            <a
-              key={index}
-              href={attachment.url || "#"}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block"
-            >
-              <img
-                src={attachment.url || ""}
-                alt={attachment.name || "Image attachment"}
-                className="max-w-[280px] sm:max-w-[400px] max-h-[300px] sm:max-h-[500px] rounded-2xl object-cover cursor-pointer hover:opacity-90 transition-opacity shadow-sm border border-border/10"
-              />
-            </a>
-          );
-        }
-
-        return (
-          <a
-            key={index}
-            href={attachment.url || "#"}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`flex items-center gap-3 p-3 rounded-2xl transition-all border border-border/10 max-w-[300px] sm:max-w-[400px] ${
-              isOwnMessage
-                ? "bg-primary-foreground/10 hover:bg-primary-foreground/20 text-primary-foreground"
-                : "bg-background hover:bg-muted"
-            }`}
-          >
-            <div className={`p-2 rounded-xl ${isOwnMessage ? 'bg-primary-foreground/10' : 'bg-primary/5 text-primary'}`}>
-              <FileText className="h-5 w-5 shrink-0" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold truncate">{attachment.name || "Unnamed file"}</p>
-              <p className="text-[10px] opacity-70 font-medium uppercase tracking-widest">{formatFileSize(attachment.size || 0)}</p>
-            </div>
-            <Download className="h-4 w-4 shrink-0 opacity-50" />
-          </a>
-        );
-      })}
+      {attachments.map((attachment, index) => (
+        <AttachmentDisplayItem
+          key={index}
+          attachment={attachment}
+          isOwnMessage={isOwnMessage}
+        />
+      ))}
     </div>
   );
 };

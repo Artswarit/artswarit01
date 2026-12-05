@@ -15,17 +15,17 @@ const RecentlyViewed = () => {
     <div className="container mx-auto px-4 py-4">
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-lg font-semibold flex items-center gap-2">
-          <Clock className="h-5 w-5 text-muted-foreground" />
-          Recently Viewed
+          <Clock className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+          Recently viewed
         </h2>
         <Button
           variant="ghost"
           size="sm"
           onClick={clearAll}
-          className="text-muted-foreground hover:text-foreground"
+          className="h-10 px-4 text-muted-foreground hover:text-foreground"
         >
-          <X className="h-4 w-4 mr-1" />
-          Clear All
+          <X className="h-4 w-4 mr-1.5" aria-hidden="true" />
+          Clear all
         </Button>
       </div>
 

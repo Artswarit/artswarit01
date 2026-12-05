@@ -15,31 +15,31 @@ const ApprovalPending = () => {
     switch (profile?.account_status || "pending") {
       case 'pending':
         return {
-          icon: <Clock className="h-12 w-12 text-amber-500 dark:text-amber-400" />,
-          title: 'Profile Under Review',
+          icon: <Clock className="h-12 w-12 text-muted-foreground" aria-hidden />,
+          title: 'Your profile is under review',
           description: 'Your artist profile is being reviewed by our team. This usually takes 24-48 hours.',
-          color: 'border-amber-500/30 bg-amber-500/5'
+          color: 'border-border bg-muted/40'
         };
       case 'needs_update':
         return {
-          icon: <AlertCircle className="h-12 w-12 text-orange-500" />,
-          title: 'Profile Needs Updates',
+          icon: <AlertCircle className="h-12 w-12 text-muted-foreground" aria-hidden />,
+          title: 'Your profile needs a few updates',
           description: 'Please update your profile based on the feedback and resubmit for review.',
-          color: 'border-orange-200 bg-orange-50'
+          color: 'border-border bg-muted/40'
         };
       case 'rejected':
         return {
-          icon: <AlertCircle className="h-12 w-12 text-red-500" />,
-          title: 'Profile Not Approved',
+          icon: <AlertCircle className="h-12 w-12 text-destructive" aria-hidden />,
+          title: 'Your profile was not approved',
           description: 'Your profile did not meet our requirements. Please review our guidelines and try again.',
-          color: 'border-red-200 bg-red-50'
+          color: 'border-destructive/30 bg-destructive/5'
         };
       default:
         return {
-          icon: <CheckCircle className="h-12 w-12 text-green-500" />,
-          title: 'Profile Approved',
+          icon: <CheckCircle className="h-12 w-12 text-primary" aria-hidden />,
+          title: 'Your profile is approved',
           description: 'Your profile has been approved! You can now access all features.',
-          color: 'border-green-200 bg-green-50'
+          color: 'border-primary/30 bg-accent/50'
         };
     }
   };
@@ -60,12 +60,12 @@ const ApprovalPending = () => {
         </CardHeader>
         <CardContent className="space-y-4">
           {(profile?.account_status || "pending") === "pending" && (
-            <div className="bg-white p-4 rounded-lg border">
+            <div className="bg-card p-4 rounded-lg border border-border">
               <div className="flex items-center gap-2 mb-2">
-                <Mail className="h-4 w-4 text-blue-500" />
-                <span className="text-sm font-medium">What happens next?</span>
+                <Mail className="h-4 w-4 text-muted-foreground" aria-hidden />
+                <span className="text-sm font-medium">What happens next</span>
               </div>
-              <ul className="text-sm text-gray-600 space-y-1">
+              <ul className="text-sm text-muted-foreground space-y-1">
                 <li>• Our team will review your profile and portfolio</li>
                 <li>• You'll receive an email notification once reviewed</li>
                 <li>• Check back here or look for updates in your email</li>
@@ -74,19 +74,19 @@ const ApprovalPending = () => {
           )}
 
           {(profile?.account_status || "pending") === "needs_update" && (
-            <div className="bg-white p-4 rounded-lg border">
+            <div className="bg-card p-4 rounded-lg border border-border">
               <div className="flex items-center gap-2 mb-2">
-                <AlertCircle className="h-4 w-4 text-orange-500" />
-                <span className="text-sm font-medium">Required Actions</span>
+                <AlertCircle className="h-4 w-4 text-muted-foreground" aria-hidden />
+                <span className="text-sm font-medium">What to fix</span>
               </div>
-              <ul className="text-sm text-gray-600 space-y-1">
+              <ul className="text-sm text-muted-foreground space-y-1">
                 <li>• Complete all required profile fields</li>
                 <li>• Add a professional profile picture</li>
                 <li>• Upload portfolio samples</li>
                 <li>• Write a compelling bio</li>
               </ul>
               <Button
-                className="w-full mt-3"
+                className="w-full mt-3 min-h-[44px]"
                 variant="outline"
                 onClick={() => {
                   const role = profile?.role;
@@ -94,29 +94,29 @@ const ApprovalPending = () => {
                   navigate(path);
                 }}
               >
-                Update Profile
+                Update your profile
               </Button>
             </div>
           )}
 
           {(profile?.account_status || "pending") === "rejected" && (
-            <div className="bg-white p-4 rounded-lg border">
+            <div className="bg-card p-4 rounded-lg border border-border">
               <div className="flex items-center gap-2 mb-2">
-                <AlertCircle className="h-4 w-4 text-red-500" />
-                <span className="text-sm font-medium">Guidelines</span>
+                <AlertCircle className="h-4 w-4 text-destructive" aria-hidden />
+                <span className="text-sm font-medium">Our guidelines</span>
               </div>
-              <ul className="text-sm text-gray-600 space-y-1">
+              <ul className="text-sm text-muted-foreground space-y-1">
                 <li>• Profile must be complete and professional</li>
                 <li>• Portfolio should showcase your best work</li>
                 <li>• Bio should be clear and engaging</li>
                 <li>• Images must be high quality and appropriate</li>
               </ul>
               <Button
-                className="w-full mt-3"
+                className="w-full mt-3 min-h-[44px]"
                 variant="outline"
                 onClick={() => navigate('/terms-of-service')}
               >
-                Review Guidelines
+                Read the guidelines
               </Button>
             </div>
           )}
@@ -125,9 +125,9 @@ const ApprovalPending = () => {
             <Button
               onClick={() => signOut()}
               variant="ghost"
-              className="w-full"
+              className="w-full min-h-[44px]"
             >
-              Sign Out
+              Sign out
             </Button>
           </div>
         </CardContent>

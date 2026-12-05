@@ -62,8 +62,14 @@ export const RetryableError: React.FC<RetryableErrorProps> = ({
       role="alert"
     >
       <AlertTriangle className={cn("text-destructive mb-3", s.icon)} aria-hidden />
-      <h3 className={cn("font-black tracking-tight text-foreground mb-1", s.title)}>{title}</h3>
-      <p className={cn("text-muted-foreground max-w-sm leading-relaxed", s.desc, onRetry && "mb-4")}>
+      <h3 className={cn("font-black tracking-tight text-foreground mb-2", s.title)}>{title}</h3>
+      <p
+        className={cn(
+          "text-muted-foreground max-w-sm leading-relaxed text-pretty",
+          s.desc,
+          onRetry && "mb-6",
+        )}
+      >
         {detail}
       </p>
       {onRetry ? (
@@ -72,7 +78,7 @@ export const RetryableError: React.FC<RetryableErrorProps> = ({
           size={size === "sm" ? "sm" : "default"}
           onClick={onRetry}
           disabled={loading}
-          className="gap-2"
+          className="gap-2 min-h-[44px]"
         >
           <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} aria-hidden />
           {retryLabel}

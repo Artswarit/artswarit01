@@ -60,25 +60,25 @@ const LiveStreaming = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50">
+    <div className="min-h-screen bg-background">
       <Navbar />
       
       <main className="container mx-auto px-4 py-8 pt-24">
-        <div className="space-y-8">
+        <div className="space-y-12">
           {/* Header */}
           <div className="text-center">
-            <h1 className="text-4xl font-bold text-foreground mb-4">Live Streaming</h1>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+            <h1 className="text-4xl font-bold text-foreground mb-4">Live streaming</h1>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
               Watch artists create in real-time and interact with the creative process
             </p>
             <div className="flex justify-center gap-4 mt-6">
-              <Button onClick={startStream} className="flex items-center gap-2">
+              <Button variant="outline" onClick={startStream} className="flex items-center gap-2 h-11 px-6">
                 <Video className="h-4 w-4" />
-                Start Streaming
+                Start streaming
               </Button>
               <Button variant="outline" className="flex items-center gap-2">
                 <Calendar className="h-4 w-4" />
-                Schedule Stream
+                Schedule stream
               </Button>
             </div>
           </div>
@@ -86,7 +86,7 @@ const LiveStreaming = () => {
           {/* Featured Live Stream */}
           {selectedStream && (
             <div className="space-y-4">
-              <h2 className="text-2xl font-bold">Live Now</h2>
+              <h2 className="text-2xl font-bold">Live now</h2>
               <div className="max-w-4xl mx-auto">
                 <LiveStreamPlayer
                   streamId={selectedStream.id}
@@ -106,18 +106,18 @@ const LiveStreaming = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Settings className="h-5 w-5" />
-                Stream Controls
+                Stream controls
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">Stream Title</label>
-                  <Input placeholder="Enter stream title..." />
+                  <label htmlFor="stream-title" className="text-sm font-medium">Stream title</label>
+                  <Input id="stream-title" placeholder="e.g. Inking a dragon, start to finish" />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">Category</label>
-                  <select className="w-full p-2 border rounded">
+                  <label htmlFor="stream-category" className="text-sm font-medium">Category</label>
+                  <select id="stream-category" className="w-full h-11 rounded-md border border-input bg-background px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
                     <option>Digital Art</option>
                     <option>Music</option>
                     <option>Photography</option>
@@ -125,22 +125,22 @@ const LiveStreaming = () => {
                   </select>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">Privacy</label>
-                  <select className="w-full p-2 border rounded">
+                  <label htmlFor="stream-privacy" className="text-sm font-medium">Privacy</label>
+                  <select id="stream-privacy" className="w-full h-11 rounded-md border border-input bg-background px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
                     <option>Public</option>
-                    <option>Followers Only</option>
-                    <option>Premium Only</option>
+                    <option>Followers only</option>
+                    <option>Premium only</option>
                   </select>
                 </div>
               </div>
               <div className="flex items-center gap-4 mt-4">
                 <Button className="flex items-center gap-2">
                   <Video className="h-4 w-4" />
-                  Go Live
+                  Go live
                 </Button>
                 <Button variant="outline" className="flex items-center gap-2">
                   <Mic className="h-4 w-4" />
-                  Audio Only
+                  Audio only
                 </Button>
                 <Button variant="outline" className="flex items-center gap-2">
                   <Share className="h-4 w-4" />
@@ -152,20 +152,20 @@ const LiveStreaming = () => {
 
           {/* Other Live Streams */}
           <div className="space-y-4">
-            <h2 className="text-2xl font-bold">Other Live Streams</h2>
+            <h2 className="text-2xl font-bold">Other live streams</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {activeStreams.slice(1).map((stream) => (
-                <Card key={stream.id} className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => setSelectedStream(stream)}>
+                <Card key={stream.id} className="hover:shadow-token-md transition-shadow cursor-pointer" onClick={() => setSelectedStream(stream)}>
                   <div className="relative">
                     <img loading="lazy" decoding="async" 
                       src={stream.thumbnail} 
                       alt={stream.title}
                       className="w-full h-48 object-cover rounded-t-lg"
                     />
-                    <Badge className="absolute top-2 left-2 bg-red-500">
-                      LIVE
+                    <Badge className="absolute top-2 left-2 bg-destructive text-destructive-foreground">
+                      Live
                     </Badge>
-                    <div className="absolute bottom-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs flex items-center gap-1">
+                    <div className="absolute bottom-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs flex items-center gap-1 tabular-nums">
                       <Users className="h-3 w-3" />
                       {stream.viewerCount}
                     </div>
@@ -186,10 +186,10 @@ const LiveStreaming = () => {
 
           {/* Upcoming Streams */}
           <div className="space-y-4">
-            <h2 className="text-2xl font-bold">Upcoming Streams</h2>
+            <h2 className="text-2xl font-bold">Upcoming streams</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {upcomingStreams.map((stream) => (
-                <Card key={stream.id} className="hover:shadow-md transition-shadow">
+                <Card key={stream.id} className="hover:shadow-token-md transition-shadow">
                   <div className="relative">
                     <img loading="lazy" decoding="async" 
                       src={stream.thumbnail} 
@@ -197,8 +197,8 @@ const LiveStreaming = () => {
                       className="w-full h-48 object-cover rounded-t-lg opacity-75"
                     />
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="bg-white/90 rounded-full p-4">
-                        <Calendar className="h-8 w-8 text-purple-600" />
+                      <div className="bg-background/90 rounded-full p-4">
+                        <Calendar className="h-8 w-8 text-primary" aria-hidden="true" />
                       </div>
                     </div>
                   </div>
@@ -214,7 +214,7 @@ const LiveStreaming = () => {
                       </div>
                     </div>
                     <Button className="w-full mt-3" variant="outline">
-                      Set Reminder
+                      Set reminder
                     </Button>
                   </CardContent>
                 </Card>
@@ -225,7 +225,7 @@ const LiveStreaming = () => {
           {/* Stream Categories */}
           <Card>
             <CardHeader>
-              <CardTitle>Popular Stream Categories</CardTitle>
+              <CardTitle>Popular stream categories</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

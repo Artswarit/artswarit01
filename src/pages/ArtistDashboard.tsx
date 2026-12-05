@@ -138,15 +138,17 @@ const ArtistDashboard = () => {
               <DashboardHeader
                 user={user}
                 profile={profile}
-                title="Artist Dashboard"
-                subtitle="Manage your projects, portfolio, and earnings in one place"
+                title="Artist dashboard"
+                subtitle="Manage your projects, portfolio and earnings in one place"
               />
               <ProfileCompletionBanner />
             </>
           )}
 
           <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-            <div className="sticky top-[calc(4rem+var(--safe-top,0px))] z-30 -mx-3 mb-6 hidden bg-background/85 px-3 py-2.5 backdrop-blur-xl sm:block sm:mb-8">
+            {/* Bleed must match the page gutter at every breakpoint, or a strip
+                of the content scrolling underneath shows beside the glass. */}
+            <div className="sticky top-[calc(4rem+var(--safe-top,0px))] sm:top-[calc(5rem+var(--safe-top,0px))] z-30 -mx-3 px-3 sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 xl:-mx-8 xl:px-8 mb-6 hidden liquid-glass py-2 sm:block sm:mb-8">
               <DashboardTabBar tabs={tabs} />
             </div>
 
@@ -223,11 +225,17 @@ const ArtistDashboard = () => {
                   {visitedTabs.has('account') && (
                     <TabErrorBoundary tabLabel="Account">
                       <Tabs defaultValue="profile_settings" className="w-full">
-                        <TabsList className="mb-8 p-1 bg-muted/40 rounded-xl overflow-x-auto w-full flex sm:grid sm:grid-cols-4 h-auto">
-                          <TabsTrigger value="profile_settings" className="rounded-lg shrink-0">Profile</TabsTrigger>
-                          <TabsTrigger value="earnings" className="rounded-lg shrink-0">Earnings</TabsTrigger>
-                          <TabsTrigger value="settings" className="rounded-lg shrink-0">Privacy</TabsTrigger>
-                          <TabsTrigger value="exclusive" className="rounded-lg shrink-0">Exclusive</TabsTrigger>
+                        {/* 44px minimum hit height, inner radius = outer − padding. */}
+                        {/* Sticky under whatever is above it, never behind it.
+                            The dashboard tab bar is `sm:block` only, so on a
+                            phone the offset is the header alone — adding its
+                            5.25rem there would park this row in mid-air with
+                            content scrolling visibly behind it. */}
+                        <TabsList className="sticky top-[calc(4rem+var(--safe-top,0px))] z-20 mb-8 flex h-auto w-full overflow-x-auto rounded-xl bg-muted/40 p-1 backdrop-blur-xl sm:top-[calc(5rem+var(--safe-top,0px)+4.25rem)] sm:grid sm:grid-cols-4">
+                          <TabsTrigger value="profile_settings" className="min-h-[44px] shrink-0 rounded-lg px-4 text-sm">Profile</TabsTrigger>
+                          <TabsTrigger value="earnings" className="min-h-[44px] shrink-0 rounded-lg px-4 text-sm">Earnings</TabsTrigger>
+                          <TabsTrigger value="settings" className="min-h-[44px] shrink-0 rounded-lg px-4 text-sm">Privacy</TabsTrigger>
+                          <TabsTrigger value="exclusive" className="min-h-[44px] shrink-0 rounded-lg px-4 text-sm">Exclusive</TabsTrigger>
                         </TabsList>
 
                         

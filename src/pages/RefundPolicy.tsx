@@ -14,10 +14,10 @@ const RefundPolicy = () => {
         <div className="container mx-auto px-4 sm:px-6 max-w-4xl">
 
           {/* Hero */}
-          <div className="text-center mb-12 sm:mb-16 space-y-4">
+          <div className="mb-12 sm:mb-16 space-y-4">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 text-xs font-bold uppercase tracking-widest mb-2">
               <RotateCcw className="h-4 w-4" />
-              Escrow-Protected Refunds
+              Escrow-protected refunds
             </div>
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 bg-clip-text text-transparent leading-tight">
               Refund & Cancellation Policy
@@ -25,7 +25,7 @@ const RefundPolicy = () => {
             <p className="text-sm text-muted-foreground">
               <strong>Effective Date:</strong> 1st March, 2026 · <strong>Last Updated:</strong> 27th February, 2026
             </p>
-            <p className="text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            <p className="text-base text-muted-foreground max-w-[68ch] leading-[1.5]">
               All refunds on Artswarit are processed in accordance with the Reserve Bank of India's Master Directions on Payment Aggregators (2026), including the mandatory Source-to-Source refund rule.
             </p>
           </div>
@@ -33,16 +33,16 @@ const RefundPolicy = () => {
           {/* Key Principle */}
           <Card className="mb-8 border-emerald-200 dark:border-emerald-900/40 shadow-lg overflow-hidden">
             <CardContent className="p-6 sm:p-10">
-              <div className="flex items-start gap-4 mb-6">
+              <div className="flex items-start gap-4 mb-4">
                 <div className="p-3 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 shrink-0">
                   <Shield className="h-6 w-6 text-emerald-600" />
                 </div>
                 <div>
-                  <h2 className="text-xl sm:text-2xl font-black tracking-tight mb-1">The Core Principle: Escrow Protection</h2>
-                  <p className="text-xs font-bold text-emerald-600 uppercase tracking-widest">Your Money is Protected From Day One</p>
+                  <h2 className="text-xl sm:text-2xl font-black tracking-tight mb-1">The core principle: escrow protection</h2>
+                  <p className="text-xs font-bold text-emerald-600 uppercase tracking-widest">Your money is protected from day one</p>
                 </div>
               </div>
-              <div className="space-y-4 text-sm text-muted-foreground leading-relaxed">
+              <div className="space-y-4 text-sm text-muted-foreground leading-[1.5] [&_p]:max-w-[68ch] [&_li]:max-w-[66ch]">
                 <p>
                   When you fund a milestone on Artswarit, your payment is <strong>not transferred to the artist immediately</strong>. Instead, it is held in a <strong>neutral escrow account</strong> managed through our PCI-DSS Level 1 compliant payment partner (Razorpay).
                 </p>
@@ -63,14 +63,14 @@ const RefundPolicy = () => {
           {/* Source-to-Source Refund */}
           <Card className="mb-6 border-blue-200 dark:border-blue-900/40 shadow-md">
             <CardContent className="p-6 sm:p-8">
-              <div className="flex items-start gap-3 mb-4">
+              <div className="flex items-start gap-3 mb-3">
                 <CreditCard className="h-5 w-5 text-blue-600 mt-1 shrink-0" />
                 <div>
-                  <h2 className="text-lg sm:text-xl font-black tracking-tight">1. Source-to-Source Refund Rule</h2>
+                  <h2 className="text-lg sm:text-xl font-black tracking-tight">1. Source-to-source refund rule</h2>
                   <p className="text-xs font-bold text-blue-600 uppercase tracking-widest mt-1">RBI Master Directions on PA/PG, 2026</p>
                 </div>
               </div>
-              <div className="space-y-4 text-sm text-muted-foreground leading-relaxed pl-8">
+              <div className="space-y-4 text-sm text-muted-foreground leading-[1.5] [&_p]:max-w-[68ch] [&_li]:max-w-[66ch] pl-8">
                 <p>
                   In compliance with the Reserve Bank of India's <strong>Source-to-Source refund mandate</strong>, all refunds on Artswarit are processed back to the <strong>original payment instrument</strong> used by the Client:
                 </p>
@@ -78,8 +78,8 @@ const RefundPolicy = () => {
                   <table className="w-full text-sm border-collapse">
                     <thead>
                       <tr className="border-b border-blue-200 dark:border-blue-800/30 bg-blue-50 dark:bg-blue-950/20">
-                        <th className="py-3 px-4 text-left font-bold text-foreground">Payment Method</th>
-                        <th className="py-3 px-4 text-left font-bold text-foreground">Refund Destination</th>
+                        <th className="py-3 px-4 text-left font-bold text-foreground">Payment method</th>
+                        <th className="py-3 px-4 text-left font-bold text-foreground">Refund destination</th>
                         <th className="py-3 px-4 text-left font-bold text-foreground">Timeline</th>
                       </tr>
                     </thead>
@@ -122,11 +122,11 @@ const RefundPolicy = () => {
           {/* 48-Hour Dispute Window */}
           <Card className="mb-6 border-amber-200 dark:border-amber-900/40 shadow-md">
             <CardContent className="p-6 sm:p-8">
-              <div className="flex items-start gap-3 mb-4">
+              <div className="flex items-start gap-3 mb-3">
                 <Clock className="h-5 w-5 text-amber-600 mt-1 shrink-0" />
-                <h2 className="text-lg sm:text-xl font-black tracking-tight">2. The 48-Hour Dispute Window</h2>
+                <h2 className="text-lg sm:text-xl font-black tracking-tight">2. The 48-hour dispute window</h2>
               </div>
-              <div className="space-y-4 text-sm text-muted-foreground leading-relaxed pl-8">
+              <div className="space-y-4 text-sm text-muted-foreground leading-[1.5] [&_p]:max-w-[68ch] [&_li]:max-w-[66ch] pl-8">
                 <p>
                   Every milestone on Artswarit includes a built-in <strong>48-hour dispute window</strong> that begins from the moment the Artist submits the milestone deliverable:
                 </p>
@@ -149,11 +149,11 @@ const RefundPolicy = () => {
           {/* When Refunds Are Issued */}
           <Card className="mb-6 border-primary/10 shadow-md">
             <CardContent className="p-6 sm:p-8">
-              <div className="flex items-start gap-3 mb-4">
+              <div className="flex items-start gap-3 mb-3">
                 <RotateCcw className="h-5 w-5 text-primary mt-1 shrink-0" />
-                <h2 className="text-lg sm:text-xl font-black tracking-tight">3. When Refunds Are Issued</h2>
+                <h2 className="text-lg sm:text-xl font-black tracking-tight">3. When refunds are issued</h2>
               </div>
-              <div className="space-y-3 text-sm text-muted-foreground leading-relaxed pl-8">
+              <div className="space-y-3 text-sm text-muted-foreground leading-[1.5] [&_p]:max-w-[68ch] [&_li]:max-w-[66ch] pl-8">
                 <p>A full or partial refund may be issued in the following scenarios:</p>
                 <ul className="list-disc pl-5 space-y-2">
                   <li><strong>Milestone not started:</strong> If the Artist has not begun work on a funded milestone, the Client may request a full refund. Approved within 24 hours.</li>
@@ -169,11 +169,11 @@ const RefundPolicy = () => {
           {/* When Refunds Are NOT Issued */}
           <Card className="mb-6 border-red-200 dark:border-red-900/40 shadow-md">
             <CardContent className="p-6 sm:p-8">
-              <div className="flex items-start gap-3 mb-4">
+              <div className="flex items-start gap-3 mb-3">
                 <Ban className="h-5 w-5 text-red-600 mt-1 shrink-0" />
-                <h2 className="text-lg sm:text-xl font-black tracking-tight">4. When Refunds Are NOT Issued</h2>
+                <h2 className="text-lg sm:text-xl font-black tracking-tight">4. When refunds are not issued</h2>
               </div>
-              <div className="space-y-3 text-sm text-muted-foreground leading-relaxed pl-8">
+              <div className="space-y-3 text-sm text-muted-foreground leading-[1.5] [&_p]:max-w-[68ch] [&_li]:max-w-[66ch] pl-8">
                 <ul className="list-disc pl-5 space-y-2">
                   <li><strong>Approved milestones:</strong> Once a Client approves a milestone (or the 48-hour window expires without dispute), the funds are considered earned by the Artist and are no longer refundable.</li>
                   <li><strong>Subjective dissatisfaction:</strong> "I changed my mind" or "I don't like the style" is not grounds for a refund if the deliverable meets the agreed-upon scope.</li>
@@ -187,11 +187,11 @@ const RefundPolicy = () => {
           {/* Dispute Resolution */}
           <Card className="mb-6 border-primary/10 shadow-md">
             <CardContent className="p-6 sm:p-8">
-              <div className="flex items-start gap-3 mb-4">
+              <div className="flex items-start gap-3 mb-3">
                 <Scale className="h-5 w-5 text-primary mt-1 shrink-0" />
-                <h2 className="text-lg sm:text-xl font-black tracking-tight">5. Dispute Resolution Process</h2>
+                <h2 className="text-lg sm:text-xl font-black tracking-tight">5. Dispute resolution process</h2>
               </div>
-              <div className="space-y-3 text-sm text-muted-foreground leading-relaxed pl-8">
+              <div className="space-y-3 text-sm text-muted-foreground leading-[1.5] [&_p]:max-w-[68ch] [&_li]:max-w-[66ch] pl-8">
                 <ol className="list-decimal pl-5 space-y-2">
                   <li><strong>Client raises a dispute</strong> within the 48-hour window via the project dashboard.</li>
                   <li><strong>Both parties submit evidence</strong> — the Client explains the issue; the Artist responds with supporting documentation.</li>
@@ -214,11 +214,11 @@ const RefundPolicy = () => {
           {/* How to Request */}
           <Card className="mb-6 border-primary/10 shadow-md">
             <CardContent className="p-6 sm:p-8">
-              <div className="flex items-start gap-3 mb-4">
+              <div className="flex items-start gap-3 mb-3">
                 <HelpCircle className="h-5 w-5 text-primary mt-1 shrink-0" />
-                <h2 className="text-lg sm:text-xl font-black tracking-tight">6. How to Request a Refund</h2>
+                <h2 className="text-lg sm:text-xl font-black tracking-tight">6. How to request a refund</h2>
               </div>
-              <div className="space-y-3 text-sm text-muted-foreground leading-relaxed pl-8">
+              <div className="space-y-3 text-sm text-muted-foreground leading-[1.5] [&_p]:max-w-[68ch] [&_li]:max-w-[66ch] pl-8">
                 <ol className="list-decimal pl-5 space-y-2">
                   <li>Navigate to the project in your <strong>Client Dashboard</strong>.</li>
                   <li>Click on the relevant milestone and select <strong>"Raise Dispute"</strong> or <strong>"Request Cancellation"</strong>.</li>
@@ -235,11 +235,11 @@ const RefundPolicy = () => {
           {/* Chargebacks */}
           <Card className="mb-6 border-amber-200 dark:border-amber-900/40 shadow-md">
             <CardContent className="p-6 sm:p-8">
-              <div className="flex items-start gap-3 mb-4">
+              <div className="flex items-start gap-3 mb-3">
                 <AlertCircle className="h-5 w-5 text-amber-600 mt-1 shrink-0" />
                 <h2 className="text-lg sm:text-xl font-black tracking-tight">7. Chargebacks</h2>
               </div>
-              <div className="space-y-3 text-sm text-muted-foreground leading-relaxed pl-8">
+              <div className="space-y-3 text-sm text-muted-foreground leading-[1.5] [&_p]:max-w-[68ch] [&_li]:max-w-[66ch] pl-8">
                 <p>
                   We strongly encourage Clients to use Artswarit's built-in dispute and refund process before initiating a chargeback with their bank or card issuer. Filing a chargeback without first attempting resolution through the Platform may result in suspension of your Artswarit account pending investigation.
                 </p>
@@ -251,11 +251,11 @@ const RefundPolicy = () => {
           </Card>
 
           {/* Footer */}
-          <div className="text-center space-y-3 pt-4">
+          <div className="space-y-3 pt-4">
             <p className="text-sm text-muted-foreground">
               For refund-related queries, please contact <a href="mailto:support@artswarit.com" className="text-primary font-semibold underline underline-offset-2">support@artswarit.com</a> or visit our <Link to="/contact-us" className="text-primary font-semibold underline underline-offset-2">Contact & Grievance Redressal</Link> page.
             </p>
-            <p className="text-xs text-muted-foreground/60">
+            <p className="text-xs text-muted-foreground">
               © 2026 Artswarit · Sole Proprietorship of Ashwareet Basu · All rights reserved.
             </p>
           </div>

@@ -66,22 +66,22 @@ const PremiumPanel = ({ onUpgrade }: Props) => {
   return (
     <div className="w-full space-y-8">
       {/* Hero Section */}
-      <Card className="relative overflow-hidden border-0 bg-gradient-to-br from-yellow-50 via-orange-50 to-amber-50">
-        <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/10 to-orange-500/10"></div>
-        <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-bl from-yellow-200/20 to-transparent rounded-full -translate-y-20 translate-x-20"></div>
+      <Card className="relative overflow-hidden border-0 bg-pro-muted">
+        <div className="absolute inset-0 bg-pro-gradient opacity-10"></div>
+        <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-bl from-pro-from/20 to-transparent rounded-full -translate-y-20 translate-x-20"></div>
         
         <CardHeader className="relative z-10 text-center pb-4">
           <CardTitle className="flex items-center justify-center gap-3 text-3xl font-bold mb-4">
             <div className="relative">
-              <Crown className="h-8 w-8 text-yellow-500" />
-              <Sparkles className="h-4 w-4 text-yellow-400 absolute -top-1 -right-1 animate-pulse" />
+              <Crown className="h-8 w-8 text-pro-from" />
+              <Sparkles className="h-4 w-4 text-pro-from absolute -top-1 -right-1 animate-pulse" />
             </div>
             <span>Unlock</span>
-            <span className="bg-gradient-to-r from-yellow-500 to-orange-500 text-transparent bg-clip-text text-left">
+            <span className="text-pro-gradient text-left">
               Premium Access
             </span>
           </CardTitle>
-          <p className="text-gray-600 text-lg max-w-2xl mx-auto">
+          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
             Get exclusive features, boost your visibility, and unlock premium client projects with our subscription plans.
           </p>
         </CardHeader>
@@ -90,13 +90,13 @@ const PremiumPanel = ({ onUpgrade }: Props) => {
           {/* Premium Features Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
             {premiumFeatures.map((feature, index) => (
-              <div key={index} className="bg-white/80 backdrop-blur-sm border border-white/60 rounded-xl p-4 text-center hover:bg-white/90 transition-all duration-200">
+              <div key={index} className="bg-white/80 backdrop-blur-sm border border-white/60 rounded-xl p-4 text-center hover:bg-white/90 transition-[background-color,border-color,color,fill,stroke] duration-200">
                 <div className="flex items-center justify-center gap-2 mb-2">
-                  <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" />
-                  <div className="text-yellow-600">{feature.icon}</div>
+                  <CheckCircle className="h-4 w-4 text-success flex-shrink-0" />
+                  <div className="text-pro-text">{feature.icon}</div>
                 </div>
-                <div className="text-sm font-semibold text-gray-800 mb-1">{feature.text}</div>
-                <div className="text-xs text-gray-600">{feature.description}</div>
+                <div className="text-sm font-semibold text-foreground mb-1">{feature.text}</div>
+                <div className="text-xs text-muted-foreground">{feature.description}</div>
               </div>
             ))}
           </div>
@@ -106,23 +106,23 @@ const PremiumPanel = ({ onUpgrade }: Props) => {
       {/* Pricing Plans */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
         {plans.map(plan => (
-          <Card key={plan.key} className={`relative overflow-hidden transition-all duration-300 hover:shadow-xl ${plan.popular ? 'border-yellow-400 ring-2 ring-yellow-400 shadow-lg scale-105' : 'border-gray-200 hover:border-yellow-300'}`}>
+          <Card key={plan.key} className={`relative overflow-hidden transition-all duration-300 hover:shadow-xl ${plan.popular ? 'border-pro-from ring-2 ring-pro-from shadow-token-md' : 'border-border hover:border-pro-from/60'}`}>
             {plan.popular && (
               <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 z-10">
-                <div className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-4 text-xs font-bold shadow-lg rounded-lg my-[2px] mx-[2px] py-[15px]">
-                  MOST POPULAR
+                <div className="bg-pro-gradient text-pro-foreground px-4 text-xs font-bold shadow-lg rounded-lg my-[2px] mx-[2px] py-[15px]">
+                  Most popular
                 </div>
               </div>
             )}
             
             <CardHeader className="text-center pb-4">
-              <CardTitle className="text-xl font-bold text-gray-800 py-[12px]">{plan.name}</CardTitle>
+              <CardTitle className="text-xl font-bold text-foreground py-[12px]">{plan.name}</CardTitle>
               <div className="space-y-2">
-                <div className="text-4xl font-extrabold text-yellow-600">{plan.price}</div>
-                <div className="text-sm text-gray-500">{plan.subline}</div>
-                <div className="text-xs text-gray-600 h-8">{plan.description}</div>
+                <div className="text-4xl font-extrabold text-pro-text">{plan.price}</div>
+                <div className="text-sm text-muted-foreground">{plan.subline}</div>
+                <div className="text-xs text-muted-foreground h-8">{plan.description}</div>
                 {plan.savings && (
-                  <div className="inline-block bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">
+                  <div className="inline-block bg-success-muted text-success-text px-3 py-1 rounded-full text-xs font-semibold">
                     {plan.savings}
                   </div>
                 )}
@@ -130,11 +130,16 @@ const PremiumPanel = ({ onUpgrade }: Props) => {
             </CardHeader>
 
             <CardContent className="pt-0">
-              <Button 
-                className={`w-full font-semibold py-3 transition-all duration-200 ${plan.popular ? 'bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white shadow-lg hover:shadow-xl' : 'bg-gradient-to-r from-yellow-400 to-orange-500 text-white hover:from-yellow-500 hover:to-orange-600'}`} 
+              {/* Von Restorff: one filled button per view. The other plans stay
+                  outlined so a single option stands out instead of three. */}
+              <Button
+                variant={plan.popular ? 'default' : 'outline'}
+                className={`w-full min-h-11 font-semibold py-3 transition-colors duration-200 ${plan.popular ? 'bg-pro-gradient bg-pro-gradient-hover text-pro-foreground shadow-token-md' : 'border-pro-from text-pro-text hover:bg-pro-muted'}`}
                 onClick={() => onUpgrade(plan.key)}
               >
-                {plan.key === 'lifetime' ? 'Get Lifetime Access' : 'Upgrade Now'}
+                {plan.key === 'lifetime'
+                  ? `Pay ${plan.price} once`
+                  : `Upgrade for ${plan.price}${plan.subline}`}
               </Button>
             </CardContent>
           </Card>
@@ -143,17 +148,17 @@ const PremiumPanel = ({ onUpgrade }: Props) => {
 
       {/* Trust Indicators */}
       <div className="text-center">
-        <div className="inline-flex items-center gap-6 text-sm text-gray-500 bg-white/60 backdrop-blur-sm border border-gray-200 rounded-full px-6 py-3">
+        <div className="inline-flex items-center gap-6 text-sm text-muted-foreground bg-white/60 backdrop-blur-sm border border-border rounded-full px-6 py-3">
           <div className="flex items-center gap-1">
-            <CheckCircle className="h-4 w-4 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-success" />
             <span>Cancel anytime</span>
           </div>
           <div className="flex items-center gap-1">
-            <CheckCircle className="h-4 w-4 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-success" />
             <span>Secure payments via Razorpay</span>
           </div>
           <div className="flex items-center gap-1">
-            <CheckCircle className="h-4 w-4 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-success" />
             <span>Instant activation</span>
           </div>
         </div>

@@ -49,17 +49,22 @@ export default {
 				success: {
 					DEFAULT: 'hsl(var(--success))',
 					foreground: 'hsl(var(--success-foreground))',
-					muted: 'hsl(var(--success-muted))'
+					muted: 'hsl(var(--success-muted))',
+					// Readable pairing for text on a -muted surface; DEFAULT stays
+					// tuned for fills, dots and borders.
+					text: 'hsl(var(--success-text))'
 				},
 				warning: {
 					DEFAULT: 'hsl(var(--warning))',
 					foreground: 'hsl(var(--warning-foreground))',
-					muted: 'hsl(var(--warning-muted))'
+					muted: 'hsl(var(--warning-muted))',
+					text: 'hsl(var(--warning-text))'
 				},
 				info: {
 					DEFAULT: 'hsl(var(--info))',
 					foreground: 'hsl(var(--info-foreground))',
-					muted: 'hsl(var(--info-muted))'
+					muted: 'hsl(var(--info-muted))',
+					text: 'hsl(var(--info-text))'
 				},
 				surface: {
 					DEFAULT: 'hsl(var(--surface))',
@@ -97,14 +102,28 @@ export default {
 					'purple-light': '#9575FF',
 					'purple-dark': '#5E35B1',
 					gray: '#F5F5F7',
-					black: '#333333'
+					// Tip 4: #333333 is channel-equal pure gray. Tinted toward
+					// blue (R−2, G 0, B +5) so it matches the rest of the scale.
+					black: '#313338'
 				},
 				/* Canonical brand tokens — prefer these over `artswarit.*` in new code */
 				brand: {
 					from: 'var(--brand-from)',
 					to: 'var(--brand-to)',
 					'from-dark': 'var(--brand-from-dark)',
-					'to-dark': 'var(--brand-to-dark)'
+					'to-dark': 'var(--brand-to-dark)',
+					// Text/icons on the brand gradient — white in both themes,
+					// because the gradient does not flip with the theme.
+					foreground: 'hsl(var(--brand-foreground))'
+				},
+				/* Premium / "Pro" gold. Was a raw yellow-400 -> orange-500
+				   literal repeated across the premium screens. */
+				pro: {
+					from: 'hsl(var(--pro-from))',
+					to: 'hsl(var(--pro-to))',
+					foreground: 'hsl(var(--pro-foreground))',
+					muted: 'hsl(var(--pro-muted))',
+					text: 'hsl(var(--pro-text))'
 				}
 			},
 			boxShadow: {

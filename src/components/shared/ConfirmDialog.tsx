@@ -30,8 +30,14 @@ export interface ConfirmDialogProps {
   onOpenChange: (open: boolean) => void;
   title: React.ReactNode;
   description?: React.ReactNode;
-  confirmLabel?: string;
+  /**
+   * Names the outcome, verb first ("Delete 3 files", "Decline project").
+   * Required on purpose: a bare "Confirm"/"OK" tells nobody what will happen.
+   */
+  confirmLabel: string;
   cancelLabel?: string;
+  /** Shown on the confirm button while the action runs, e.g. "Deleting…". */
+  loadingLabel?: string;
   destructive?: boolean;
   loading?: boolean;
   onConfirm: () => void | Promise<void>;
@@ -42,8 +48,9 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   onOpenChange,
   title,
   description,
-  confirmLabel = "Confirm",
+  confirmLabel,
   cancelLabel = "Cancel",
+  loadingLabel,
   destructive,
   loading: loadingProp,
   onConfirm,
@@ -71,20 +78,24 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             <AlertDialogDescription>{description}</AlertDialogDescription>
           ) : null}
         </AlertDialogHeader>
+        {/* Cancel and the confirm stay together, and Cancel takes the default
+            focus so Enter never fires a destructive action by accident. */}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={loading}>{cancelLabel}</AlertDialogCancel>
+          <AlertDialogCancel autoFocus disabled={loading} className="min-h-[44px]">
+            {cancelLabel}
+          </AlertDialogCancel>
           <AlertDialogAction
             onClick={handleConfirm}
             disabled={loading}
             className={cn(
-              destructive &&
-                buttonVariants({ variant: "destructive" }),
+              "min-h-[44px]",
+              destructive && buttonVariants({ variant: "destructive" }),
             )}
           >
             {loading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
-                Please wait
+                {loadingLabel ?? `${confirmLabel}…`}
               </>
             ) : (
               confirmLabel

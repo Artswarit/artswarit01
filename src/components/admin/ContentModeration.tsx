@@ -3,6 +3,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -58,10 +63,10 @@ function CountdownTimer({ flaggedAt }: { flaggedAt: string }) {
   const isUrgent = remaining < 3600000;
 
   if (isExpired) {
-    return <Badge className="bg-red-600 text-white border-red-700 animate-pulse font-mono text-xs">OVERDUE. REMOVE NOW</Badge>;
+    return <Badge className="bg-destructive text-destructive-foreground border-destructive animate-pulse tabular-nums text-xs">Overdue</Badge>;
   }
   return (
-    <Badge className={`font-mono text-xs border ${isUrgent ? 'bg-red-500/20 text-red-600 border-red-500/40 animate-pulse' : 'bg-amber-500/20 text-amber-600 border-amber-500/40'}`}>
+    <Badge className={`tabular-nums text-xs border ${isUrgent ? 'bg-destructive/10 text-destructive border-destructive/40 animate-pulse' : 'bg-warning-muted text-warning-text border-warning/40'}`}>
       <Clock className="h-3 w-3 mr-1" />
       {String(hours).padStart(2, '0')}:{String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}
     </Badge>
@@ -303,26 +308,26 @@ export default function ContentModeration() {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-red-100 dark:bg-red-900/30"><AlertTriangle className="h-5 w-5 text-red-600" /></div>
+            <div className="p-2 rounded-xl bg-destructive/10"><AlertTriangle className="h-5 w-5 text-destructive" /></div>
             <div>
-              <CardTitle className="text-xl font-bold">Priority Moderation Queue</CardTitle>
+              <CardTitle className="text-xl font-bold">Moderation queue</CardTitle>
               <CardDescription className="text-xs">Review and resolve reported user content across the platform.</CardDescription>
             </div>
           </div>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-3 gap-3 mb-6">
-            <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800/30 text-center space-y-1">
-              <p className="text-xl font-black text-red-600">{highPriority.length}</p>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-red-600">Urgent (&gt;2h)</p>
+            <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/25 text-center space-y-1">
+              <p className="text-xl font-black text-destructive tabular-nums leading-[1.2]">{highPriority.length}</p>
+              <p className="text-caption2 font-bold uppercase tracking-widest text-destructive">Urgent (&gt;2h)</p>
             </div>
-            <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/30 text-center space-y-1">
-              <p className="text-xl font-black text-amber-600">{pendingReports.length}</p>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-amber-600">Pending</p>
+            <div className="p-3 rounded-xl bg-warning-muted border border-warning/25 text-center space-y-1">
+              <p className="text-xl font-black text-warning tabular-nums leading-[1.2]">{pendingReports.length}</p>
+              <p className="text-caption2 font-bold uppercase tracking-widest text-warning">Pending</p>
             </div>
-            <div className="p-3 rounded-xl bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800/30 text-center space-y-1">
-              <p className="text-xl font-black text-green-600">{resolvedReports.length}</p>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-green-600">Actioned</p>
+            <div className="p-3 rounded-xl bg-success-muted border border-success/25 text-center space-y-1">
+              <p className="text-xl font-black text-success tabular-nums leading-[1.2]">{resolvedReports.length}</p>
+              <p className="text-caption2 font-bold uppercase tracking-widest text-success">Actioned</p>
             </div>
           </div>
 
@@ -330,20 +335,20 @@ export default function ContentModeration() {
           {highPriority.length > 0 && (
             <div className="mb-6">
               <div className="flex items-center gap-2 mb-3">
-                <Shield className="h-4 w-4 text-red-600" />
-                <h3 className="font-black text-sm text-red-600 uppercase tracking-wider">Urgent Queue</h3>
+                <Shield className="h-4 w-4 text-destructive" />
+                <h3 className="font-black text-sm text-destructive uppercase tracking-wider">Urgent</h3>
               </div>
               <div className="space-y-3">
                 {highPriority.map(r => (
-                  <Card key={r.id} className="border-l-4 border-l-red-500 border-red-200 dark:border-red-800/40 bg-red-50/50 dark:bg-red-950/10">
+                  <Card key={r.id} className="border-l-4 border-l-destructive border-destructive/25 bg-destructive/5">
                     <CardContent className="p-4">
                       <div className="flex flex-col sm:flex-row gap-4">
                         {r.artwork_image && <img loading="lazy" decoding="async" src={r.artwork_image} alt="" className="w-20 h-20 rounded-lg object-cover border shrink-0" />}
                         <div className="flex-1 min-w-0 space-y-1.5">
                           <div className="flex items-center gap-2 flex-wrap">
                             <h4 className="font-bold text-sm truncate">{r.artwork_title}</h4>
-                            {r.artwork_status === 'archived' && <Badge variant="outline" className="text-[10px] h-4 bg-red-100 text-red-600 border-red-200">ALREADY REMOVED</Badge>}
-                            <Badge className="bg-red-600 text-white border-0 text-[9px]">URGENT</Badge>
+                            {r.artwork_status === 'archived' && <Badge variant="outline" className="text-[10px] h-4 bg-destructive/10 text-destructive border-destructive/25">Already removed</Badge>}
+                            <Badge className="bg-destructive text-destructive-foreground border-0 text-[10px]">Urgent</Badge>
                             <CountdownTimer flaggedAt={r.created_at} />
                           </div>
                           <p className="text-xs text-muted-foreground line-clamp-2">{r.reason}</p>
@@ -363,17 +368,17 @@ export default function ContentModeration() {
           {/* Normal pending */}
           {pendingReports.filter(r => getUrgency(r) !== 'high').length > 0 && (
             <div className="mb-4">
-              <h3 className="font-bold text-sm text-muted-foreground mb-3">Pending Reports</h3>
+              <h3 className="font-bold text-sm text-muted-foreground mb-3">Pending reports</h3>
               <div className="space-y-3">
                 {pendingReports.filter(r => getUrgency(r) !== 'high').map(r => (
-                  <Card key={r.id} className="border-l-4 border-l-amber-400">
+                  <Card key={r.id} className="border-l-4 border-l-warning">
                     <CardContent className="p-4">
                       <div className="flex flex-col sm:flex-row gap-4">
                         {r.artwork_image && <img loading="lazy" decoding="async" src={r.artwork_image} alt="" className="w-16 h-16 rounded-lg object-cover border shrink-0" />}
                         <div className="flex-1 min-w-0 space-y-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <h4 className="font-bold text-sm truncate">{r.artwork_title}</h4>
-                            {r.artwork_status === 'archived' && <Badge variant="outline" className="text-[10px] h-4 bg-red-100 text-red-600 border-red-200">ALREADY REMOVED</Badge>}
+                            {r.artwork_status === 'archived' && <Badge variant="outline" className="text-[10px] h-4 bg-destructive/10 text-destructive border-destructive/25">Already removed</Badge>}
                             <CountdownTimer flaggedAt={r.created_at} />
                           </div>
                           <p className="text-xs text-muted-foreground line-clamp-1">{r.reason}</p>
@@ -391,15 +396,15 @@ export default function ContentModeration() {
           )}
 
           {pendingReports.length === 0 && (
-            <div className="text-center py-8 text-muted-foreground">
-              <Shield className="h-12 w-12 mx-auto mb-3 text-green-400" />
-              <p className="font-bold">All clear — no pending reports</p>
+            <div className="text-center py-10">
+              <Shield className="h-12 w-12 mx-auto mb-3 text-success" />
+              <p className="text-sm font-bold text-foreground">No pending reports</p><p className="mt-1 text-xs text-muted-foreground">Nothing is waiting on a moderation decision right now.</p>
             </div>
           )}
 
           {resolvedReports.length > 0 && (
             <div className="mt-6 pt-4 border-t">
-              <h3 className="font-bold text-sm text-muted-foreground mb-3">Recently Actioned</h3>
+              <h3 className="font-bold text-sm text-muted-foreground mb-3">Recently actioned</h3>
               <div className="space-y-2">
                 {resolvedReports.slice(0, 10).map(r => (
                   <div key={r.id} className="flex items-center gap-3 p-2 rounded-lg bg-muted/30 opacity-60">
@@ -407,10 +412,10 @@ export default function ContentModeration() {
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-bold truncate">{r.artwork_title}</p>
                       {r.artwork_status === 'archived' && (
-                        <Badge variant="outline" className="text-[10px] h-4 bg-red-100 text-red-600 border-red-200">Already Removed</Badge>
+                        <Badge variant="outline" className="text-[10px] h-4 bg-destructive/10 text-destructive border-destructive/25">Already removed</Badge>
                       )}
                     </div>
-                    <Badge className={r.status === 'resolved' ? 'bg-red-500/20 text-red-600' : 'bg-slate-500/20 text-slate-600'}>
+                    <Badge className={r.status === 'resolved' ? 'bg-destructive/10 text-destructive' : 'bg-muted text-muted-foreground'}>
                       {r.status === 'resolved' ? 'Removed' : 'Dismissed'}
                     </Badge>
                   </div>
@@ -425,7 +430,7 @@ export default function ContentModeration() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-3xl max-h-[95vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-2xl font-bold"><AlertTriangle className="h-6 w-6 text-red-600" /> Content Review</DialogTitle>
+            <DialogTitle className="flex items-center gap-2 text-2xl font-bold"><AlertTriangle className="h-6 w-6 text-destructive" /> Review reported artwork</DialogTitle>
             <DialogDescription className="text-base">Review flagged content. Removal hides artwork and notifies artist.</DialogDescription>
           </DialogHeader>
           {selectedReport && (
@@ -435,34 +440,61 @@ export default function ContentModeration() {
                   <img loading="lazy" decoding="async" 
                     src={selectedReport.artwork_image} 
                     alt="" 
-                    className="max-w-full max-h-[600px] object-contain transition-all duration-500 hover:scale-105" 
+                    className="max-w-full max-h-[600px] object-contain transition-[transform] duration-500 hover:scale-105" 
                   />
                 </div>
               )}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-muted/30 border">
                 <div><Label className="text-[10px] text-muted-foreground uppercase tracking-widest font-black">Artwork</Label><p className="font-bold text-sm truncate">{selectedReport.artwork_title}</p></div>
                 <div><Label className="text-[10px] text-muted-foreground uppercase tracking-widest font-black">Artist</Label><p className="font-bold text-sm truncate">{selectedReport.artist_name}</p></div>
-                <div><Label className="text-[10px] text-muted-foreground uppercase tracking-widest font-black">Reported By</Label><p className="font-bold text-sm truncate">{selectedReport.reporter_name}</p></div>
+                <div><Label className="text-[10px] text-muted-foreground uppercase tracking-widest font-black">Reported by</Label><p className="font-bold text-sm truncate">{selectedReport.reporter_name}</p></div>
                 <div><Label className="text-[10px] text-muted-foreground uppercase tracking-widest font-black">Timer</Label><div className="mt-1"><CountdownTimer flaggedAt={selectedReport.created_at} /></div></div>
               </div>
-              <div className="p-3 rounded-lg bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-800/30">
-                <Label className="text-[10px] text-red-600 uppercase tracking-widest font-bold">Report Reason</Label>
+              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/25">
+                <Label className="text-caption2 text-destructive uppercase tracking-widest font-bold">Why it was reported</Label>
                 <p className="text-sm mt-1 font-medium">{selectedReport.reason}</p>
                 {selectedReport.description && <p className="text-xs text-muted-foreground mt-1">{selectedReport.description}</p>}
               </div>
               {selectedReport.status === 'pending' && (
                 <div className="space-y-3 pt-3 border-t">
                   <div className="space-y-1.5">
-                    <Label className="font-bold text-xs">Admin Notes <span className="text-red-500">*</span></Label>
-                    <Textarea placeholder="Mandatory reason (audit log)..." value={reason} onChange={e => setReason(e.target.value)} rows={3} className="text-sm" />
-                    {!reason.trim() && <p className="text-[10px] text-red-500">Required for audit compliance.</p>}
+                    <Label className="font-bold text-xs">Why you are taking this action <span className="text-destructive">*</span></Label>
+                    <Textarea placeholder="Required — written to the audit log" value={reason} onChange={e => setReason(e.target.value)} rows={3} className="text-sm" />
+                    {!reason.trim() && <p className="text-caption2 text-destructive">Required before you can remove or dismiss.</p>}
                   </div>
-                  <div className="flex gap-2">
-                    <Button variant="destructive" className="flex-1" onClick={handleRemove} disabled={processing || !reason.trim()}>
-                      <Trash2 className="h-4 w-4 mr-1.5" /> Confirm Removal
-                    </Button>
-                    <Button variant="outline" className="flex-1" onClick={handleDismiss} disabled={processing || !reason.trim()}>
-                      Dismiss Report
+                  <div className="flex flex-col sm:flex-row items-stretch gap-2">
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          className="sm:mr-auto min-h-11 text-destructive hover:text-destructive hover:bg-destructive/10"
+                          disabled={processing || !reason.trim()}
+                        >
+                          <Trash2 className="h-4 w-4 mr-1.5" /> Remove artwork
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Remove &ldquo;{selectedReport.artwork_title}&rdquo;?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            The artwork is taken down from {selectedReport.artist_name}&rsquo;s profile, from search and from every
+                            feed it appears in, and the artist is notified. Your reason is written to the permanent audit log.
+                            This cannot be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Keep it up</AlertDialogCancel>
+                          <AlertDialogAction
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            onClick={handleRemove}
+                          >
+                            Remove artwork
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                    <Button className="min-h-11" onClick={handleDismiss} disabled={processing || !reason.trim()}>
+                      Dismiss report
                     </Button>
                   </div>
                 </div>

@@ -15,9 +15,9 @@ function timeAgo(iso: string) {
 export default function RecentActivityFeed() {
   const { data, isLoading } = useRecentActivity();
   const dotFor = (tone: string) => ({
-    ok: "bg-emerald-500",
-    warn: "bg-rose-500",
-    info: "bg-blue-500",
+    ok: "bg-success",
+    warn: "bg-destructive",
+    info: "bg-info",
     muted: "bg-muted-foreground/50",
   }[tone] || "bg-muted-foreground/50");
 
@@ -40,7 +40,7 @@ export default function RecentActivityFeed() {
               <span className={cn("h-1.5 w-1.5 rounded-full mt-1.5 shrink-0", dotFor(item.tone))} />
               <div className="min-w-0 flex-1">
                 <p className="text-sm truncate">{item.text}</p>
-                <p className="text-[11px] text-muted-foreground">{timeAgo(item.created_at)}</p>
+                <p className="text-caption2 text-muted-foreground">{timeAgo(item.created_at)}</p>
               </div>
             </li>
           ))}

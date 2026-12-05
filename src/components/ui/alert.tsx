@@ -38,7 +38,9 @@ const AlertTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <h5
     ref={ref}
-    className={cn("mb-1 font-medium leading-none tracking-tight", className)}
+    // Tip 6: a title takes 1.1–1.3, never `leading-none`. Tip 3: it is the
+    // one thing in the block that carries weight.
+    className={cn("mb-1 font-semibold leading-[1.3] tracking-tight", className)}
     {...props}
   />
 ))
@@ -50,7 +52,8 @@ const AlertDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("text-sm [&_p]:leading-relaxed", className)}
+    // Tip 6: body copy at 1.5.
+    className={cn("text-sm leading-[1.5] [&_p]:leading-[1.5]", className)}
     {...props}
   />
 ))

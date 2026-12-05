@@ -18,7 +18,7 @@ export default function RevenueTrendChart() {
         {kpis && (
           <div className="text-right">
             <div className="font-semibold">{format(kpis.revenue.value)}</div>
-            <div className={`text-xs font-semibold ${kpis.revenue.delta >= 0 ? "text-emerald-500" : "text-rose-500"}`}>
+            <div className={`text-xs font-semibold ${kpis.revenue.delta >= 0 ? "text-success" : "text-destructive"}`}>
               {kpis.revenue.delta >= 0 ? "+" : ""}{kpis.revenue.delta.toFixed(1)}%
             </div>
           </div>

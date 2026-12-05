@@ -15,20 +15,18 @@ const Merchandise = () => {
           </div>
           <div className="space-y-3">
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
-              Merchandise: Coming Soon
+              Merchandise is coming soon
             </h1>
             <p className="text-muted-foreground leading-relaxed">
-              We're building a curated marketplace for artist-designed merchandise.
-              Check back soon to shop limited-edition prints, apparel, and collectibles
-              from creators on Artswarit.
+              A curated marketplace for artist-designed prints, apparel and collectibles. We are building it now.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
             <Button asChild>
-              <Link to="/explore">Explore Artworks</Link>
+              <Link to="/explore">Explore artworks</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link to="/explore-artists">Discover Artists</Link>
+              <Link to="/explore-artists">Discover artists</Link>
             </Button>
           </div>
         </div>

@@ -9,6 +9,7 @@ import RecentlyViewed from '@/components/explore/RecentlyViewed';
 import GlassCard from '@/components/ui/glass-card';
 import LogoLoader from '@/components/ui/LogoLoader';
 import { Button } from '@/components/ui/button';
+import { SlidersHorizontal } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArtworkSkeleton } from '@/components/artwork/ArtworkSkeleton';
 import { track } from '@/lib/analytics';
@@ -17,12 +18,24 @@ import { ImageOff } from 'lucide-react';
 
 const Explore = () => {
   const { artworks, loading, error, hasMore, loadMore, loadingMore, refetch } = usePublicArtworks();
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  // Explore opens as a reel feed — that is what the nav entry promises now.
+  // Grid and list are still one tap away in the toolbar.
+  const [viewMode, setViewMode] = useState<'reel' | 'grid' | 'list'>('reel');
+  // Filter toolbar is collapsed by default on every screen size.
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [filteredArtworks, setFilteredArtworks] = useState(artworks || []);
   const [currentCategory, setCurrentCategory] = useState<string>('all');
   const [activeSearchQuery, setActiveSearchQuery] = useState<string>('');
+  // Whether anything other than the default view is narrowing the results.
+  // Drives which "no results" state is shown (empty library vs. empty filter).
+  const [filtersActive, setFiltersActive] = useState<boolean>(false);
+  const [resetSignal, setResetSignal] = useState(0);
   const location = useLocation();
   const navigate = useNavigate();
+  const clearFilters = useCallback(() => {
+    navigate('/explore', { replace: true });
+    setResetSignal((n) => n + 1);
+  }, [navigate]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const SCROLL_KEY = 'explore_scroll_y';
   // Track previous filter state to detect what actually changed for analytics.
@@ -117,6 +130,15 @@ const Explore = () => {
   }) => {
     let filtered = [...(artworks || [])];
     setActiveSearchQuery(filters.search || '');
+    setCurrentCategory(filters.category || 'all');
+    setFiltersActive(
+      Boolean(filters.search) ||
+        (!!filters.category && filters.category !== 'all') ||
+        (!!filters.artworkType && filters.artworkType !== 'all') ||
+        (!!filters.priceRange && filters.priceRange !== 'all') ||
+        (filters.tags?.length ?? 0) > 0 ||
+        Boolean(filters.location)
+    );
     if (filters.category && filters.category !== 'all') {
       const slug = toSlug(filters.category);
       const params = new URLSearchParams(location.search);
@@ -376,65 +398,141 @@ const Explore = () => {
     <div className="min-h-screen bg-background selection:bg-primary/20" ref={scrollRef}>
       <Navbar />
       
-      {/* Hero Section */}
-      <section className="relative pt-[calc(5rem+var(--safe-top))] sm:pt-[calc(7rem+var(--safe-top))] pb-8 sm:pb-14 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent pointer-events-none" />
+      {/* Explore is a browsing surface, not a landing page. The marketing
+          headline and tagline that used to sit here pushed the actual work
+          below the fold and said nothing a visitor who clicked "Explore"
+          didn't already know. The feed starts straight after the navbar; the
+          page title now lives only in the document head and for screen
+          readers. */}
+      <h1 className="sr-only">Explore artwork</h1>
+      <div className="pt-[calc(4rem+var(--safe-top))] sm:pt-[calc(5rem+var(--safe-top))]" />
 
-        <div className="container-responsive relative mx-auto text-center">
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold mb-3 sm:mb-4 tracking-tighter leading-[1.05] animate-in fade-in slide-in-from-bottom-6 duration-1000">
-            Explore the <span className="text-brand-gradient">Collection</span>
-          </h1>
-
-          <p className="text-sm sm:text-lg text-muted-foreground max-w-xl mx-auto font-medium leading-relaxed opacity-80 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200">
-            Discover original work from independent artists around the world.
-          </p>
+      {/* Recently Viewed — only outside the reel, where it would break the
+          one-artwork-per-screen rhythm. */}
+      {viewMode !== 'reel' && (
+        <div className="relative z-10 mb-4">
+          <RecentlyViewed />
         </div>
-      </section>
-
-      {/* Recently Viewed */}
-      <div className="relative z-10 mb-10 animate-in fade-in slide-in-from-bottom-10 duration-1000 delay-300">
-        <RecentlyViewed />
-      </div>
+      )}
 
       {/* Filters & Content */}
       <div className="relative pb-24">
-        <div className="relative z-30 bg-background/50 backdrop-blur-sm border-y border-border/10 mb-2 transition-all duration-300">
-          <TopFilters
-            onFiltersChange={handleFiltersChange}
-            onViewModeChange={setViewMode}
-            viewMode={viewMode}
-            resultsCount={filteredArtworks?.length || 0}
-            initialCategory={initialCategory}
-            initialSearch={initialSearch}
-            initialTags={initialTags}
-          />
+        {/* The filter toolbar is collapsed behind a single control on every
+            screen size, desktop included. It was taking the top of the page
+            — search box, three selects, filter and clear buttons, a count —
+            before a visitor had seen a single artwork. Filtering is the
+            occasional action here; browsing is the frequent one, so the
+            toolbar is opened on demand and animates in over the feed. */}
+        <div className="sticky top-[calc(4rem+var(--safe-top))] z-40 mb-2 flex items-center justify-end gap-2 px-3 sm:top-[calc(5rem+var(--safe-top))] sm:px-6">
+          <span className="mr-auto text-footnote tabular-nums text-muted-foreground">
+            {filteredArtworks?.length || 0} artworks
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setFiltersOpen((o) => !o)}
+            aria-expanded={filtersOpen}
+            aria-controls="explore-filters"
+            aria-label={filtersOpen ? 'Hide filters' : 'Show filters'}
+            className={cn(
+              "liquid-glass h-11 w-11 rounded-full transition-[transform,background-color,color] duration-200 ease-apple",
+              filtersOpen && "text-primary"
+            )}
+          >
+            <SlidersHorizontal
+              className={cn(
+                "h-5 w-5 transition-transform duration-300 ease-apple",
+                filtersOpen && "rotate-90"
+              )}
+              aria-hidden="true"
+            />
+          </Button>
         </div>
 
-        <main className="container-responsive mx-auto relative z-0 mt-4">
+        {/* grid-template-rows 0fr -> 1fr animates a panel of unknown height
+            without measuring it in JS. */}
+        <div
+          id="explore-filters"
+          className={cn(
+            "grid overflow-hidden transition-[grid-template-rows,opacity] duration-300 ease-apple",
+            filtersOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+          )}
+        >
+          <div className="min-h-0">
+            <div className="liquid-glass relative z-30 mx-3 mb-3 rounded-2xl sm:mx-6">
+              <TopFilters
+                onFiltersChange={handleFiltersChange}
+                onViewModeChange={setViewMode}
+                viewMode={viewMode}
+                resultsCount={filteredArtworks?.length || 0}
+                initialCategory={initialCategory}
+                initialSearch={initialSearch}
+                initialTags={initialTags}
+                resetSignal={resetSignal}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* The feed is wider than the page container and its gutters are
+            hairlines, so the grid reads as one sheet of work rather than a
+            row of separate cards. */}
+        <main className={cn("relative z-0 mt-2", viewMode === 'grid' ? "mx-auto max-w-[1600px] px-0.5 sm:px-2" : "container-responsive mx-auto")}>
           {(filteredArtworks && filteredArtworks.length > 0) || loading ? (
-            <div className="space-y-12">
-              <div className={cn(
-                "transition-all duration-500",
-                viewMode === 'grid'
-                  ? 'grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6'
-                  : 'flex flex-col gap-4 sm:gap-6 max-w-2xl mx-auto'
-              )}>
-                {loading ? (
-                  [...Array(8)].map((_, idx) => <ArtworkSkeleton key={`skeleton-${idx}`} />)
-                ) : (
-                  filteredArtworks.map((artwork, idx) => (
-                    <div
-                      key={artwork.id}
-                      className="animate-in fade-in zoom-in-95 duration-500"
-                      style={{ animationDelay: `${(idx % 12) * 50}ms` }}
-                    >
+            viewMode === 'reel' ? (
+              /*
+               * Post feed. Deliberately NOT a scroll container: the page
+               * itself scrolls, so the browser's own scrolling, the back
+               * button's scroll restoration and the keyboard all behave
+               * normally. A nested scroller here trapped the wheel and gave
+               * the page two scrollbars.
+               */
+              <div className="mx-auto w-full max-w-[680px] space-y-6" aria-label="Artwork feed">
+                {loading
+                  ? [...Array(3)].map((_, i) => (
+                      <div key={i} className="aspect-square w-full animate-pulse rounded-2xl bg-muted" />
+                    ))
+                  : filteredArtworks.map((artwork, idx) => (
                       <ArtworkDiscoveryCard
+                        key={artwork.id}
                         {...artwork}
                         position={idx}
                         searchQuery={activeSearchQuery || undefined}
                         surface="explore"
+                        layout="reel"
                       />
-                    </div>
+                    ))}
+                {hasMore && !loading && (
+                  <div className="flex h-40 items-center justify-center">
+                    <Button onClick={loadMore} loading={loadingMore} className="rounded-2xl px-10 font-medium">
+                      {loadingMore ? 'Loading more…' : 'Load more'}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ) : (
+            <div className="space-y-12">
+              <div className={cn(
+                viewMode === 'grid'
+                  ? 'grid grid-cols-3 gap-0.5 sm:gap-1 lg:grid-cols-4 sm:rounded-xl sm:overflow-hidden'
+                  : 'flex flex-col gap-4 sm:gap-6 max-w-2xl mx-auto'
+              )}>
+                {loading ? (
+                  [...Array(12)].map((_, idx) => (
+                    viewMode === 'grid'
+                      ? <div key={`skeleton-${idx}`} className="aspect-square w-full animate-pulse bg-muted" />
+                      : <ArtworkSkeleton key={`skeleton-${idx}`} />
+                  ))
+                ) : (
+                  filteredArtworks.map((artwork, idx) => (
+                    <ArtworkDiscoveryCard
+                      key={artwork.id}
+                      {...artwork}
+                      position={idx}
+                      searchQuery={activeSearchQuery || undefined}
+                      surface="explore"
+                      layout={viewMode === 'grid' ? 'feed' : 'card'}
+                    />
                   ))
                 )}
               </div>
@@ -444,36 +542,57 @@ const Explore = () => {
                   <Button
                     onClick={loadMore}
                     loading={loadingMore}
-                    className="rounded-2xl px-10 h-11 font-medium bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20"
+                    className="rounded-2xl px-10 h-11 font-medium bg-primary text-primary-foreground hover:bg-primary/90"
                   >
-                    {loadingMore ? 'Loading More' : 'Load More'}
+                    {loadingMore ? 'Loading more…' : 'Load more artworks'}
                   </Button>
                 </div>
               )}
             </div>
+            )
           ) : (
-            <EmptyState
-              icon={ImageOff}
-              size="lg"
-              title="No artworks found"
-              description={
-                currentCategory !== 'all'
-                  ? 'Currently not found. Coming soon!'
-                  : "We couldn't find any artworks matching your current filters. Try broadening your search or exploring new categories."
-              }
-              action={
-                <Button
-                  variant="outline"
-                  onClick={() => handleFiltersChange({
-                    search: '', category: 'all', artworkType: 'all', priceRange: 'all',
-                    tags: [], sortBy: 'most_recent', location: ''
-                  })}
-                  className="rounded-2xl px-8 h-11 font-medium hover:bg-primary hover:text-primary-foreground transition-all"
-                >
-                  Reset All Filters
-                </Button>
-              }
-            />
+            // Two causes, two states: a search or filter that found nothing
+            // offers "Clear filters" and names the search; an empty library
+            // offers the first thing to do instead.
+            filtersActive ? (
+              <EmptyState
+                icon={ImageOff}
+                size="lg"
+                title={
+                  activeSearchQuery
+                    ? `No artworks match “${activeSearchQuery}”`
+                    : 'No artworks match these filters'
+                }
+                description={
+                  activeSearchQuery
+                    ? 'Check the spelling, or clear the filters to see every artwork again.'
+                    : 'Nothing matches this combination. Clear the filters to see every artwork again.'
+                }
+                action={
+                  <Button
+                    onClick={clearFilters}
+                    className="rounded-2xl px-8 h-11 font-medium"
+                  >
+                    Clear filters
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyState
+                icon={ImageOff}
+                size="lg"
+                title="No artworks yet"
+                description="New work lands here as soon as artists publish it. Meet the artists in the meantime."
+                action={
+                  <Button
+                    onClick={() => navigate('/explore-artists')}
+                    className="rounded-2xl px-8 h-11 font-medium"
+                  >
+                    Browse artists
+                  </Button>
+                }
+              />
+            )
           )}
         </main>
       </div>

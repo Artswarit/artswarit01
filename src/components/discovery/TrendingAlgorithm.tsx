@@ -276,7 +276,7 @@ const TrendingAlgorithm = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[1, 2, 3, 4, 5, 6].map(i => (
             <Card key={i} className="overflow-hidden border-none bg-muted/30">
-              <div className="aspect-video bg-muted"></div>
+              <div className="aspect-[3/4] bg-muted"></div>
               <CardContent className="p-4 space-y-3">
                 <div className="h-6 bg-muted rounded w-3/4"></div>
                 <div className="h-4 bg-muted rounded w-1/2"></div>
@@ -296,15 +296,15 @@ const TrendingAlgorithm = () => {
     <TooltipProvider>
       <div className="space-y-8 w-full max-w-full">
         {/* Modern Header Section */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600/5 via-purple-600/5 to-pink-600/5 border border-white/20 p-5 sm:p-10">
+        <div className="relative overflow-hidden rounded-3xl bg-muted/30 border border-border p-5 sm:p-10">
           <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 text-xs font-bold tracking-wider uppercase">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold tracking-wider uppercase">
                 <Zap className="h-3 w-3 fill-current" />
-                Live Algorithm
+                Live algorithm
               </div>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-foreground leading-[1.1]">
-                Trending <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">Now</span>
+                Trending <span className="text-brand-gradient">now</span>
               </h2>
               <p className="text-muted-foreground text-sm sm:text-lg max-w-2xl font-medium">
                 Discover the most engaging artworks currently rising in the community.
@@ -312,15 +312,15 @@ const TrendingAlgorithm = () => {
             </div>
             
             <div className="flex flex-col items-end gap-3">
-            <div className="grid grid-cols-4 md:flex items-center gap-1 sm:gap-3 bg-card/50 backdrop-blur-sm border border-white/40 p-1 rounded-2xl shadow-sm w-full md:w-auto">
+            <div className="grid grid-cols-4 md:flex items-center gap-1 sm:gap-3 bg-card/50 backdrop-blur-sm border border-border p-1 rounded-2xl w-full md:w-auto">
               {(['1h', '24h', '7d', '30d'] as const).map((timeframe) => (
                 <button
                   key={timeframe}
                   onClick={() => setSelectedTimeframe(timeframe)}
                   className={cn(
-                    "px-1 sm:px-4 py-2 rounded-xl text-[9px] min-[375px]:text-[10px] sm:text-xs font-bold transition-all duration-300 min-h-[40px] flex items-center justify-center",
+                    "px-4 py-2 rounded-xl text-caption2 min-[375px]:text-[10px] sm:text-xs font-bold transition-all duration-300 min-h-[40px] flex items-center justify-center",
                     selectedTimeframe === timeframe 
-                      ? "bg-card text-blue-600 shadow-sm scale-105" 
+                      ? "bg-card text-primary" 
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
@@ -328,7 +328,7 @@ const TrendingAlgorithm = () => {
                 </button>
               ))}
             </div>
-              <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+              <div className="flex items-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
                 <RefreshCw className={cn("h-3 w-3", loading && "animate-spin")} />
                 Syncing {lastUpdate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </div>
@@ -336,8 +336,8 @@ const TrendingAlgorithm = () => {
           </div>
           
           {/* Abstract background elements */}
-          <div className="absolute top-0 right-0 -mt-20 -mr-20 w-64 h-64 bg-blue-400/10 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-0 left-0 -mb-20 -ml-20 w-64 h-64 bg-purple-400/10 rounded-full blur-3xl"></div>
+          <div className="absolute top-0 right-0 -mt-20 -mr-20 w-64 h-64 bg-primary/10 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 left-0 -mb-20 -ml-20 w-64 h-64 bg-primary/5 rounded-full blur-3xl"></div>
         </div>
 
         {/* Category Filter & Advanced Filters */}
@@ -352,11 +352,11 @@ const TrendingAlgorithm = () => {
                   selectedCategory === category
                     // Was bg-slate-900: a near-black pill that reads strongly in
                     // light mode but vanishes against the dark background.
-                    ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/10"
+                    ? "bg-primary text-primary-foreground border-primary"
                     : "bg-card text-muted-foreground border-border hover:border-primary/30 hover:bg-muted/40"
                 )}
               >
-                {category === 'all' ? 'All Artworks' : category}
+                {category === 'all' ? 'All artworks' : category}
               </button>
             ))}
           </div>
@@ -364,10 +364,10 @@ const TrendingAlgorithm = () => {
           <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
             <Select value={selectedType} onValueChange={setSelectedType}>
               <SelectTrigger className="w-[130px] rounded-2xl bg-card border-border font-bold text-xs h-10">
-                <SelectValue placeholder="Media Type" />
+                <SelectValue placeholder="Media type" />
               </SelectTrigger>
               <SelectContent className="rounded-2xl border-border">
-                <SelectItem value="all">All Types</SelectItem>
+                <SelectItem value="all">All types</SelectItem>
                 <SelectItem value="image">Images</SelectItem>
                 <SelectItem value="video">Videos</SelectItem>
                 <SelectItem value="audio">Audio</SelectItem>
@@ -376,28 +376,28 @@ const TrendingAlgorithm = () => {
 
             <Select value={sortBy} onValueChange={setSortBy}>
               <SelectTrigger className="w-[140px] rounded-2xl bg-card border-border font-bold text-xs h-10">
-                <SelectValue placeholder="Sort By" />
+                <SelectValue placeholder="Sort by" />
               </SelectTrigger>
               <SelectContent className="rounded-2xl border-border">
-                <SelectItem value="score">Trending Score</SelectItem>
+                <SelectItem value="score">Trending score</SelectItem>
                 <SelectItem value="velocity">Velocity</SelectItem>
-                <SelectItem value="growth">Highest Growth</SelectItem>
-                <SelectItem value="views">Most Viewed</SelectItem>
-                <SelectItem value="likes">Most Liked</SelectItem>
+                <SelectItem value="growth">Highest growth</SelectItem>
+                <SelectItem value="views">Most viewed</SelectItem>
+                <SelectItem value="likes">Most liked</SelectItem>
               </SelectContent>
             </Select>
 
             <Tooltip>
               <TooltipTrigger asChild>
-                <button className="flex items-center gap-2 text-[10px] sm:text-xs font-bold text-slate-400 hover:text-muted-foreground transition-colors bg-muted/40 px-4 py-2.5 rounded-2xl border border-border h-10 ml-auto sm:ml-0">
+                <button className="flex items-center gap-2 text-[10px] sm:text-xs font-bold text-muted-foreground hover:text-foreground transition-colors bg-muted/40 px-4 py-2.5 rounded-2xl border border-border h-10 ml-auto sm:ml-0">
                   <Info className="h-4 w-4" />
                   Algorithm
                 </button>
               </TooltipTrigger>
-              <TooltipContent className="p-4 max-w-xs bg-slate-900 text-white border-none rounded-2xl shadow-2xl">
+              <TooltipContent className="p-4 max-w-xs rounded-2xl">
                 <div className="space-y-2">
-                  <p className="font-bold text-sm text-blue-400">Smart Ranking Engine</p>
-                  <p className="text-xs leading-relaxed text-slate-300">
+                  <p className="font-bold text-sm text-primary">Smart ranking engine</p>
+                  <p className="text-xs leading-relaxed text-left">
                     Our algorithm calculates "Engagement Velocity" using gravity-based decay. Recent likes, views, and shares are weighted higher than older activity to ensure the feed stays fresh.
                   </p>
                 </div>
@@ -416,8 +416,29 @@ const TrendingAlgorithm = () => {
                 className="col-span-full py-20 text-center"
               >
                 <div className="bg-muted/40 rounded-3xl p-10 inline-block border border-dashed border-border">
-                  <BarChart3 className="h-12 w-12 text-slate-300 mx-auto mb-4" />
-                  <p className="text-muted-foreground font-bold">No trending items found in this category.</p>
+                  <BarChart3 className="h-12 w-12 text-muted-foreground mx-auto mb-4" aria-hidden="true" />
+                  <p className="text-foreground font-bold">
+                    {selectedCategory !== 'all' || selectedType !== 'all'
+                      ? 'Nothing is trending in this filter yet'
+                      : `Nothing is trending in the last ${selectedTimeframe}`}
+                  </p>
+                  <p className="text-sm text-muted-foreground mt-2 max-w-xs mx-auto">
+                    {selectedCategory !== 'all' || selectedType !== 'all'
+                      ? 'Clear the filters to see everything that is rising right now.'
+                      : 'Try a longer window, or browse the full collection instead.'}
+                  </p>
+                  {selectedCategory !== 'all' || selectedType !== 'all' ? (
+                    <Button
+                      className="mt-6 h-11 px-8"
+                      onClick={() => { setSelectedCategory('all'); setSelectedType('all'); }}
+                    >
+                      Clear filters
+                    </Button>
+                  ) : (
+                    <Button asChild className="mt-6 h-11 px-8">
+                      <Link to="/explore">Browse all artworks</Link>
+                    </Button>
+                  )}
                 </div>
               </motion.div>
             ) : (
@@ -431,7 +452,7 @@ const TrendingAlgorithm = () => {
                   transition={{ duration: 0.4, delay: index * 0.05 }}
                 >
                   <Link to={`/artwork/${item.id}`} className="group block h-full">
-                    <GlassCard className="h-full p-0 flex flex-col group hover:scale-[1.02] active:scale-[0.98] transition-all duration-500 cursor-pointer rounded-[2rem] border-border/20 shadow-sm hover:shadow-2xl hover:shadow-primary/5 bg-background/50 overflow-hidden">
+                    <GlassCard className="h-full p-0 flex flex-col group hover:scale-[1.02] active:scale-[0.98] transition-[transform,box-shadow] duration-500 cursor-pointer rounded-[2rem] border-border/20 hover:shadow-token-md bg-background/50 overflow-hidden">
                       <div className="relative aspect-[3/4] overflow-hidden bg-muted">
                         {/* Media */}
                         <div className="w-full h-full relative">
@@ -453,7 +474,7 @@ const TrendingAlgorithm = () => {
                           
                           {/* Category Badge overlayed on image */}
                           <div className="absolute bottom-4 left-4 z-20 flex gap-2">
-                            <Badge className="bg-card/20 backdrop-blur-md text-white border-white/20 px-2.5 py-0.5 rounded-lg font-black text-[9px] uppercase tracking-widest shadow-sm">
+                            <Badge className="bg-black/60 backdrop-blur-md text-white border-white/20 px-3 py-1 rounded-lg font-black text-caption2 uppercase tracking-widest shadow-sm">
                               {item.category}
                             </Badge>
                           </div>
@@ -474,18 +495,18 @@ const TrendingAlgorithm = () => {
 
                         <div className="mt-auto flex items-center justify-between pt-4 border-t border-border/10">
                           <div className="flex items-center gap-4 text-muted-foreground">
-                            <div className="flex items-center gap-1.5 font-bold text-[11px] uppercase tracking-tight">
+                            <div className="flex items-center gap-1.5 font-bold text-caption2 uppercase tracking-tight tabular-nums">
                               <Eye className="h-3.5 w-3.5" />
                               {formatNumber(item.views)}
                             </div>
-                            <div className="flex items-center gap-1.5 font-bold text-[11px] uppercase tracking-tight">
+                            <div className="flex items-center gap-1.5 font-bold text-caption2 uppercase tracking-tight tabular-nums">
                               <Heart className="h-3.5 w-3.5" />
                               {formatNumber(item.likes)}
                             </div>
                           </div>
                           
                           <div className="flex items-center gap-1 text-primary font-black text-[10px] uppercase tracking-[0.1em]">
-                            Full Story
+                            Full story
                             <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                           </div>
                         </div>

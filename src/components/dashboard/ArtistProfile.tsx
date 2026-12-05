@@ -43,6 +43,10 @@ const ArtistProfile = ({
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [isUploadingCover, setIsUploadingCover] = useState(false);
   const [newTag, setNewTag] = useState("");
+  // Progressive disclosure: social profiles are optional and most artists fill
+  // none of them, so the four fields sit behind one named row that opens in
+  // place — already open for anyone who has links saved.
+  const [showSocialFields, setShowSocialFields] = useState<boolean | null>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
   const [editForm, setEditForm] = useState({
@@ -224,6 +228,9 @@ const ArtistProfile = ({
     }
     setIsEditing(prev => !prev);
   }, [isEditing, profile]);
+  const hasAnySocialLink = Object.values(editForm.socialLinks || {}).some(v => Boolean(v));
+  const socialFieldsOpen = showSocialFields ?? hasAnySocialLink;
+
   const displayName = profile?.full_name || "Your Name";
   const tagName = profile?.email?.split("@")[0] || "username";
   const bio = profile?.bio || "Tell others about yourself and your art...";
@@ -238,13 +245,13 @@ const ArtistProfile = ({
   }
   return <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 sm:gap-0">
-        <h2 className="text-xl sm:text-2xl font-medium tracking-tight uppercase">Artist Profile</h2>
-        {isEditing ? <Button onClick={saveProfile} loading={isSaving} className="w-full sm:w-auto flex items-center justify-center gap-2 h-12 rounded-2xl font-bold shadow-lg shadow-primary/20 transition-all active:scale-95 min-h-[48px]">
+        <h2 className="text-xl sm:text-2xl font-medium tracking-tight uppercase">Artist profile</h2>
+        {isEditing ? <Button onClick={saveProfile} loading={isSaving} className="w-full sm:w-auto flex items-center justify-center gap-2 h-12 rounded-2xl font-bold shadow-lg shadow-primary/20 transition-[transform] active:scale-95 min-h-[48px]">
             {!isSaving && <Save className="h-5 w-5" />}
-            Save All Changes
-          </Button> : <Button onClick={toggleEdit} className="w-full sm:w-auto flex items-center justify-center gap-2 h-12 rounded-2xl font-bold shadow-lg shadow-primary/20 transition-all active:scale-95 min-h-[48px]">
+            Save profile
+          </Button> : <Button onClick={toggleEdit} className="w-full sm:w-auto flex items-center justify-center gap-2 h-12 rounded-2xl font-bold shadow-lg shadow-primary/20 transition-[transform] active:scale-95 min-h-[48px]">
             <Edit className="h-5 w-5" />
-            Edit Profile
+            Edit profile
           </Button>}
       </div>
 
@@ -253,13 +260,13 @@ const ArtistProfile = ({
         <div className="lg:col-span-1">
           <Card className="border-border/50 shadow-sm overflow-hidden rounded-3xl">
             <CardHeader className="bg-muted/30">
-              <CardTitle className="text-lg font-medium uppercase tracking-tight">Profile Image</CardTitle>
+              <CardTitle className="text-lg font-medium uppercase tracking-tight">Profile image</CardTitle>
               <CardDescription className="text-xs font-medium">Your public profile photo</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 pt-6">
               <div className="relative mx-auto w-40 h-40 rounded-full overflow-hidden border-4 border-white shadow-xl group">
                 <img loading="lazy" decoding="async" src={avatarUrl} alt="Profile" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
-                <div className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 group-hover:opacity-100 transition-all duration-300 cursor-pointer backdrop-blur-[2px]" onClick={() => avatarInputRef.current?.click()}>
+                <div className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 group-hover:opacity-100 transition-[opacity] duration-300 cursor-pointer backdrop-blur-[2px]" onClick={() => avatarInputRef.current?.click()}>
                   {isUploadingAvatar ? <Loader2 className="h-10 w-10 animate-spin text-white" /> : <Camera className="h-10 w-10 text-white drop-shadow-lg" />}
                 </div>
                 <input ref={avatarInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={isUploadingAvatar} />
@@ -283,16 +290,16 @@ const ArtistProfile = ({
         <div className="lg:col-span-2">
           <Card className="border-border/50 shadow-sm overflow-hidden rounded-3xl h-full">
             <CardHeader className="bg-muted/30">
-              <CardTitle className="text-lg font-medium uppercase tracking-tight">Cover Image</CardTitle>
+              <CardTitle className="text-lg font-medium uppercase tracking-tight">Cover image</CardTitle>
               <CardDescription className="text-xs font-medium">Displayed at the top of your profile page</CardDescription>
             </CardHeader>
             <CardContent className="pt-6">
               <div className="relative w-full h-40 sm:h-52 rounded-2xl overflow-hidden group cursor-pointer shadow-inner" onClick={() => coverInputRef.current?.click()}>
                 <img loading="lazy" decoding="async" src={coverUrl} alt="Cover" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 group-hover:opacity-100 transition-all duration-300 backdrop-blur-[2px]">
+                <div className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 group-hover:opacity-100 transition-[opacity] duration-300 backdrop-blur-[2px]">
                   {isUploadingCover ? <Loader2 className="h-10 w-10 animate-spin text-white" /> : <div className="flex flex-col items-center gap-2 text-white">
                       <Upload className="h-10 w-10 drop-shadow-lg" />
-                      <span className="font-medium uppercase tracking-[0.07em] text-xs">Change Cover</span>
+                      <span className="font-medium uppercase tracking-[0.07em] text-xs">Change cover</span>
                     </div>}
                 </div>
                 <input ref={coverInputRef} type="file" accept="image/*" className="hidden" onChange={handleCoverUpload} disabled={isUploadingCover} />
@@ -305,14 +312,14 @@ const ArtistProfile = ({
       {/* Basic Info Card */}
       <Card className="border-border/50 shadow-sm overflow-hidden rounded-3xl">
         <CardHeader className="bg-muted/30">
-          <CardTitle className="text-lg font-medium uppercase tracking-tight">Basic Information</CardTitle>
+          <CardTitle className="text-lg font-medium uppercase tracking-tight">Basic information</CardTitle>
           <CardDescription className="text-xs font-medium">Your display name, bio, and basic details</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6 pt-6">
           {isEditing ? <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <Label htmlFor="displayName" className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground ml-1">Display Name *</Label>
-                <Input id="displayName" value={editForm.displayName} onChange={e => handleChange('displayName', e.target.value)} placeholder="Your display name" className="h-12 rounded-xl bg-muted/30 border-none focus-visible:ring-primary/20 font-medium min-h-[48px]" />
+                <Label htmlFor="displayName" className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground ml-1">Display name *</Label>
+                <Input id="displayName" value={editForm.displayName} onChange={e => handleChange('displayName', e.target.value)} placeholder="e.g., Mira Chandra" className="h-12 rounded-xl bg-muted/30 border-none focus-visible:ring-primary/20 font-medium min-h-[48px]" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="country" className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground ml-1">
@@ -335,12 +342,12 @@ const ArtistProfile = ({
                   <MapPin className="h-3 w-3 inline mr-1 mb-0.5" />
                   City *
                 </Label>
-                <Input id="city" value={editForm.city} onChange={e => handleChange('city', e.target.value)} placeholder="Enter your city name" className="h-12 rounded-xl bg-muted/30 border-none focus-visible:ring-primary/20 font-medium min-h-[48px]" />
+                <Input id="city" value={editForm.city} onChange={e => handleChange('city', e.target.value)} placeholder="e.g., Jaipur" className="h-12 rounded-xl bg-muted/30 border-none focus-visible:ring-primary/20 font-medium min-h-[48px]" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="location" className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground ml-1">
                   <MapPin className="h-3 w-3 inline mr-1 mb-0.5" />
-                  Full Address (optional)
+                  Full address (optional)
                 </Label>
                 <Input id="location" value={editForm.location} onChange={e => handleChange('location', e.target.value)} placeholder="e.g., Los Angeles, CA" className="h-12 rounded-xl bg-muted/30 border-none focus-visible:ring-primary/20 font-medium min-h-[48px]" />
               </div>
@@ -405,7 +412,7 @@ const ArtistProfile = ({
       {/* Categories/Tags Card */}
       <Card className="border-border/50 shadow-sm overflow-hidden rounded-3xl">
         <CardHeader className="bg-muted/30">
-          <CardTitle className="text-lg font-medium uppercase tracking-tight">Categories & Skills *</CardTitle>
+          <CardTitle className="text-lg font-medium uppercase tracking-tight">Categories and skills *</CardTitle>
           <CardDescription className="text-xs font-medium">Add categories and skills that describe your work. This helps clients find you.</CardDescription>
         </CardHeader>
         <CardContent className="pt-6">
@@ -416,12 +423,14 @@ const ArtistProfile = ({
                     <X className="h-3.5 w-3.5" />
                   </button>}
               </Badge>)}
-            {(isEditing ? editForm.tags : profile?.tags || []).length === 0 && <p className="text-sm font-medium text-muted-foreground italic">No categories added yet</p>}
+            {(isEditing ? editForm.tags : profile?.tags || []).length === 0 && <p className="text-sm font-medium text-muted-foreground italic">No categories yet. Add a few so clients can find you.</p>}
           </div>
 
           {isEditing && <div className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="custom-tag" className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground ml-1">Add a category</Label>
               <div className="flex gap-2">
-                <Input value={newTag} onChange={e => setNewTag(e.target.value)} placeholder="Add a custom tag" className="h-12 rounded-xl bg-muted/30 border-none font-medium min-h-[48px]" onKeyDown={e => {
+                <Input id="custom-tag" value={newTag} onChange={e => setNewTag(e.target.value)} placeholder="e.g., Watercolour" className="h-12 rounded-xl bg-muted/30 border-none font-medium min-h-[48px]" onKeyDown={e => {
               if (e.key === 'Enter') {
                 e.preventDefault();
                 handleAddTag(newTag);
@@ -431,10 +440,11 @@ const ArtistProfile = ({
                   <Plus className="h-5 w-5" />
                 </Button>
               </div>
+              </div>
               <div>
-                <p className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground mb-3 ml-1">Popular categories (click to add):</p>
+                <p className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground mb-3 ml-1">Popular categories — tap to add</p>
                 <div className="flex flex-wrap gap-2">
-                  {AVAILABLE_CATEGORIES.filter(cat => !editForm.tags.includes(cat)).slice(0, 12).map(category => <Button key={category} type="button" variant="outline" size="sm" onClick={() => handleAddTag(category)} className="text-[10px] font-medium uppercase tracking-[0.07em] rounded-full border-muted-foreground/20 hover:bg-primary/5 hover:text-primary hover:border-primary/30 transition-all h-9">
+                  {AVAILABLE_CATEGORIES.filter(cat => !editForm.tags.includes(cat)).slice(0, 12).map(category => <Button key={category} type="button" variant="outline" size="sm" onClick={() => handleAddTag(category)} className="text-[10px] font-medium uppercase tracking-[0.07em] rounded-full border-muted-foreground/20 hover:bg-primary/5 hover:text-primary hover:border-primary/30 transition-[transform,background-color,border-color,color,fill,stroke] h-9">
                       + {category}
                     </Button>)}
                 </div>
@@ -446,35 +456,47 @@ const ArtistProfile = ({
       {/* Social Links Card */}
       <Card className="border-border/50 shadow-sm overflow-hidden rounded-3xl">
         <CardHeader className="bg-muted/30">
-          <CardTitle className="text-lg font-medium uppercase tracking-tight">Social Links</CardTitle>
+          <CardTitle className="text-lg font-medium uppercase tracking-tight">Social links</CardTitle>
           <CardDescription className="text-xs font-medium">Connect your social media profiles</CardDescription>
         </CardHeader>
         <CardContent className="pt-6">
-          {isEditing ? <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {isEditing ? <div className="space-y-6">
+            <button
+              type="button"
+              aria-expanded={socialFieldsOpen}
+              aria-controls="artist-social-fields"
+              onClick={() => setShowSocialFields(!socialFieldsOpen)}
+              className="flex min-h-[44px] w-full items-center gap-2 rounded-xl px-1 text-left text-sm font-bold text-primary hover:underline"
+            >
+              <Plus className={`h-4 w-4 transition-transform ${socialFieldsOpen ? 'rotate-45' : ''}`} />
+              {socialFieldsOpen ? 'Hide social links' : 'Add social links'}
+            </button>
+            {socialFieldsOpen && <div id="artist-social-fields" className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <Label htmlFor="instagram" className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground ml-1 flex items-center gap-2">
                     <Instagram className="h-3.5 w-3.5" /> Instagram
                 </Label>
-                <Input id="instagram" value={editForm.socialLinks.instagram} onChange={e => handleSocialLinkChange('instagram', e.target.value)} placeholder="Instagram URL" className="h-12 rounded-xl bg-muted/30 border-none font-medium min-h-[48px]" />
+                <Input id="instagram" value={editForm.socialLinks.instagram} onChange={e => handleSocialLinkChange('instagram', e.target.value)} placeholder="https://instagram.com/yourname" className="h-12 rounded-xl bg-muted/30 border-none font-medium min-h-[48px]" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="twitter" className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground ml-1 flex items-center gap-2">
                     <Twitter className="h-3.5 w-3.5" /> Twitter / X
                 </Label>
-                <Input id="twitter" value={editForm.socialLinks.twitter} onChange={e => handleSocialLinkChange('twitter', e.target.value)} placeholder="Twitter URL" className="h-12 rounded-xl bg-muted/30 border-none font-medium min-h-[48px]" />
+                <Input id="twitter" value={editForm.socialLinks.twitter} onChange={e => handleSocialLinkChange('twitter', e.target.value)} placeholder="https://x.com/yourname" className="h-12 rounded-xl bg-muted/30 border-none font-medium min-h-[48px]" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="linkedin" className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground ml-1 flex items-center gap-2">
                     <Linkedin className="h-3.5 w-3.5" /> LinkedIn
                 </Label>
-                <Input id="linkedin" value={editForm.socialLinks.linkedin} onChange={e => handleSocialLinkChange('linkedin', e.target.value)} placeholder="LinkedIn URL" className="h-12 rounded-xl bg-muted/30 border-none font-medium min-h-[48px]" />
+                <Input id="linkedin" value={editForm.socialLinks.linkedin} onChange={e => handleSocialLinkChange('linkedin', e.target.value)} placeholder="https://linkedin.com/in/yourname" className="h-12 rounded-xl bg-muted/30 border-none font-medium min-h-[48px]" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="youtube" className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground ml-1 flex items-center gap-2">
                     <Youtube className="h-3.5 w-3.5" /> YouTube
                 </Label>
-                <Input id="youtube" value={editForm.socialLinks.youtube} onChange={e => handleSocialLinkChange('youtube', e.target.value)} placeholder="YouTube URL" className="h-12 rounded-xl bg-muted/30 border-none font-medium min-h-[48px]" />
+                <Input id="youtube" value={editForm.socialLinks.youtube} onChange={e => handleSocialLinkChange('youtube', e.target.value)} placeholder="https://youtube.com/@yourname" className="h-12 rounded-xl bg-muted/30 border-none font-medium min-h-[48px]" />
               </div>
+            </div>}
             </div> : <div className="flex flex-wrap gap-4">
               {profile?.social_links?.instagram && <a href={profile.social_links.instagram} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 bg-[#E1306C]/10 rounded-full text-[#E1306C] hover:bg-[#E1306C]/20 transition-colors">
                   <Instagram className="h-5 w-5" />
@@ -492,7 +514,7 @@ const ArtistProfile = ({
                   <Youtube className="h-5 w-5" />
                   <span className="text-xs font-medium uppercase tracking-[0.07em]">YouTube</span>
                 </a>}
-              {!profile?.social_links?.instagram && !profile?.social_links?.twitter && !profile?.social_links?.linkedin && !profile?.social_links?.youtube && <p className="text-sm font-medium text-muted-foreground italic">No social links added yet</p>}
+              {!profile?.social_links?.instagram && !profile?.social_links?.twitter && !profile?.social_links?.linkedin && !profile?.social_links?.youtube && <p className="text-sm font-medium text-muted-foreground italic">No social links yet.</p>}
             </div>}
         </CardContent>
       </Card>

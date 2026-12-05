@@ -156,14 +156,14 @@ const ReviewCard: React.FC<ReviewCardProps> = ({
   // Edit mode for client
   if (isEditing) {
     return (
-      <div className="bg-purple-50 rounded-lg px-5 py-4 border border-purple-100 shadow flex flex-col gap-3">
+      <div className="bg-accent rounded-lg px-5 py-4 border border-primary/15 shadow-token-sm flex flex-col gap-3">
         <div className="flex items-center gap-3 mb-1">
           <img
             src={clientAvatar || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=50"}
             alt={clientName}
             className="w-8 h-8 rounded-full object-cover"
           />
-          <span className="font-semibold text-sm text-purple-700">{clientName}</span>
+          <span className="font-semibold text-sm text-accent-foreground">{clientName}</span>
         </div>
         
         <div className="space-y-3">
@@ -206,7 +206,7 @@ const ReviewCard: React.FC<ReviewCardProps> = ({
   }
 
   return (
-    <div className="bg-purple-50 rounded-lg px-5 py-4 border border-purple-100 shadow flex flex-col gap-2">
+    <div className="bg-accent rounded-lg px-5 py-4 border border-primary/15 shadow-token-sm flex flex-col gap-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3 mb-1">
           <img
@@ -214,7 +214,7 @@ const ReviewCard: React.FC<ReviewCardProps> = ({
             alt={clientName}
             className="w-8 h-8 rounded-full object-cover"
           />
-          <span className="font-semibold text-sm text-purple-700">{clientName}</span>
+          <span className="font-semibold text-sm text-accent-foreground">{clientName}</span>
           <span className="flex gap-0.5 ml-2">
             {[1, 2, 3, 4, 5].map((star) => (
               <Star
@@ -252,9 +252,10 @@ const ReviewCard: React.FC<ReviewCardProps> = ({
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Delete Review</AlertDialogTitle>
+                  <AlertDialogTitle>Delete your review?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Are you sure you want to delete this review? This action cannot be undone.
+                    Your star rating and written feedback are removed from the artist&rsquo;s profile for
+                    everyone, and their average rating is recalculated without it. This cannot be undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -264,7 +265,7 @@ const ReviewCard: React.FC<ReviewCardProps> = ({
                     disabled={isDeleting}
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   >
-                    {isDeleting ? "Deleting..." : "Delete"}
+                    {isDeleting ? "Deleting…" : "Delete review"}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>

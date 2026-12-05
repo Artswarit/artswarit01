@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 
 const Footer = () => {
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
   };
 
   return (
@@ -15,25 +16,27 @@ const Footer = () => {
       </div>
 
       <div className="container mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20 relative z-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 sm:gap-12 lg:gap-8 text-center sm:text-left">
+        {/* Proximity — 48px between link groups against ~4px inside one. */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-10 gap-x-12 sm:gap-y-12 text-left">
           {/* Brand Section */}
-          <div className="space-y-6 flex flex-col items-center sm:items-start">
-            <button 
-              onClick={scrollToTop} 
-              className="flex items-center group transition-all duration-300"
+          <div className="space-y-6 flex flex-col items-start">
+            <button
+              onClick={scrollToTop}
+              aria-label="Back to top"
+              className="flex min-h-[44px] items-center group rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-950"
             >
               <span className="font-heading font-black text-2xl tracking-tighter text-white group-hover:text-primary transition-colors">
                 ARTSWARIT
               </span>
             </button>
-            <p className="text-sm leading-relaxed text-white/60 max-w-xs font-medium">
+            <p className="text-sm leading-[1.5] text-white/80 max-w-[60ch] font-normal">
               The premier digital destination for artists to showcase, monetize, and scale their creative careers globally.
             </p>
             {/* Social Icons */}
             <div className="flex items-center space-x-4">
               <a 
                 href="https://twitter.com/artswarit"
-                className="w-10 h-10 flex items-center justify-center rounded-full bg-white/5 text-white/60 hover:bg-primary hover:text-primary-foreground transition-all duration-300"
+                className="w-11 h-11 flex items-center justify-center rounded-full bg-white/10 text-white/85 hover:bg-primary hover:text-primary-foreground transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-950"
                 aria-label="Twitter"
                 target="_blank" 
                 rel="noopener noreferrer"
@@ -44,7 +47,7 @@ const Footer = () => {
               </a>
               <a 
                 href="https://instagram.com/artswarit"
-                className="w-10 h-10 flex items-center justify-center rounded-full bg-white/5 text-white/60 hover:bg-primary hover:text-primary-foreground transition-all duration-300"
+                className="w-11 h-11 flex items-center justify-center rounded-full bg-white/10 text-white/85 hover:bg-primary hover:text-primary-foreground transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-950"
                 aria-label="Instagram"
                 target="_blank" 
                 rel="noopener noreferrer"
@@ -55,7 +58,7 @@ const Footer = () => {
               </a>
               <a 
                 href="https://www.linkedin.com/company/artswarit"
-                className="w-10 h-10 flex items-center justify-center rounded-full bg-white/5 text-white/60 hover:bg-primary hover:text-primary-foreground transition-all duration-300"
+                className="w-11 h-11 flex items-center justify-center rounded-full bg-white/10 text-white/85 hover:bg-primary hover:text-primary-foreground transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-950"
                 aria-label="LinkedIn"
                 target="_blank" 
                 rel="noopener noreferrer"
@@ -69,15 +72,15 @@ const Footer = () => {
 
           {/* For Artists */}
           <div className="space-y-4 sm:space-y-5">
-            <h3 className="font-heading text-xs sm:text-sm font-bold uppercase tracking-widest text-white/40">For Artists</h3>
-            <ul className="space-y-1 sm:space-y-3">
+            <h3 className="font-heading text-xs sm:text-sm font-bold uppercase tracking-[0.08em] text-white/70">For artists</h3>
+            <ul className="space-y-1">
               <li>
-                <Link to="/signup" className="text-[15px] text-white/70 hover:text-white hover:translate-x-1 inline-block transition-all duration-200 py-2 sm:py-1">
+                <Link to="/signup" className="inline-flex min-h-[44px] items-center text-subhead text-white/85 hover:text-white transition-colors duration-150 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-950">
                   Join as Artist
                 </Link>
               </li>
               <li>
-                <Link to="/artist-dashboard" className="text-[15px] text-white/70 hover:text-white hover:translate-x-1 inline-block transition-all duration-200 py-2 sm:py-1">
+                <Link to="/artist-dashboard" className="inline-flex min-h-[44px] items-center text-subhead text-white/85 hover:text-white transition-colors duration-150 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-950">
                   Artist Dashboard
                 </Link>
               </li>
@@ -86,15 +89,15 @@ const Footer = () => {
 
           {/* For Clients */}
           <div className="space-y-4 sm:space-y-5">
-            <h3 className="font-heading text-xs sm:text-sm font-bold uppercase tracking-widest text-white/40">For Clients</h3>
-            <ul className="space-y-1 sm:space-y-3">
+            <h3 className="font-heading text-xs sm:text-sm font-bold uppercase tracking-[0.08em] text-white/70">For clients</h3>
+            <ul className="space-y-1">
               <li>
-                <Link to="/explore" className="text-[15px] text-white/70 hover:text-white hover:translate-x-1 inline-block transition-all duration-200 py-2 sm:py-1">
+                <Link to="/explore" className="inline-flex min-h-[44px] items-center text-subhead text-white/85 hover:text-white transition-colors duration-150 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-950">
                   Find Artists
                 </Link>
               </li>
               <li>
-                <Link to="/categories" className="text-[15px] text-white/70 hover:text-white hover:translate-x-1 inline-block transition-all duration-200 py-2 sm:py-1">
+                <Link to="/categories" className="inline-flex min-h-[44px] items-center text-subhead text-white/85 hover:text-white transition-colors duration-150 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-950">
                   Categories
                 </Link>
               </li>
@@ -103,31 +106,31 @@ const Footer = () => {
 
           {/* Legal & Policies */}
           <div className="space-y-4 sm:space-y-5">
-            <h3 className="font-heading text-xs sm:text-sm font-bold uppercase tracking-widest text-white/40">Legal & Policies</h3>
-            <ul className="space-y-1 sm:space-y-3">
+            <h3 className="font-heading text-xs sm:text-sm font-bold uppercase tracking-[0.08em] text-white/70">Legal and policies</h3>
+            <ul className="space-y-1">
               <li>
-                <Link to="/about-us" className="text-[15px] text-white/70 hover:text-white hover:translate-x-1 inline-block transition-all duration-200 py-2 sm:py-1">
+                <Link to="/about-us" className="inline-flex min-h-[44px] items-center text-subhead text-white/85 hover:text-white transition-colors duration-150 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-950">
                   About Us
                 </Link>
               </li>
               <li>
-                <Link to="/terms-of-service" className="text-[15px] text-white/70 hover:text-white hover:translate-x-1 inline-block transition-all duration-200 py-2 sm:py-1">
-                  Terms of Service
+                <Link to="/terms-of-service" className="inline-flex min-h-[44px] items-center text-subhead text-white/85 hover:text-white transition-colors duration-150 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-950">
+                  Terms of service
                 </Link>
               </li>
               <li>
-                <Link to="/privacy-policy" className="text-[15px] text-white/70 hover:text-white hover:translate-x-1 inline-block transition-all duration-200 py-2 sm:py-1">
-                  Privacy Policy
+                <Link to="/privacy-policy" className="inline-flex min-h-[44px] items-center text-subhead text-white/85 hover:text-white transition-colors duration-150 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-950">
+                  Privacy policy
                 </Link>
               </li>
               <li>
-                <Link to="/refund-policy" className="text-[15px] text-white/70 hover:text-white hover:translate-x-1 inline-block transition-all duration-200 py-2 sm:py-1">
-                  Refund & Cancellation
+                <Link to="/refund-policy" className="inline-flex min-h-[44px] items-center text-subhead text-white/85 hover:text-white transition-colors duration-150 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-950">
+                  Refund and cancellation
                 </Link>
               </li>
               <li>
-                <Link to="/contact-us" className="text-[15px] text-white/70 hover:text-white hover:translate-x-1 inline-block transition-all duration-200 py-2 sm:py-1">
-                  Contact & Grievance
+                <Link to="/contact-us" className="inline-flex min-h-[44px] items-center text-subhead text-white/85 hover:text-white transition-colors duration-150 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-950">
+                  Contact and grievance
                 </Link>
               </li>
             </ul>
@@ -138,18 +141,18 @@ const Footer = () => {
         <div className="mt-12 sm:mt-16 pt-8 border-t border-white/10 space-y-6">
 
           {/* Legal Entity & Address Row */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center md:text-left">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
             {/* Legal Entity */}
             <div className="space-y-1.5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Legal Entity</p>
-              <p className="text-sm font-bold text-white/80">Artswarit</p>
-              <p className="text-xs text-white/50">Sole Proprietorship of <span className="text-white/70 font-semibold">Ashwareet Basu</span></p>
+              <p className="text-caption2 font-bold uppercase tracking-[0.12em] text-white/70">Legal entity</p>
+              <p className="text-sm font-semibold text-white">Artswarit</p>
+              <p className="text-xs text-white/80">Sole proprietorship of <span className="text-white font-semibold">Ashwareet Basu</span></p>
             </div>
 
             {/* Registered Office */}
             <div className="space-y-1.5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Registered Office</p>
-              <p className="text-xs text-white/50 leading-relaxed">
+              <p className="text-caption2 font-bold uppercase tracking-[0.12em] text-white/70">Registered office</p>
+              <p className="text-xs text-white/80 leading-[1.5]">
                 Bairiya Bazar, Turkaulia,<br />
                 Purbi Champaran, Bihar 845437, India
               </p>
@@ -157,34 +160,34 @@ const Footer = () => {
 
             {/* Operations Hub */}
             <div className="space-y-1.5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Operations Hub</p>
-              <p className="text-xs text-white/50 leading-relaxed">
+              <p className="text-caption2 font-bold uppercase tracking-[0.12em] text-white/70">Operations hub</p>
+              <p className="text-xs text-white/80 leading-[1.5]">
                 Kalkaji, New Delhi 110019, India
               </p>
             </div>
           </div>
 
           {/* Grievance & Payment Aggregator Row */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center md:text-left">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
             {/* Nodal / Grievance Officer */}
             <div className="space-y-1.5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Nodal / Grievance Officer</p>
-              <p className="text-xs text-white/70 font-semibold">Ashwareet Basu</p>
-              <p className="text-xs text-white/50">
-                <a href="mailto:grievance@artswarit.com" className="hover:text-primary transition-colors underline underline-offset-2">
+              <p className="text-caption2 font-bold uppercase tracking-[0.12em] text-white/70">Nodal and grievance officer</p>
+              <p className="text-xs text-white font-semibold">Ashwareet Basu</p>
+              <p className="text-xs text-white/80">
+                <a href="mailto:grievance@artswarit.com" className="inline-flex min-h-[44px] items-center rounded-sm underline underline-offset-2 transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-950">
                   grievance@artswarit.com
                 </a>
               </p>
-              <p className="text-[10px] text-white/30">
+              <p className="text-xs text-white/70">
                 Acknowledgement within 24 hrs · Resolution within 15 days
               </p>
             </div>
 
             {/* Payment Aggregator */}
             <div className="space-y-1.5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Payment Partner</p>
-              <p className="text-xs text-white/70 font-semibold">Razorpay Software Pvt. Ltd.</p>
-              <p className="text-[10px] text-white/40 leading-relaxed">
+              <p className="text-caption2 font-bold uppercase tracking-[0.12em] text-white/70">Payment partner</p>
+              <p className="text-xs text-white font-semibold">Razorpay Software Pvt. Ltd.</p>
+              <p className="text-xs text-white/75 leading-[1.5]">
                 PCI-DSS Level 1 Compliant · RBI Authorised PA<br />
                 All payments processed in INR via escrow settlement
               </p>
@@ -192,18 +195,18 @@ const Footer = () => {
 
             {/* Compliance Badges */}
             <div className="space-y-1.5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">Compliance</p>
-              <div className="flex flex-wrap gap-1.5 justify-center md:justify-start">
-                <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-full bg-white/5 text-white/50 border border-white/10">
+              <p className="text-caption2 font-bold uppercase tracking-[0.12em] text-white/70">Compliance</p>
+              <div className="flex flex-wrap gap-1.5 justify-start">
+                <span className="px-2.5 py-1 text-caption2 font-semibold uppercase tracking-[0.08em] rounded-full bg-white/10 text-white/80 border border-white/20">
                   RBI PA/PG 2026
                 </span>
-                <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-full bg-white/5 text-white/50 border border-white/10">
+                <span className="px-2.5 py-1 text-caption2 font-semibold uppercase tracking-[0.08em] rounded-full bg-white/10 text-white/80 border border-white/20">
                   IT Act 2000
                 </span>
-                <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-full bg-white/5 text-white/50 border border-white/10">
+                <span className="px-2.5 py-1 text-caption2 font-semibold uppercase tracking-[0.08em] rounded-full bg-white/10 text-white/80 border border-white/20">
                   DPDP 2023
                 </span>
-                <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-full bg-white/5 text-white/50 border border-white/10">
+                <span className="px-2.5 py-1 text-caption2 font-semibold uppercase tracking-[0.08em] rounded-full bg-white/10 text-white/80 border border-white/20">
                   IT Rules 2021
                 </span>
               </div>
@@ -212,26 +215,26 @@ const Footer = () => {
 
           {/* Merchant Policy Links — RBI 2026 Mandate */}
           <div className="pt-4 border-t border-white/5">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-white/40">
-                <Link to="/terms-of-service" className="hover:text-white/70 transition-colors underline underline-offset-2">Terms of Service</Link>
-                <span className="text-white/15">|</span>
-                <Link to="/privacy-policy" className="hover:text-white/70 transition-colors underline underline-offset-2">Privacy Policy</Link>
-                <span className="text-white/15">|</span>
-                <Link to="/refund-policy" className="hover:text-white/70 transition-colors underline underline-offset-2">Refund & Cancellation</Link>
-                <span className="text-white/15">|</span>
-                <Link to="/contact-us" className="hover:text-white/70 transition-colors underline underline-offset-2">Grievance Redressal</Link>
-                <span className="text-white/15">|</span>
-                <a href="mailto:support@artswarit.com" className="hover:text-white/70 transition-colors underline underline-offset-2">support@artswarit.com</a>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center justify-start gap-x-4 text-xs text-white/85">
+                <Link to="/terms-of-service" className="inline-flex min-h-[44px] items-center rounded-sm underline underline-offset-2 transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-950">Terms of service</Link>
+                <span aria-hidden="true" className="text-white/40">|</span>
+                <Link to="/privacy-policy" className="inline-flex min-h-[44px] items-center rounded-sm underline underline-offset-2 transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-950">Privacy policy</Link>
+                <span aria-hidden="true" className="text-white/40">|</span>
+                <Link to="/refund-policy" className="inline-flex min-h-[44px] items-center rounded-sm underline underline-offset-2 transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-950">Refund and cancellation</Link>
+                <span aria-hidden="true" className="text-white/40">|</span>
+                <Link to="/contact-us" className="inline-flex min-h-[44px] items-center rounded-sm underline underline-offset-2 transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-950">Grievance redressal</Link>
+                <span aria-hidden="true" className="text-white/40">|</span>
+                <a href="mailto:support@artswarit.com" className="inline-flex min-h-[44px] items-center rounded-sm underline underline-offset-2 transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-950">support@artswarit.com</a>
               </div>
-              <p className="text-[11px] font-medium text-white/30 text-center sm:text-right whitespace-nowrap">
+              <p className="text-xs font-normal text-white/70 text-left sm:text-right whitespace-nowrap">
                 © {new Date().getFullYear()} Artswarit · All rights reserved.
               </p>
             </div>
           </div>
 
           {/* Fine print — Intermediary Disclaimer */}
-          <p className="text-[10px] text-white/25 text-center leading-relaxed max-w-3xl mx-auto">
+          <p className="text-xs text-white/70 leading-[1.5] max-w-[68ch]">
             Artswarit is a digital intermediary under Section 2(1)(w) of the Information Technology Act, 2000. 
             We do not own, produce, or endorse any artwork or creative content listed on this platform. 
             All payments are held in escrow and settled per RBI Master Directions on Payment Aggregators (2026). 

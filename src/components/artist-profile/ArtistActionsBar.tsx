@@ -35,14 +35,14 @@ const ArtistActionsBar: React.FC<ArtistActionsBarProps> = ({
         loading={loadingFollow}
         variant={isFollowing ? "secondary" : "default"}
         className={cn(
-          "w-full relative h-14 rounded-2xl font-black text-sm sm:text-base tracking-tight transition-all duration-300 shadow-xl",
+          "w-full relative min-h-14 rounded-2xl font-semibold text-subhead tracking-tight transition-all duration-300",
           isFollowing
-            ? "bg-emerald-500 text-white hover:bg-emerald-600 shadow-emerald-500/20"
-            : "bg-primary hover:bg-primary/90 text-primary-foreground shadow-primary/20 hover:scale-105 active:scale-95"
+            ? "bg-success text-success-foreground hover:bg-success/90"
+            : "bg-primary hover:bg-primary/90 text-primary-foreground active:scale-95"
         )}
       >
         {!loadingFollow && <UserPlus className="mr-2 h-5 w-5" />}
-        {isFollowing ? "Following" : "Follow Artist"}
+        {isFollowing ? "Following" : "Follow artist"}
       </Button>
 
       {/* Message Button - High Contrast Glass Style */}
@@ -51,16 +51,16 @@ const ArtistActionsBar: React.FC<ArtistActionsBarProps> = ({
         disabled={!canMessage}
         variant="ghost"
         className={cn(
-          "w-full h-14 rounded-2xl font-black text-sm transition-all duration-300 relative isolate overflow-hidden shadow-lg",
+          "w-full min-h-14 rounded-2xl font-semibold text-subhead transition-all duration-300 relative isolate overflow-hidden",
           !canMessage 
             ? "opacity-50 cursor-not-allowed bg-muted" 
-            : "bg-white/10 dark:bg-white/5 border border-white/20 text-white hover:bg-white/20 active:scale-95"
+            : "liquid-glass-dark liquid-glass-dark-hover active:scale-95"
         )}
       >
         {!canMessage && <div className="absolute inset-0 bg-black/5 z-[-1]" />}
         <MessageCircle className="mr-2 h-5 w-5 drop-shadow-md" />
         <span className="drop-shadow-md">
-          {canMessage ? 'Message Artist' : 'Messaging Unavailable'}
+          {canMessage ? 'Message artist' : 'Messaging unavailable'}
         </span>
         {canMessage && (
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-[100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
@@ -74,10 +74,10 @@ const ArtistActionsBar: React.FC<ArtistActionsBarProps> = ({
           variant="outline"
           disabled={loadingSave}
           className={cn(
-            "h-14 rounded-2xl font-bold text-xs sm:text-sm transition-all duration-300",
+            "min-h-14 rounded-2xl font-semibold text-subhead transition-all duration-300",
             isSaved 
-              ? "bg-pink-50 border-pink-500 text-pink-600 shadow-md" 
-              : "border-pink-200 text-pink-600 hover:bg-pink-50 shadow-sm"
+              ? "bg-primary/10 border-primary text-primary" 
+              : "border-border text-foreground hover:bg-muted"
           )}
         >
           <Save className={cn("mr-2 h-4 w-4 sm:h-5 sm:w-5", isSaved && "fill-current")} />
@@ -87,10 +87,10 @@ const ArtistActionsBar: React.FC<ArtistActionsBarProps> = ({
         <Button
           onClick={onRequest}
           variant="outline"
-          className="h-14 rounded-2xl font-bold text-xs sm:text-sm border-amber-200 text-amber-600 hover:bg-amber-50 shadow-sm transition-all duration-300"
+          className="min-h-14 rounded-2xl font-semibold text-subhead border-border text-foreground hover:bg-muted transition-[background-color,border-color,color,fill,stroke] duration-300"
         >
           <FilePlus className="mr-2 h-4 w-4 sm:h-5 sm:w-5" />
-          Request
+          Request work
         </Button>
       </div>
     </div>

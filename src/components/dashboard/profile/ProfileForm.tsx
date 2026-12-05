@@ -28,18 +28,18 @@ const ProfileForm = memo(({ profile, isEditing, onToggleEdit, onSave, onChange }
       <CardHeader className="p-6 sm:p-10 border-b border-border/10">
         <div className="flex justify-between items-center gap-4">
           <div className="space-y-1">
-            <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight">Artist Bio</CardTitle>
+            <CardTitle className="text-xl sm:text-2xl font-bold tracking-tight">Artist bio</CardTitle>
             <CardDescription className="text-sm font-medium">Tell others about yourself and your art</CardDescription>
           </div>
           {isEditing ? (
-            <Button onClick={onSave} className="flex items-center gap-2 h-12 px-6 rounded-xl font-semibold text-[10px] uppercase tracking-wide bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
+            <Button onClick={onSave} className="flex items-center gap-2 h-12 px-6 rounded-xl font-semibold text-sm bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-[transform]">
               <Save className="h-5 w-5" />
-              Save
+              Save profile
             </Button>
           ) : (
-            <Button onClick={onToggleEdit} className="flex items-center gap-2 h-12 px-6 rounded-xl font-semibold text-[10px] uppercase tracking-wide bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
+            <Button onClick={onToggleEdit} className="flex items-center gap-2 h-12 px-6 rounded-xl font-semibold text-sm bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-[transform]">
               <Edit className="h-5 w-5" />
-              Edit
+              Edit profile
             </Button>
           )}
         </div>
@@ -48,25 +48,25 @@ const ProfileForm = memo(({ profile, isEditing, onToggleEdit, onSave, onChange }
         {isEditing ? (
           <>
             <div className="space-y-3">
-              <Label htmlFor="displayName" className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground/70">Display Name</Label>
+              <Label htmlFor="displayName" className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground/70">Display name</Label>
               <Input
                 id="displayName"
                 value={profile.displayName}
                 onChange={handleInputChange('displayName')}
-                className="h-14 rounded-xl border-border/40 focus:border-primary/50 focus:ring-4 focus:ring-primary/5 text-base font-bold transition-all"
-                placeholder="Your artist name"
+                className="h-14 rounded-xl border-border/40 focus:border-primary/50 focus:ring-4 focus:ring-primary/5 text-base font-bold transition-[box-shadow,background-color,border-color,color,fill,stroke]"
+                placeholder="e.g., Mira Chandra"
               />
             </div>
             <div className="space-y-3">
-              <Label htmlFor="tagName" className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground/70">Tag Name</Label>
+              <Label htmlFor="tagName" className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground/70">Tag name</Label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground font-bold">@</span>
                 <Input
                   id="tagName"
                   value={profile.tagName}
                   onChange={handleInputChange('tagName')}
-                  className="h-14 pl-9 rounded-xl border-border/40 focus:border-primary/50 focus:ring-4 focus:ring-primary/5 text-base font-bold transition-all"
-                  placeholder="username"
+                  className="h-14 pl-9 rounded-xl border-border/40 focus:border-primary/50 focus:ring-4 focus:ring-primary/5 text-base font-bold transition-[box-shadow,background-color,border-color,color,fill,stroke]"
+                  placeholder="e.g., mirachandra"
                 />
               </div>
             </div>
@@ -76,7 +76,7 @@ const ProfileForm = memo(({ profile, isEditing, onToggleEdit, onSave, onChange }
                 id="bio"
                 value={profile.bio}
                 onChange={handleInputChange('bio')}
-                className="w-full min-h-[180px] rounded-2xl border border-border/40 bg-background px-4 py-4 text-base font-medium ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/5 focus-visible:border-primary/50 disabled:cursor-not-allowed disabled:opacity-50 resize-none transition-all leading-relaxed"
+                className="w-full min-h-[180px] rounded-2xl border border-border/40 bg-background px-4 py-4 text-base font-medium ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/5 focus-visible:border-primary/50 disabled:cursor-not-allowed disabled:opacity-50 resize-none transition-[opacity,box-shadow,background-color,border-color,color,fill,stroke] leading-relaxed"
                 placeholder="Tell your story, your inspirations, and what makes your art unique..."
               />
             </div>

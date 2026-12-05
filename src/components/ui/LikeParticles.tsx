@@ -42,7 +42,8 @@ const LikeParticles = ({ trigger, onComplete }: LikeParticlesProps) => {
   if (particles.length === 0) return null;
 
   return (
-    <div className="absolute inset-0 pointer-events-none overflow-visible z-50">
+    <div aria-hidden="true"
+      className="absolute inset-0 pointer-events-none select-none overflow-visible z-50">
       {particles.map((particle) => {
         const radians = (particle.angle * Math.PI) / 180;
         const distance = 30 + Math.random() * 20;
@@ -54,7 +55,7 @@ const LikeParticles = ({ trigger, onComplete }: LikeParticlesProps) => {
             key={particle.id}
             className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
             style={{
-              animation: 'particle-burst 0.6s ease-out forwards',
+              animation: 'particle-burst 600ms var(--ease-apple) forwards',
               '--tx': `${translateX}px`,
               '--ty': `${translateY}px`,
               '--scale': particle.scale,
@@ -65,7 +66,7 @@ const LikeParticles = ({ trigger, onComplete }: LikeParticlesProps) => {
               height="12"
               viewBox="0 0 24 24"
               fill="currentColor"
-              className="text-red-500"
+              className="text-destructive"
             >
               <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
             </svg>

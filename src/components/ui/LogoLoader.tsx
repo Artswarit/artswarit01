@@ -20,7 +20,11 @@ interface LogoLoaderProps {
 
 const LogoLoader = ({ text = 'Loading…', fullPage = false, className }: LogoLoaderProps) => {
   const loader = (
-    <div className={cn('flex flex-col items-center justify-center gap-3', className)}>
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn('flex flex-col items-center justify-center gap-3', className)}
+    >
       {/* Logo with animated rings */}
       <div className="relative grid place-items-center w-16 h-16 sm:w-20 sm:h-20 scale-[0.85] sm:scale-100">
         {/* Outer ring – symmetric dual-arc spin so rotation feels centred, not "upward" */}
@@ -32,19 +36,24 @@ const LogoLoader = ({ text = 'Loading…', fullPage = false, className }: LogoLo
         <span
           className="absolute inset-0 m-auto h-4/5 w-4/5 rounded-full bg-primary/5 animate-ping"
           style={{ animationDuration: '2s' }}
+          aria-hidden="true"
         />
-        {/* Logo — absolutely centred so flex/grid alignment can never push it off-axis */}
+        {/* Logo — absolutely centred so flex/grid alignment can never push it
+            off-axis. The ring is the one thing that moves: the logo and the
+            caption used to pulse on their own clocks on top of it, which is
+            three motions competing for the same eye. */}
         <img
           src="/icons/artswarit-logo-96.png"
-          alt="Loading…"
-          className="absolute inset-0 m-auto w-3/5 h-3/5 object-contain drop-shadow-xl animate-pulse"
-          style={{ animationDuration: '1.8s' }}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 m-auto w-3/5 h-3/5 object-contain"
         />
       </div>
 
       {/* Text */}
+      {/* 10px was under the 12px floor for readable text; 0.2em is more than twice the +0.08em caps want. */}
       {text && (
-        <p className="text-[10px] sm:text-[11px] font-black tracking-[0.2em] text-muted-foreground/80 uppercase animate-pulse drop-shadow-sm" style={{ animationDuration: '2s' }}>
+        <p className="text-caption1 font-semibold tracking-[0.08em] text-muted-foreground uppercase">
           {text}
         </p>
       )}
@@ -54,8 +63,20 @@ const LogoLoader = ({ text = 'Loading…', fullPage = false, className }: LogoLo
   if (fullPage) {
     return (
       <div
-        className="fixed inset-0 z-[9999] grid place-items-center bg-background/80 backdrop-blur-sm p-0 m-0"
-        style={{ width: '100vw', height: '100vh', minHeight: '100dvh', top: 0, left: 0, right: 0, bottom: 0 }}
+        // z-[9999] meant nobody could tell what it sat above; 200 is one step
+        // over the dialog/sheet layer (110) used in this codebase.
+        //
+        // Opaque, and no backdrop-blur. `backdrop-filter` on a full-viewport
+        // layer samples pixels outside the viewport, which do not exist, so
+        // Chromium averages them toward transparent-black and paints a dark
+        // band down every edge — the grey frame around the blurred page on a
+        // refresh. There is also nothing to see through a loader: the page
+        // behind it is half-built, which is exactly what it should hide.
+        //
+        // inset-0 sizes it; the old inline 100vw/100vh fought that and, with
+        // `scrollbar-gutter: stable` reserving 10px, pushed the layer past the
+        // right edge and added a horizontal scrollbar while it was up.
+        className="fixed inset-0 z-[200] isolate grid place-items-center bg-background"
       >
         {loader}
       </div>

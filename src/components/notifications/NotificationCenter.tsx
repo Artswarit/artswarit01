@@ -30,7 +30,6 @@ const NotificationCenter = () => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
   const [displayCount, setDisplayCount] = useState(ITEMS_PER_PAGE);
-  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [markingAllRead, setMarkingAllRead] = useState(false);
   const navigate = useNavigate();
@@ -90,12 +89,16 @@ const NotificationCenter = () => {
   const displayedNotifications = notifications.slice(0, displayCount);
   const hasMore = notifications.length > displayCount;
 
+  // No artificial 300ms wait: the rows are already in memory, so the only
+  // thing the delay bought was a spinner.
   const handleLoadMore = () => {
-    setLoadingMore(true);
-    setTimeout(() => {
-      setDisplayCount(prev => prev + ITEMS_PER_PAGE);
-      setLoadingMore(false);
-    }, 300);
+    setDisplayCount(prev => prev + ITEMS_PER_PAGE);
+  };
+
+  /** Notification types arrive as enum codes; people read names, not codes. */
+  const formatType = (type: string) => {
+    const words = type.replace(/[_-]+/g, ' ').trim().toLowerCase();
+    return words.charAt(0).toUpperCase() + words.slice(1);
   };
 
   const markAsRead = async (notificationId: string) => {
@@ -231,7 +234,12 @@ const NotificationCenter = () => {
           <EmptyState
             icon={Bell}
             title="No notifications yet"
-            description="Updates about projects, messages, and activity will appear here."
+            description="Updates about projects, messages and activity will appear here."
+            action={
+              <Button variant="outline" onClick={() => navigate('/')}>
+                Go to the dashboard
+              </Button>
+            }
           />
         </Card>
       ) : (
@@ -242,14 +250,24 @@ const NotificationCenter = () => {
             return (
             <Card
               key={notification.id}
-              className={`transition-all hover:shadow-md ${
+              className={`transition-shadow duration-200 ease-[var(--ease-apple)] hover:shadow-token-md ${
                 !notification.is_read
                   ? 'border-l-4 border-l-primary bg-primary/5'
                   : 'border-l-4 border-l-muted'
               }`}
             >
               <div
-                className={isActionable ? "cursor-pointer" : "cursor-default"}
+                role={isActionable ? "button" : undefined}
+                tabIndex={isActionable ? 0 : undefined}
+                className={isActionable ? "cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" : "cursor-default"}
+                onKeyDown={(e) => {
+                  if (!isActionable) return;
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    if (!notification.is_read) markAsRead(notification.id);
+                    navigate(link);
+                  }
+                }}
                 onClick={() => {
                   if (!notification.is_read) markAsRead(notification.id);
                   if (isActionable) navigate(link);
@@ -259,9 +277,9 @@ const NotificationCenter = () => {
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-3">
                       {getNotificationIcon(notification.type)}
-                      <div>
-                        <CardTitle className="text-base">{notification.title}</CardTitle>
-                        <CardDescription className="mt-1">
+                      <div className="min-w-0">
+                        <CardTitle className="text-base leading-[1.4]">{notification.title}</CardTitle>
+                        <CardDescription className="mt-1 text-sm font-normal leading-[1.5] max-w-[70ch]">
                           {notification.message}
                         </CardDescription>
                       </div>
@@ -271,24 +289,24 @@ const NotificationCenter = () => {
                         variant="outline"
                         className={getNotificationBadgeColor(notification.type)}
                       >
-                        {notification.type}
+                        {formatType(notification.type)}
                       </Badge>
                       {!notification.is_read && (
                         <Button
                           onClick={() => markAsRead(notification.id)}
                           variant="ghost"
                           size="sm"
-                          aria-label="Mark notification as read"
-                          className="h-8 w-8 p-0"
+                          aria-label={`Mark "${notification.title}" as read`}
+                          className="h-11 w-11 p-0"
                         >
-                          <Check className="h-4 w-4" />
+                          <Check className="h-4 w-4" aria-hidden="true" />
                         </Button>
                       )}
                     </div>
                   </div>
                 </CardHeader>
                 <CardContent className="pt-0 pb-4">
-                  <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+                  <p className="text-xs leading-[1.4] text-muted-foreground tabular-nums">
                     {new Date(notification.created_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
                   </p>
                 </CardContent>
@@ -299,25 +317,15 @@ const NotificationCenter = () => {
 
           {hasMore && (
             <div className="flex flex-col items-center gap-3 pt-8 pb-4">
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">
+              <p className="text-xs leading-[1.4] text-muted-foreground tabular-nums">
                 Showing {displayedNotifications.length} of {notifications.length} notifications
               </p>
-              <Button 
-                variant="ghost" 
+              <Button
+                variant="ghost"
                 onClick={handleLoadMore}
-                disabled={loadingMore}
-                className="group relative h-12 px-10 rounded-2xl bg-primary/5 hover:bg-primary/10 text-primary transition-all duration-300"
+                className="h-11 px-8 rounded-2xl bg-primary/5 hover:bg-primary/10 text-primary transition-colors duration-200 ease-[var(--ease-apple)]"
               >
-                {loadingMore ? (
-                  <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-                    <span className="text-xs font-black uppercase tracking-widest">Loading...</span>
-                  </div>
-                ) : (
-                  <span className="text-xs font-black uppercase tracking-widest group-hover:tracking-[0.2em] transition-all duration-500">
-                    Load More History
-                  </span>
-                )}
+                Load {Math.min(ITEMS_PER_PAGE, notifications.length - displayedNotifications.length)} more
               </Button>
             </div>
           )}

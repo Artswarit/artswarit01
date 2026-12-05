@@ -329,7 +329,7 @@ export function MilestoneReviewDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Review Submission: {milestone.title}</DialogTitle>
+          <DialogTitle>Review submission: {milestone.title}</DialogTitle>
           <DialogDescription>
             Review the artist's submission and approve or request revisions.
           </DialogDescription>
@@ -363,7 +363,7 @@ export function MilestoneReviewDialog({
             <Tabs defaultValue="latest">
             <div className="overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
               <TabsList className="w-full h-auto min-h-[48px] sm:min-h-0 p-1 bg-muted/50 rounded-lg flex items-stretch gap-1">
-                <TabsTrigger value="latest" className="flex-1 min-w-[120px] py-2 sm:py-2.5 px-3 rounded-md transition-all">Latest Submission</TabsTrigger>
+                <TabsTrigger value="latest" className="flex-1 min-w-[120px] py-2 sm:py-2.5 px-3 rounded-md transition-all">Latest submission</TabsTrigger>
                 {submissions.length > 1 && (
                   <TabsTrigger value="history" className="flex-1 min-w-[120px] py-2 sm:py-2.5 px-3 rounded-md transition-all">History ({submissions.length})</TabsTrigger>
                 )}
@@ -372,9 +372,12 @@ export function MilestoneReviewDialog({
 
             <TabsContent value="latest" className="space-y-4 mt-4">
               {submissions.length === 0 ? (
-                <p className="text-center text-muted-foreground py-8">
-                  No submissions yet
-                </p>
+                <div className="text-center py-8 space-y-1">
+                  <p className="font-bold text-foreground">Nothing to review yet</p>
+                  <p className="text-sm text-muted-foreground">
+                    The artist hasn't sent work for this milestone. You'll be notified the moment they do.
+                  </p>
+                </div>
               ) : (
                 <div className="space-y-4">
                   {/* Latest Submission */}
@@ -387,14 +390,14 @@ export function MilestoneReviewDialog({
 
                     {submissions[0].notes && (
                       <div>
-                        <Label className="text-xs text-muted-foreground">Artist Notes</Label>
+                        <p className="text-xs text-muted-foreground font-medium">Artist notes</p>
                         <p className="text-sm mt-1">{submissions[0].notes}</p>
                       </div>
                     )}
 
                     {/* Files */}
                     <div className="space-y-2">
-                      <Label className="text-xs text-muted-foreground">Files ({submissions[0].files.length})</Label>
+                      <p className="text-xs text-muted-foreground font-medium">Files ({submissions[0].files.length})</p>
                       <div className="grid grid-cols-2 gap-2">
                         {submissions[0].files.map((file) => (
                           <div key={file.id} className="flex items-center justify-between p-2 bg-muted rounded-lg">
@@ -423,9 +426,13 @@ export function MilestoneReviewDialog({
                   {/* Revision Request */}
                   {canRequestRevision && (
                     <div className="space-y-2">
-                      <Label>Request Revision ({milestone.max_revisions - milestone.revision_count} remaining)</Label>
+                      <Label htmlFor="revision-reason">
+                        What needs changing? ({milestone.max_revisions - milestone.revision_count} revision
+                        {milestone.max_revisions - milestone.revision_count === 1 ? '' : 's'} left)
+                      </Label>
                       <Textarea
-                        placeholder="Explain what changes you'd like the artist to make..."
+                        id="revision-reason"
+                        placeholder="e.g., Make the logo mark larger and try a warmer blue"
                         value={revisionReason}
                         onChange={(e) => setRevisionReason(e.target.value)}
                         rows={3}
@@ -477,16 +484,18 @@ export function MilestoneReviewDialog({
               disabled={processing}
             >
               <RotateCcw className="h-4 w-4 mr-1" />
-              Request Revision
+              Send revision request
             </Button>
           )}
-          <Button 
+          <Button
             onClick={handleApprove}
             disabled={processing || submissions.length === 0 || milestone.status === 'DISPUTED'}
+            loading={processing}
+            loadingText="Releasing payment…"
             className="bg-emerald-600 hover:bg-emerald-700"
           >
-            <CheckCircle className="h-4 w-4 mr-1" />
-            Approve Milestone
+            {!processing && <CheckCircle className="h-4 w-4 mr-1" />}
+            Approve and release payment
           </Button>
         </DialogFooter>
       </DialogContent>

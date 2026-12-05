@@ -220,7 +220,7 @@ const ArtistNotifications = ({ isLoading, onNotificationClick }: ArtistNotificat
           <TabsList className="mb-6 w-full h-auto min-h-[52px] sm:min-h-0 p-1 bg-muted/50 rounded-xl flex flex-nowrap md:justify-start gap-1">
             <TabsTrigger 
               value="all" 
-              className="flex-1 md:flex-none min-w-[80px] min-h-[44px] sm:min-h-[40px] px-4 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all"
+              className="flex-1 md:flex-none min-w-[80px] min-h-[44px] sm:min-h-[40px] px-4 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm transition-[box-shadow,background-color,border-color,color,fill,stroke]"
             >
               All
               {unreadCount > 0 && (
@@ -231,25 +231,25 @@ const ArtistNotifications = ({ isLoading, onNotificationClick }: ArtistNotificat
             </TabsTrigger>
             <TabsTrigger 
               value="unread" 
-              className="flex-1 md:flex-none min-w-[80px] min-h-[44px] sm:min-h-[40px] px-4 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all"
+              className="flex-1 md:flex-none min-w-[80px] min-h-[44px] sm:min-h-[40px] px-4 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm transition-[box-shadow,background-color,border-color,color,fill,stroke]"
             >
               Unread
             </TabsTrigger>
             <TabsTrigger 
               value="payment" 
-              className="flex-1 md:flex-none min-w-[80px] min-h-[44px] sm:min-h-[40px] px-4 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all"
+              className="flex-1 md:flex-none min-w-[80px] min-h-[44px] sm:min-h-[40px] px-4 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm transition-[box-shadow,background-color,border-color,color,fill,stroke]"
             >
               Payments
             </TabsTrigger>
             <TabsTrigger 
               value="like" 
-              className="flex-1 md:flex-none min-w-[80px] min-h-[44px] sm:min-h-[40px] px-4 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all"
+              className="flex-1 md:flex-none min-w-[80px] min-h-[44px] sm:min-h-[40px] px-4 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm transition-[box-shadow,background-color,border-color,color,fill,stroke]"
             >
               Likes
             </TabsTrigger>
             <TabsTrigger 
               value="comment" 
-              className="flex-1 md:flex-none min-w-[80px] min-h-[44px] sm:min-h-[40px] px-4 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all"
+              className="flex-1 md:flex-none min-w-[80px] min-h-[44px] sm:min-h-[40px] px-4 rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm transition-[box-shadow,background-color,border-color,color,fill,stroke]"
             >
               Comments
             </TabsTrigger>
@@ -259,11 +259,11 @@ const ArtistNotifications = ({ isLoading, onNotificationClick }: ArtistNotificat
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">
-              {activeTab === "all" && "All Notifications"}
-              {activeTab === "unread" && "Unread Notifications"}
-              {activeTab === "payment" && "Payment Notifications"}
-              {activeTab === "like" && "Like Notifications"}
-              {activeTab === "comment" && "Comment Notifications"}
+              {activeTab === "all" && "All notifications"}
+              {activeTab === "unread" && "Unread notifications"}
+              {activeTab === "payment" && "Payment notifications"}
+              {activeTab === "like" && "Like notifications"}
+              {activeTab === "comment" && "Comment notifications"}
             </CardTitle>
             <CardDescription>
               {activeTab === "all" 

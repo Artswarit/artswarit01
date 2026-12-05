@@ -243,7 +243,7 @@ const ArtworkCard = ({
         className="block"
       >
         <GlassCard 
-          className="group p-0 flex flex-col overflow-hidden hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 cursor-pointer rounded-2xl sm:rounded-3xl border-border/20 shadow-sm hover:shadow-xl hover:shadow-primary/5 bg-background/50"
+          className="group p-0 flex flex-col overflow-hidden hover:scale-[1.02] active:scale-[0.98] transition-[transform,box-shadow] duration-300 cursor-pointer rounded-2xl sm:rounded-3xl border-border/20 shadow-sm hover:shadow-xl hover:shadow-primary/5 bg-background/50"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
         >

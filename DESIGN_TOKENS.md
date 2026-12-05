@@ -50,6 +50,49 @@ The "Artswarit purple → blue" gradient is the brand mark. It is defined once:
 
 The legacy `artswarit.*` Tailwind colors and `text-gradient-purple` / `text-gradient-blue` utility classes still resolve to the same values for backwards compatibility, but new code must use the brand tokens above.
 
+### Status tokens: which one is the text colour
+
+Each status scale has four roles. Picking the wrong one is the most common
+contrast bug in this codebase, so the rule is mechanical:
+
+| Role | Token | Use |
+| --- | --- | --- |
+| Fill | `bg-success` / `bg-warning` / `bg-info` | Solid badges, dots, progress fills, borders |
+| On-fill text | `text-success-foreground` … | Text sitting **on** that fill |
+| Muted surface | `bg-success-muted` … | Pale tinted panel or badge background |
+| On-muted text | `text-success-text` … | Text sitting **on** that muted surface |
+
+**`text-warning` on `bg-warning-muted` is a bug.** The base token is tuned to
+carry white at fill size, which leaves it far too light to read as text on its
+own pale wash — measured 2.40:1 (warning), 3.27:1 (success), 3.83:1 (info),
+all below the 4.5:1 floor. The `-text` variants are the same hue moved in
+lightness until the pair clears it: 5.45 / 5.46 / 6.36 in light, 5.75 / 6.29 /
+5.50 in dark.
+
+```tsx
+// ✅
+<Badge className="bg-warning-muted text-warning-text border-warning/20">Pending</Badge>
+// ❌ 2.40:1
+<Badge className="bg-warning-muted text-warning border-warning/20">Pending</Badge>
+```
+
+### Premium / "Pro" gold
+
+The gold used on premium screens is a token scale, not a raw `yellow-400 →
+orange-500` literal. Same four roles as above:
+
+| Token | Use |
+| --- | --- |
+| `bg-pro-gradient` / `bg-pro-gradient-hover` | The gold fill and its hover |
+| `text-pro-foreground` | Text/icons **on** the gold fill (8.71:1) |
+| `bg-pro-muted` | Pale gold wash |
+| `text-pro-text` | Text on a light surface or on `bg-pro-muted` (5.55:1) |
+| `text-pro-gradient` | Gradient display text, mirrors `.text-brand-gradient` |
+| `border-pro-from` / `ring-pro-from` | Gold outline on a highlighted plan |
+
+`text-pro-from` is the raw gold — use it for decorative icons only. On a white
+card it measures 1.61:1, so it must never carry text.
+
 ### Color rules
 
 - **Never** use `text-white`, `bg-black`, `text-gray-500`, hex literals, or arbitrary brand utilities directly in components — they bypass dark-mode theming.
@@ -167,6 +210,37 @@ Durations:
 - `500ms` — page-level reveals (use sparingly)
 
 `.tap-scale` applies the canonical active-scale (`0.97`). Use it for every primary tap target.
+
+### Never `transition-all`
+
+`transition: all` animates every property that happens to change, including
+layout properties that run off the GPU. List the properties instead:
+
+```tsx
+// ✅  only what actually changes on hover
+<Card className="transition-[transform,box-shadow] duration-200 ease-apple hover:scale-[1.02] hover:shadow-token-md" />
+// ❌
+<Card className="transition-all duration-200 hover:scale-[1.02] hover:shadow-token-md" />
+```
+
+Note that Tailwind rings are **box-shadows**, not border colours — a
+`hover:ring-2` needs `box-shadow` in the list, not `border-color`.
+
+### Never animate from `scale(0)`
+
+Nothing in the real world appears from nothing. Enter from `scale-50` (or
+`0.9–0.97` for larger surfaces) plus `opacity-0`, not `scale-0`.
+
+### `--ease-apple-in` is for exits, and that is deliberate
+
+External animation guidance (Emil Kowalski's, which this codebase's audit
+drew on) holds that `ease-in` on UI is always a finding, because it starts
+slow and delays the moment the user is watching. This project deliberately
+disagrees for **exits only**: an element leaving is not being watched for
+its start, and accelerating out reads as the element getting out of the way.
+`--ease-apple-in` is therefore correct on dialog and sheet exits, and must
+not be "fixed" to `ease-out`. Everything else — all entrances, all
+on-screen movement, all hover and press feedback — uses `--ease-apple`.
 
 ---
 

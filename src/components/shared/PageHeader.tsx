@@ -42,17 +42,26 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         className,
       )}
     >
-      <div className={cn("flex flex-col gap-1", alignment)}>
+      {/* 8px under the heading; the space above it comes from the page's own
+          section padding, which is always larger. */}
+      <div className={cn("flex flex-col gap-2", alignment)}>
         {eyebrow ? (
           <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground font-semibold">
             {eyebrow}
           </div>
         ) : null}
-        <h1 className={cn("font-semibold tracking-tight text-foreground", sizeMap[size])}>
+        <h1
+          className={cn(
+            "font-semibold tracking-tight text-foreground text-balance leading-tight",
+            sizeMap[size],
+          )}
+        >
           {title}
         </h1>
         {description ? (
-          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+          // Capped measure + balanced rag: a description under a header should
+          // never run the full page width.
+          <p className="max-w-2xl text-sm leading-6 text-muted-foreground text-pretty">
             {description}
           </p>
         ) : null}

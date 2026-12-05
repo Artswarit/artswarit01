@@ -1,19 +1,34 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useCurrencyFormat } from "@/hooks/useCurrencyFormat";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Star, Heart, Send, Loader2 } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Carousel, CarouselContent, CarouselItem, CarouselDots } from "@/components/ui/carousel";
+import {
+  Star,
+  Heart,
+  Send,
+  Loader2,
+  Search,
+  SlidersHorizontal,
+  BadgeCheck,
+  ArrowRight,
+  ChevronRight,
+  Sparkles,
+  Bell,
+  Clock,
+  CheckCircle2,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { CreateProjectForm } from "@/components/projects/CreateProjectForm";
+import { useFeaturedArtists } from "@/hooks/useFeaturedArtists";
+import { imageOrDefault, onImageError } from "@/lib/default-images";
 
 interface SavedArtist {
   id: string;
@@ -25,9 +40,79 @@ interface SavedArtist {
   hourlyRate: string;
   specialties: string[];
   lastActive: string;
+  verified: boolean;
 }
 
-const SavedArtists = () => {
+export interface ActivityItem {
+  id: string;
+  content: string;
+  time: string;
+  read?: boolean;
+  kind?: "project" | "update";
+}
+
+interface SavedArtistsProps {
+  /** Recent updates, shown in the Activity block. Owned by the dashboard. */
+  activity?: ActivityItem[];
+  onActivityClick?: (item: ActivityItem) => void;
+}
+
+/**
+ * Chip row shared by the category filter and the activity filter.
+ *
+ * Deliberately NOT generic. A `<T extends string>` arrow in a .tsx file parses
+ * as JSX under SWC (Vite's transform), which took down the whole module even
+ * though tsc was happy with it. Plain strings plus a cast at the one call site
+ * that needs a union is the cheaper trade.
+ */
+const FilterChips = ({
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  options: readonly { value: string; label: string; count?: number }[];
+  value: string;
+  onChange: (v: string) => void;
+  label: string;
+}) => (
+  <div
+    role="tablist"
+    aria-label={label}
+    // Scrolls sideways on a phone rather than wrapping to a second row: a
+    // filter bar that changes height as you type is a moving target.
+    className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide"
+  >
+    {options.map((opt) => {
+      const active = opt.value === value;
+      return (
+        <button
+          key={opt.value}
+          type="button"
+          role="tab"
+          aria-selected={active}
+          onClick={() => onChange(opt.value)}
+          className={cn(
+            "inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-subhead font-semibold transition-[background-color,color,box-shadow] duration-200 ease-apple",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            active
+              ? "bg-primary text-primary-foreground liquid-glass-active"
+              : "liquid-glass text-foreground hover:text-primary",
+          )}
+        >
+          {opt.label}
+          {typeof opt.count === "number" && (
+            <span className={cn("tabular-nums", active ? "text-primary-foreground/80" : "text-muted-foreground")}>
+              ({opt.count})
+            </span>
+          )}
+        </button>
+      );
+    })}
+  </div>
+);
+
+const SavedArtists = ({ activity = [], onActivityClick }: SavedArtistsProps) => {
   const { user } = useAuth();
   const { toast } = useToast();
   const { format } = useCurrencyFormat();
@@ -36,12 +121,17 @@ const SavedArtists = () => {
   const [selectedArtist, setSelectedArtist] = useState<SavedArtist | null>(null);
   const [isRequestDialogOpen, setIsRequestDialogOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(6);
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("all");
+  const [activityFilter, setActivityFilter] = useState<"all" | "project" | "update">("all");
 
   const ITEMS_PER_PAGE = 6;
 
+  const { artists: featured, loading: featuredLoading } = useFeaturedArtists(5);
+
   const fetchSavedArtists = async () => {
     if (!user) return [];
-    
+
     const { data: saved, error: savedError } = await supabase
       .from('saved_artists')
       .select('artist_id')
@@ -95,11 +185,11 @@ const SavedArtists = () => {
     );
 
     const statsMap = new Map(artistStats.map(s => [s.artistId, s]));
-    
+
     return profiles.map((profile): SavedArtist => {
       const stats = statsMap.get(profile.id);
       const tags = profile.tags as string[] | null;
-      
+
       return {
         id: profile.id!,
         name: profile.full_name || 'Unnamed Artist',
@@ -108,11 +198,9 @@ const SavedArtists = () => {
         avgRating: stats?.avgRating || 0,
         completedProjects: stats?.reviewCount || 0,
         hourlyRate: profile.hourly_rate ? `${format(Number(profile.hourly_rate))}/hour` : "Not set",
-        specialties: [
-          ...(tags?.slice(0, 2) || []),
-          ...(profile.is_verified ? ['Verified'] : [])
-        ].filter(Boolean),
+        specialties: (tags?.slice(0, 2) || []).filter(Boolean),
         lastActive: profile.created_at ? `Joined ${new Date(profile.created_at).toLocaleDateString()}` : "Active recently",
+        verified: !!profile.is_verified,
       };
     });
   };
@@ -181,152 +269,368 @@ const SavedArtists = () => {
     setSelectedArtist(null);
   };
 
+  // Categories come from the artists actually saved, not a hard-coded list:
+  // a chip that filters to nothing is worse than no chip.
+  const categoryOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    (savedArtists || []).forEach((a) => {
+      const key = a.category || "Artist";
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+    return [
+      { value: "all", label: "All", count: savedArtists?.length ?? 0 },
+      ...[...counts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([value, count]) => ({ value, label: value, count })),
+    ];
+  }, [savedArtists]);
+
+  const filteredArtists = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return (savedArtists || []).filter((a) => {
+      if (category !== "all" && (a.category || "Artist") !== category) return false;
+      if (!q) return true;
+      return (
+        a.name.toLowerCase().includes(q) ||
+        (a.category || "").toLowerCase().includes(q) ||
+        a.specialties.some((s) => s.toLowerCase().includes(q))
+      );
+    });
+  }, [savedArtists, category, search]);
+
+  const filteredActivity = useMemo(
+    () => activity.filter((a) => activityFilter === "all" || a.kind === activityFilter),
+    [activity, activityFilter],
+  );
+
   return (
-    <div className="space-y-4 sm:space-y-6 animate-fade-in">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-black tracking-tight uppercase">Saved Artists</h2>
-          <p className="text-muted-foreground text-sm">Artists you've saved for future projects</p>
+    <div className="space-y-6 animate-fade-in">
+      {/* Page header */}
+      <header className="flex items-start gap-3">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl liquid-glass text-primary">
+          <Star className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-title2 font-bold tracking-tight text-foreground">Artists for you</h2>
+          <p className="mt-0.5 text-subhead text-muted-foreground">Discover and connect with talented artists</p>
         </div>
-        <Button asChild variant="outline" className="w-full sm:w-auto">
-          <Link to="/explore">Browse More Artists</Link>
+      </header>
+
+      {/* Search + filters */}
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search artists, skills, or styles…"
+            aria-label="Search artists"
+            className="liquid-glass h-12 w-full rounded-full pl-11 pr-4 text-subhead placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Filter artists"
+          onClick={() => setCategory("all")}
+          className="liquid-glass h-12 w-12 shrink-0 rounded-2xl text-foreground"
+        >
+          <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
         </Button>
       </div>
 
-      {isLoading && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-          {[...Array(3)].map((_, i) => (
-            <Card key={i} className="animate-pulse">
-              <CardHeader className="pb-3">
+      {categoryOptions.length > 1 && (
+        <FilterChips options={categoryOptions} value={category} onChange={setCategory} label="Filter by discipline" />
+      )}
+
+      {/* Featured artist banner */}
+      {!featuredLoading && featured.length > 0 && (
+        <section aria-label="Featured artists">
+          <Carousel opts={{ align: "start", loop: featured.length > 1 }}>
+            <CarouselContent className="-ml-3">
+              {featured.map((artist) => (
+                <CarouselItem key={artist.id} className="pl-3">
+                  <div className="relative overflow-hidden rounded-3xl bg-brand-gradient">
+                    <div className="flex items-stretch">
+                      <div className="relative w-2/5 shrink-0 sm:w-1/3">
+                        <img
+                          src={imageOrDefault(artist.imageUrl, "artwork")}
+                          alt=""
+                          aria-hidden="true"
+                          onError={onImageError("artwork")}
+                          loading="lazy"
+                          className="absolute inset-0 h-full w-full object-cover"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-y-0 right-0 w-16 bg-gradient-to-r from-transparent to-[hsl(var(--primary))]"
+                        />
+                        <span className="liquid-glass-dark absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-caption2 font-semibold text-white">
+                          <Star className="h-3 w-3 fill-current text-pro-from" aria-hidden="true" />
+                          Featured Artist
+                        </span>
+                      </div>
+
+                      <div className="min-w-0 flex-1 p-4 text-primary-foreground sm:p-5">
+                        <h3 className="flex items-center gap-1.5 text-title3 font-bold tracking-tight">
+                          <span className="truncate">{artist.name}</span>
+                          {artist.verified && <BadgeCheck className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                        </h3>
+                        <p className="mt-0.5 text-subhead text-primary-foreground/85">{artist.category}</p>
+                        {artist.bio && (
+                          <p className="mt-1 line-clamp-1 text-subhead text-primary-foreground/75">{artist.bio}</p>
+                        )}
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          {artist.tags?.slice(0, 2).map((t) => (
+                            <span key={t} className="liquid-glass-dark rounded-full px-3 py-1 text-caption2 font-medium text-white">
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                        <Button
+                          asChild
+                          size="sm"
+                          rounded="full"
+                          className="mt-3 bg-card text-foreground hover:bg-card/90"
+                        >
+                          <Link to={`/artist/${artist.id}`}>
+                            View profile <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
+                          </Link>
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselDots className="mt-3" label="Choose featured artist" />
+          </Carousel>
+        </section>
+      )}
+
+      {/* Saved / followed artists */}
+      <section className="space-y-3" aria-label="Your artists">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="flex items-center gap-2 text-title3 font-bold tracking-tight text-foreground">
+            <Sparkles className="h-5 w-5 text-primary" aria-hidden="true" />
+            Recommended for you
+          </h3>
+          <Link to="/explore" className="flex shrink-0 items-center gap-1 text-subhead font-semibold text-primary hover:underline">
+            Explore <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        {isLoading && (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="rounded-2xl liquid-glass p-4">
                 <div className="flex items-center gap-3">
-                  <Skeleton className="h-12 w-12 rounded-full" />
+                  <Skeleton className="h-14 w-14 rounded-2xl" />
                   <div className="flex-1 space-y-2">
                     <Skeleton className="h-4 w-24" />
                     <Skeleton className="h-3 w-16" />
                   </div>
                 </div>
-              </CardHeader>
-              <CardContent>
-                <Skeleton className="h-20 w-full" />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
-
-      {!isLoading && savedArtists && savedArtists.length > 0 ? (
-        <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            {savedArtists.slice(0, visibleCount).map((artist, index) => (
-            <Card 
-              key={artist.id} 
-              className={cn(
-                "hover:shadow-lg transition-all duration-300 hover:scale-[1.02] animate-fade-in"
-              )}
-              style={{ animationDelay: `${index * 50}ms` }}
-            >
-              <CardHeader className="pb-3 sm:pb-4">
-                <div className="flex items-center gap-2.5 sm:gap-3">
-                  <img
-                    src={artist.imageUrl || '/placeholder.svg'}
-                    alt={artist.name}
-                    className="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover ring-2 ring-background"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <CardTitle className="text-sm sm:text-lg truncate">{artist.name}</CardTitle>
-                    <CardDescription className="text-xs sm:text-sm">{artist.category}</CardDescription>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleRemoveArtist(artist.id)}
-                    disabled={unsaveArtistMutation.isPending}
-                    className="h-10 w-10 sm:h-9 sm:w-9 p-0 shrink-0"
-                  >
-                    {unsaveArtistMutation.isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Heart className="h-5 w-5 sm:h-4 sm:w-4 fill-current text-red-500" />
-                    )}
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3 sm:space-y-4">
-                <div className="flex items-center justify-between text-xs sm:text-sm">
-                  <div className="flex items-center gap-1">
-                    <Star className="h-3.5 w-3.5 sm:h-4 sm:w-4 fill-yellow-400 text-yellow-400" />
-                    <span className="font-medium">{artist.avgRating.toFixed(1)}</span>
-                    <span className="text-muted-foreground">({artist.completedProjects})</span>
-                  </div>
-                  <span className="text-xs text-muted-foreground">{artist.lastActive}</span>
-                </div>
-                <div className="flex flex-wrap gap-1">
-                  {artist.specialties.map((specialty) => (
-                    <Badge key={specialty} variant="outline" className="text-[10px] sm:text-xs">
-                      {specialty}
-                    </Badge>
-                  ))}
-                </div>
-                <div className="text-xs sm:text-sm font-medium text-green-600">{artist.hourlyRate}</div>
-                <div className="flex gap-2">
-                  <Button 
-                    size="sm" 
-                    className="flex-1 text-xs sm:text-sm h-11 sm:h-9 font-bold" 
-                    onClick={() => handleOpenRequestDialog(artist)}
-                  >
-                    <Send className="h-4 w-4 mr-1" />
-                    Request
-                  </Button>
-                  <Button variant="outline" size="sm" asChild className="flex-1 sm:flex-initial text-xs sm:text-sm h-11 sm:h-9 font-bold">
-                    <Link to={`/artist/${artist.id}`}>View</Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+                <Skeleton className="mt-4 h-11 w-full rounded-full" />
+              </div>
             ))}
           </div>
+        )}
 
-          {/* Load More */}
-          {visibleCount < savedArtists.length && (
-            <div className="flex justify-center pt-4">
+        {!isLoading && filteredArtists.length > 0 && (
+          <>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredArtists.slice(0, visibleCount).map((artist) => (
+                <article key={artist.id} className="liquid-glass rounded-2xl p-3.5">
+                  <div className="flex items-center gap-3">
+                    <Link to={`/artist/${artist.id}`} className="shrink-0">
+                      <img
+                        src={imageOrDefault(artist.imageUrl, "avatar")}
+                        alt={artist.name}
+                        onError={onImageError("avatar")}
+                        loading="lazy"
+                        className="h-14 w-14 rounded-2xl object-cover"
+                      />
+                    </Link>
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        to={`/artist/${artist.id}`}
+                        className="flex items-center gap-1.5 text-headline text-foreground hover:text-primary"
+                      >
+                        <span className="truncate">{artist.name}</span>
+                        {artist.verified && <BadgeCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />}
+                      </Link>
+                      <p className="truncate text-subhead text-muted-foreground">{artist.category}</p>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between gap-2">
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      <Star className="h-4 w-4 fill-pro-from text-pro-from" aria-hidden="true" />
+                      <span className="text-subhead font-semibold tabular-nums text-foreground">
+                        {artist.avgRating.toFixed(1)}
+                      </span>
+                      <span className="text-footnote text-muted-foreground tabular-nums">({artist.completedProjects})</span>
+                    </span>
+
+                    {/* Saved IS followed here, so the button is the toggle:
+                        filled "Following" because the state is on. */}
+                    <Button
+                      size="sm"
+                      rounded="full"
+                      onClick={() => handleRemoveArtist(artist.id)}
+                      disabled={unsaveArtistMutation.isPending}
+                      aria-pressed
+                      className="min-w-[7.5rem]"
+                    >
+                      {unsaveArtistMutation.isPending ? (
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <>
+                          <Heart className="mr-1.5 h-4 w-4 fill-current" aria-hidden="true" />
+                          Following
+                        </>
+                      )}
+                    </Button>
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between gap-2">
+                    <span className="truncate text-footnote font-semibold text-success-text">{artist.hourlyRate}</span>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      rounded="full"
+                      onClick={() => handleOpenRequestDialog(artist)}
+                    >
+                      <Send className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                      Request
+                    </Button>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {visibleCount < filteredArtists.length && (
+              <div className="flex justify-center pt-1">
+                <Button
+                  variant="outline"
+                  rounded="full"
+                  onClick={() => setVisibleCount((c) => c + ITEMS_PER_PAGE)}
+                >
+                  Load more · {filteredArtists.length - visibleCount} remaining
+                </Button>
+              </div>
+            )}
+          </>
+        )}
+
+        {!isLoading && filteredArtists.length === 0 && (
+          <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/60 bg-muted/20 px-6 py-14 text-center">
+            <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-muted">
+              <Heart className="h-6 w-6 text-muted-foreground/60" aria-hidden="true" />
+            </div>
+            <h4 className="text-headline text-foreground">
+              {savedArtists?.length ? "No artists match that" : "No saved artists yet"}
+            </h4>
+            <p className="mx-auto mt-1.5 max-w-[38ch] text-subhead leading-relaxed text-muted-foreground">
+              {savedArtists?.length
+                ? "Try a different search or clear the filter."
+                : "Save artists you discover and revisit them when you're ready to collaborate."}
+            </p>
+            {savedArtists?.length ? (
               <Button
                 variant="outline"
-                className="h-12 px-10 rounded-2xl font-medium text-sm border-border/40 hover:bg-primary/5 hover:border-primary/40 text-muted-foreground hover:text-primary transition-all"
-                onClick={() => setVisibleCount(c => c + ITEMS_PER_PAGE)}
+                rounded="full"
+                className="mt-5"
+                onClick={() => {
+                  setSearch("");
+                  setCategory("all");
+                }}
               >
-                Load More · {Math.min(ITEMS_PER_PAGE, savedArtists.length - visibleCount)} of {savedArtists.length - visibleCount} remaining
+                Clear filters
               </Button>
-            </div>
-          )}
-        </>
-      ) : (
-        !isLoading && (
-          <div className="flex flex-col items-center justify-center py-20 px-6 rounded-[3rem] border-2 border-dashed border-border/40 bg-muted/20 backdrop-blur-sm">
-            <div className="rounded-[2rem] bg-muted/50 p-6 mb-6 shadow-inner">
-              <Heart className="h-10 w-10 text-muted-foreground/40" />
-            </div>
-            <h3 className="text-xl font-black text-foreground mb-2 tracking-tight">No saved artists yet</h3>
-            <p className="text-sm sm:text-base text-muted-foreground text-center max-w-sm mb-8 font-medium leading-relaxed opacity-70">
-              Build your roster of artists. Save artists you discover and revisit them when you're ready to collaborate.
-            </p>
-            <Button asChild className="gap-3 h-12 px-8 rounded-2xl font-black shadow-lg shadow-primary/20 hover:shadow-xl transition-all hover:-translate-y-0.5">
-              <Link to="/explore-artists">Discover Artists</Link>
-            </Button>
+            ) : (
+              <Button asChild rounded="full" className="mt-5">
+                <Link to="/explore">Find artists to save</Link>
+              </Button>
+            )}
           </div>
-        )
+        )}
+      </section>
+
+      {/* Activity */}
+      {activity.length > 0 && (
+        <section className="space-y-3" aria-label="Activity">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-2">
+              <Bell className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <div>
+                <h3 className="text-title3 font-bold tracking-tight text-foreground">Activity</h3>
+                <p className="text-subhead text-muted-foreground">Stay updated with projects and artist actions</p>
+              </div>
+            </div>
+            <FilterChips
+              options={[
+                { value: "all", label: "All" },
+                { value: "project", label: "Projects" },
+                { value: "update", label: "Updates" },
+              ]}
+              value={activityFilter}
+              onChange={(v) => setActivityFilter(v as typeof activityFilter)}
+              label="Filter activity"
+            />
+          </div>
+
+          <div className="liquid-glass overflow-hidden rounded-3xl">
+            {filteredActivity.length === 0 ? (
+              <p className="p-8 text-center text-subhead text-muted-foreground">Nothing here yet.</p>
+            ) : (
+              <ul className="divide-y divide-border/40">
+                {filteredActivity.slice(0, 6).map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => onActivityClick?.(item)}
+                      className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-foreground/[0.04]"
+                    >
+                      <span
+                        className={cn(
+                          "grid h-9 w-9 shrink-0 place-items-center rounded-full",
+                          item.kind === "update" ? "bg-success-muted text-success-text" : "bg-primary/10 text-primary",
+                        )}
+                      >
+                        {item.kind === "update" ? (
+                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                        ) : (
+                          <Clock className="h-4 w-4" aria-hidden="true" />
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="line-clamp-2 block text-subhead font-medium text-foreground">{item.content}</span>
+                        <span className="mt-0.5 block text-footnote text-muted-foreground">{item.time}</span>
+                      </span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
       )}
 
       {/* Project Request Dialog - Uses same CreateProjectForm as Artist Profile */}
       <Dialog open={isRequestDialogOpen} onOpenChange={setIsRequestDialogOpen}>
         <DialogContent className="max-w-4xl w-[95vw] max-h-[90vh] overflow-y-auto rounded-3xl p-4 sm:p-6">
           <DialogHeader className="mb-4 sm:mb-6">
-            <DialogTitle className="text-xl sm:text-2xl font-bold">Create Project Request</DialogTitle>
+            <DialogTitle className="text-xl sm:text-2xl font-bold">Send a project request</DialogTitle>
             <DialogDescription className="text-sm">
               Send a detailed project request to {selectedArtist?.name}
             </DialogDescription>
           </DialogHeader>
           {selectedArtist && (
-            <CreateProjectForm 
+            <CreateProjectForm
               artistId={selectedArtist.id}
               onSuccess={() => {
                 handleCloseRequestDialog();

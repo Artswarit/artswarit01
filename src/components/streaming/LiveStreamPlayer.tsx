@@ -85,24 +85,24 @@ const LiveStreamPlayer = ({
               
               {/* Live indicator */}
               {isLive && (
-                <Badge className="absolute top-4 left-4 bg-red-500">
-                  LIVE
+                <Badge className="absolute top-4 left-4 bg-destructive text-destructive-foreground">
+                  Live
                 </Badge>
               )}
               
               {/* Viewer count */}
               <div className="absolute top-4 right-4 bg-black/70 text-white px-2 py-1 rounded flex items-center gap-1">
-                <Users className="h-3 w-3" />
-                <span className="text-sm">{viewerCount}</span>
+                <Users className="h-3 w-3" aria-hidden="true" />
+                <span className="text-sm tabular-nums">{viewerCount} watching</span>
               </div>
               
               {/* Controls overlay */}
               <div className="absolute bottom-4 right-4 flex gap-2">
-                <Button size="sm" variant="secondary" onClick={toggleFullscreen}>
-                  <Maximize className="h-4 w-4" />
+                <Button size="sm" variant="secondary" onClick={toggleFullscreen} aria-label="Toggle fullscreen">
+                  <Maximize className="h-4 w-4" aria-hidden="true" />
                 </Button>
-                <Button size="sm" variant="secondary">
-                  <Settings className="h-4 w-4" />
+                <Button size="sm" variant="secondary" aria-label="Stream settings">
+                  <Settings className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </div>
             </div>
@@ -128,7 +128,7 @@ const LiveStreamPlayer = ({
                   Share
                 </Button>
                 <Button variant="outline" size="sm">
-                  Follow Artist
+                  Follow artist
                 </Button>
               </div>
             </div>
@@ -142,7 +142,7 @@ const LiveStreamPlayer = ({
           <CardContent className="p-4 h-full flex flex-col">
             <h3 className="font-semibold mb-4 flex items-center gap-2">
               <MessageCircle className="h-4 w-4" />
-              Live Chat ({comments.length})
+              Live chat ({comments.length})
             </h3>
             
             {/* Comments list */}
@@ -150,10 +150,10 @@ const LiveStreamPlayer = ({
               {comments.map((comment) => (
                 <div key={comment.id} className="text-sm">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="font-medium text-purple-600">{comment.user}</span>
+                    <span className="font-medium text-primary">{comment.user}</span>
                     <span className="text-xs text-muted-foreground">{comment.time}</span>
                   </div>
-                  <p className="text-gray-700">{comment.message}</p>
+                  <p className="text-foreground">{comment.message}</p>
                 </div>
               ))}
             </div>
@@ -163,11 +163,12 @@ const LiveStreamPlayer = ({
               <Input
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                placeholder="Type a message..."
+                placeholder="Say something…"
+                aria-label="Chat message"
                 className="flex-1"
               />
-              <Button type="submit" size="sm">
-                Send
+              <Button type="submit" size="sm" className="h-11 px-5">
+                Send message
               </Button>
             </form>
           </CardContent>

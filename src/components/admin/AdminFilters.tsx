@@ -27,7 +27,7 @@ export default function AdminFilters({ range, onChange, className }: Props) {
           key={o.key}
           onClick={() => onChange(o.key)}
           className={cn(
-            "px-3 py-1.5 rounded-full text-[11px] font-medium transition-all",
+            "px-3 py-1.5 rounded-full text-caption2 font-medium transition-all",
             range === o.key
               ? "bg-background text-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground"

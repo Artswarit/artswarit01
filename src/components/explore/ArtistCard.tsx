@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { useCurrencyFormat } from '@/hooks/useCurrencyFormat';
 import { cn } from '@/lib/utils';
 import { getOptimizedImageUrl, ImagePresets } from '@/lib/image-optimization';
+import { DEFAULT_AVATAR, onImageError, imageFallbackRef } from '@/lib/default-images';
 import { track } from '@/lib/analytics';
 import { useImpressionTracker } from '@/hooks/useImpressionTracker';
 interface Artist {
@@ -160,12 +161,18 @@ const ArtistCard = ({
   };
   if (viewMode === 'list') {
     return <Link to={`/artist/${artist.id}`} className="block group" onClick={handleCardClick}>
-        <Card ref={impressionRef as any} className="hover:shadow-xl transition-all duration-300 border-primary/5 hover:border-primary/20 overflow-hidden bg-card/50 backdrop-blur-sm">
+        <Card ref={impressionRef as any} className="hover:shadow-token-md transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-300 border-primary/5 hover:border-primary/20 overflow-hidden bg-card/50 backdrop-blur-sm">
           <CardContent className="p-4 sm:p-6">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
               <div className="relative self-center sm:self-auto">
                 <Avatar className="w-20 h-20 sm:w-24 sm:h-24 ring-4 ring-background shadow-lg transition-transform duration-300 group-hover:scale-105">
-                  <AvatarImage src={getOptimizedImageUrl(artist.imageUrl, ImagePresets.AVATAR)} alt={artist.name} className="object-cover" />
+                  <AvatarImage
+                    src={artist.imageUrl ? getOptimizedImageUrl(artist.imageUrl, ImagePresets.AVATAR) : DEFAULT_AVATAR}
+                    onError={onImageError('avatar')}
+                    ref={imageFallbackRef('avatar')}
+                    alt={artist.name}
+                    className="object-cover"
+                  />
                   <AvatarFallback className="text-xl font-bold bg-primary/10 text-primary">
                     {artist.name.charAt(0)}
                   </AvatarFallback>
@@ -199,10 +206,10 @@ const ArtistCard = ({
                         )}
                       </div>
                     </div>
-                    <p className="text-sm font-semibold text-primary/80 mb-2 tracking-wide uppercase">{artist.category}</p>
+                    <p className="text-sm font-semibold text-primary mb-2 tracking-wide uppercase">{artist.category}</p>
                     <p className="text-sm sm:text-base text-muted-foreground line-clamp-2 mb-4 leading-relaxed">{artist.tagline}</p>
                     
-                    <div className="flex flex-wrap items-center gap-y-3 gap-x-6 text-xs sm:text-sm text-muted-foreground/80 font-medium">
+                    <div className="flex flex-wrap items-center gap-y-3 gap-x-6 text-xs sm:text-sm text-muted-foreground font-medium">
                       <div className="flex items-center gap-1.5 bg-muted/30 px-2.5 py-1 rounded-full">
                         <Users className="w-4 h-4 text-primary/60" />
                         <span>{formatNumber(currentFollowers)} <span className="hidden sm:inline">followers</span></span>
@@ -234,7 +241,7 @@ const ArtistCard = ({
                             : "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/20 dark:text-rose-400 dark:border-rose-800"
                       )}
                     >
-                      <span className={cn("w-2 h-2 rounded-full mr-2 animate-pulse", artist.available ? "bg-emerald-500" : artist.onVacation ? "bg-red-500" : "bg-rose-500")} />
+                      <span className={cn("w-2 h-2 rounded-full mr-2", artist.available ? "bg-emerald-500" : artist.onVacation ? "bg-red-500" : "bg-rose-500")} />
                       {artist.available ? 'Available' : artist.onVacation ? 'Vacation' : 'Busy'}
                     </Badge>
                     <Button 
@@ -244,7 +251,6 @@ const ArtistCard = ({
                       disabled={loading}
                       className={cn(
                         "min-w-[120px] rounded-xl font-bold transition-all duration-300 h-12",
-                        !isFollowing && "shadow-lg shadow-primary/20 hover:shadow-primary/40",
                         loading && "opacity-70 cursor-not-allowed"
                       )}
                     >
@@ -259,12 +265,18 @@ const ArtistCard = ({
       </Link>;
   }
   return <Link to={`/artist/${artist.id}`} className="block group h-full" onClick={handleCardClick}>
-      <Card ref={impressionRef as any} className="overflow-hidden isolate hover:shadow-2xl transition-all duration-500 h-full border-primary/5 hover:border-primary/20 bg-card/50 backdrop-blur-sm group/card">
+      <Card ref={impressionRef as any} className="overflow-hidden isolate hover:shadow-token-md transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-500 h-full border-primary/5 hover:border-primary/20 bg-card/50 backdrop-blur-sm group/card">
         <div className="relative aspect-[4/5] overflow-hidden [transform:translateZ(0)]">
-          <img loading="lazy" decoding="async" 
-            src={getOptimizedImageUrl(artist.imageUrl, ImagePresets.THUMBNAIL)} 
-            alt={artist.name} 
-            className="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-110" 
+          {/* An artist who has not uploaded a picture gets the brand glyph,
+              not a broken-image icon with their name beside it. onError covers
+              the other half: a URL that exists in the row but no longer
+              resolves (deleted upload, expired signed link). */}
+          <img loading="lazy" decoding="async"
+            src={artist.imageUrl ? getOptimizedImageUrl(artist.imageUrl, ImagePresets.THUMBNAIL) : DEFAULT_AVATAR}
+            onError={onImageError('avatar')}
+            ref={imageFallbackRef('avatar')}
+            alt={artist.name}
+            className="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-110"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover/card:opacity-100 transition-opacity duration-500" />
           
@@ -289,13 +301,15 @@ const ArtistCard = ({
             </div>
           )}
 
+          {/* Over a photo the status must stay readable, so it sits on an
+              opaque chip rather than a 20% colour wash. */}
           <div className={cn(
-            "absolute bottom-3 right-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest backdrop-blur-md border z-10",
-            artist.available 
-              ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" 
+            "absolute bottom-3 right-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest z-10",
+            artist.available
+              ? "bg-emerald-600 text-white"
               : artist.onVacation
-                ? "bg-red-500/20 text-red-400 border-red-500/30"
-                : "bg-rose-500/20 text-rose-400 border-rose-500/30"
+                ? "bg-amber-600 text-white"
+                : "bg-rose-600 text-white"
           )}>
             {artist.available ? 'Available' : artist.onVacation ? 'Vacation' : 'Busy'}
           </div>
@@ -322,7 +336,7 @@ const ArtistCard = ({
               <h3 className="font-bold text-lg text-foreground group-hover:text-primary transition-colors truncate">
                 {artist.name}
               </h3>
-              <p className="text-xs font-bold text-primary/70 uppercase tracking-wider">{artist.category}</p>
+              <p className="text-xs font-bold text-primary uppercase tracking-wider">{artist.category}</p>
             </div>
             <div className="flex items-center gap-1 bg-amber-50 dark:bg-amber-900/20 px-2 py-0.5 rounded-full border border-amber-100 dark:border-amber-800">
               <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
@@ -338,18 +352,18 @@ const ArtistCard = ({
 
           <div className="flex items-center justify-between pt-4 border-t border-primary/5">
             <div className="flex items-center gap-4">
-              <div className="flex items-center gap-1.5 text-muted-foreground/80">
+              <div className="flex items-center gap-1.5 text-muted-foreground">
                 <Users className="w-4 h-4 text-primary/60" />
-                <span className="text-xs font-semibold">{formatNumber(currentFollowers)}</span>
+                <span className="text-xs font-semibold tabular-nums">{formatNumber(currentFollowers)}</span>
               </div>
-              <div className="flex items-center gap-1.5 text-muted-foreground/80">
+              <div className="flex items-center gap-1.5 text-muted-foreground">
                 <Heart className="w-4 h-4 text-primary/60" />
-                <span className="text-xs font-semibold">{formatNumber(artist.likesCount)}</span>
+                <span className="text-xs font-semibold tabular-nums">{formatNumber(artist.likesCount)}</span>
               </div>
             </div>
-            <div className="flex items-center gap-1 text-muted-foreground/80 max-w-[100px]">
+            <div className="flex items-center gap-1 text-muted-foreground max-w-[100px]">
               <MapPin className="w-3.5 h-3.5 text-primary/60 shrink-0" />
-              <span className="text-[11px] font-medium truncate">{artist.location}</span>
+              <span className="text-caption2 font-medium truncate">{artist.location}</span>
             </div>
           </div>
         </CardContent>

@@ -23,7 +23,7 @@ const StatCard: React.FC<StatCardProps> = ({ type, value, label }) => {
   };
 
   const getIcon = () => {
-    const iconProps = { className: "text-white/70 w-3 h-3 sm:w-4 sm:h-4" };
+    const iconProps = { className: "h-5 w-5 text-white/85", "aria-hidden": true } as const;
     switch (type) {
       case "followers":
         return <Users {...iconProps} />;
@@ -39,14 +39,16 @@ const StatCard: React.FC<StatCardProps> = ({ type, value, label }) => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center p-2 rounded-xl bg-white/5 border border-white/5 min-w-0 transition-transform active:scale-95">
-      <div className="flex items-center gap-1.5 mb-1">
+    // Value and icon share one line, label sits under it — the figure is
+    // what you came for, so it carries the weight and the label stays quiet.
+    <div className="liquid-glass-dark flex min-w-0 flex-col items-center justify-center rounded-2xl px-3 py-3.5">
+      <div className="flex items-center gap-2">
         {getIcon()}
-        <span className="text-white font-black text-xs sm:text-sm lg:text-base tracking-tight truncate">
+        <span className="truncate text-title2 font-bold tabular-nums tracking-tight text-white">
           {formatValue(value)}
         </span>
       </div>
-      <span className="text-white/40 text-[9px] sm:text-[10px] lg:text-xs font-bold uppercase tracking-wider truncate w-full text-center">
+      <span className="mt-0.5 w-full truncate text-center text-footnote font-medium text-white/80">
         {label}
       </span>
     </div>

@@ -1,6 +1,7 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ui/avatar";
+import { onImageError } from "@/lib/default-images";
 
 interface Message {
   id: string;
@@ -18,8 +19,19 @@ interface MessageBubbleProps {
   prevSame?: boolean;
   avatarUrl?: string | null;
   senderName?: string;
+  /**
+   * Plays the iMessage pop-in. Only the newest bubble gets it: an entrance on
+   * every row replays the whole thread on each render, and a thread is read
+   * many times a day. `prefers-reduced-motion` kills it globally (index.css).
+   */
+  animateIn?: boolean;
   children?: React.ReactNode;
 }
+
+/** Bubble corner radii. The tail corner is the same 6px on both sides, so a
+ *  sent and a received bubble are mirror images rather than two shapes. */
+const BUBBLE_RADIUS = "26px";
+const TAIL_RADIUS = "8px";
 
 export const MessageBubble: React.FC<MessageBubbleProps> = ({
   message,
@@ -28,6 +40,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   prevSame = false,
   avatarUrl,
   senderName,
+  animateIn = false,
   children,
 }) => {
   const timeString = message.created_at
@@ -40,22 +53,23 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   return (
     <div
       className={cn(
-        "flex items-end gap-2.5 max-w-[85%] sm:max-w-[75%] transition-all duration-300",
+        "flex items-end gap-2.5 max-w-[85%] sm:max-w-[75%]",
         isOwn ? "ml-auto flex-row-reverse" : "mr-auto"
       )}
     >
       {!isOwn && (
         <div className="w-8 h-8 shrink-0">
           {!nextSame && (
-            <Avatar className="h-8 w-8 rounded-xl shadow-md border border-muted/20">
+            <Avatar className="h-8 w-8 rounded-full shadow-token-sm">
               {avatarUrl ? (
                 <img
                   src={avatarUrl}
-                  alt={senderName || "User"}
-                  className="h-full w-full rounded-xl object-cover aspect-square"
+                  alt=""
+                  onError={onImageError("avatar")}
+                  className="h-full w-full rounded-full object-cover aspect-square"
                 />
               ) : (
-                <div className="w-full h-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs uppercase rounded-xl">
+                <div className="w-full h-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-xs uppercase rounded-full">
                   {(senderName || "U").slice(0, 1)}
                 </div>
               )}
@@ -64,28 +78,42 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
         </div>
       )}
 
-      <div className="flex flex-col gap-1">
+      <div className={cn("flex flex-col min-w-0", isOwn ? "items-end" : "items-start")}>
         {!isOwn && !nextSame && senderName && (
-          <span className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest ml-1">
+          // Sits on the bubble's own text inset (16px) so the name and the
+          // first line of the message share one left edge.
+          // whitespace-nowrap: this column is only as wide as its widest
+          // child, so next to a two-character message like "hh" the name wrapped
+          // mid-surname and read as centred. Letting it set the column width
+          // keeps it on one line, flush with the bubble's text inset.
+          <span className="mb-1 ml-4 max-w-[14rem] truncate text-footnote font-semibold leading-[1.3] text-foreground/80">
             {senderName}
           </span>
         )}
         <div
           className={cn(
-            "px-4 py-3 text-sm font-medium leading-relaxed shadow-sm transition-all duration-200 select-text hover:shadow-md",
+            // No hairline on the received bubble: against the thread's tinted
+            // background the soft shadow already lifts it off, and a border
+            // plus a shadow reads as two outlines of the same shape.
+            "px-5 py-2.5 select-text shadow-token-md",
+            animateIn && (isOwn ? "bubble-in bubble-in-right" : "bubble-in"),
             isOwn
-              ? "bg-primary text-primary-foreground font-semibold shadow-primary/5"
-              : "bg-white dark:bg-card text-foreground border border-muted/30"
+              ? "bg-primary text-primary-foreground"
+              : "bg-card text-card-foreground"
           )}
           style={{
-            borderBottomRightRadius: isOwn && nextSame ? "6px" : "20px",
-            borderTopRightRadius: isOwn && prevSame ? "6px" : "20px",
-            borderBottomLeftRadius: !isOwn && nextSame ? "6px" : "20px",
-            borderTopLeftRadius: !isOwn && prevSame ? "6px" : "20px",
+            // 200ms on --ease-apple, overriding the 320ms default of .bubble-in.
+            animationDuration: animateIn ? "200ms" : undefined,
+            borderBottomRightRadius: isOwn && nextSame ? TAIL_RADIUS : BUBBLE_RADIUS,
+            borderTopRightRadius: isOwn && prevSame ? TAIL_RADIUS : BUBBLE_RADIUS,
+            borderBottomLeftRadius: !isOwn && nextSame ? TAIL_RADIUS : BUBBLE_RADIUS,
+            borderTopLeftRadius: !isOwn && prevSame ? TAIL_RADIUS : BUBBLE_RADIUS,
           }}
         >
           {message.content && (
-            <p className="whitespace-pre-wrap break-words text-[13.5px] sm:text-[14px]">
+            // 15px / 1.47 line height, measure capped at 52ch so a long
+            // paragraph never runs the full width of a desktop thread.
+            <p className="whitespace-pre-wrap break-words text-subhead font-normal leading-[1.47] max-w-[52ch]">
               {message.content}
             </p>
           )}
@@ -93,8 +121,10 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
           {timeString && (
             <span
               className={cn(
-                "block text-[9px] mt-1.5 text-right font-bold uppercase tracking-wider",
-                isOwn ? "text-primary-foreground/60" : "text-muted-foreground/50"
+                // Full opacity on the coloured bubble: white on --primary is
+                // 4.65:1, and any opacity below 100% drops under 4.5:1.
+                "block text-caption2 leading-[1.4] mt-1 text-right tabular-nums",
+                isOwn ? "text-primary-foreground" : "text-muted-foreground"
               )}
             >
               {timeString}

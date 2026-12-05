@@ -97,9 +97,9 @@ const PinnedArtworks = () => {
 
   return (
     <div className="space-y-8">
-      <Card className="rounded-[2.5rem] shadow-xl shadow-primary/5 border-primary/10 overflow-hidden backdrop-blur-md bg-background/50">
+      <Card className="rounded-[2.5rem] border-primary/10 overflow-hidden backdrop-blur-md bg-background/50">
         <CardHeader className="space-y-2 pb-6 border-b border-primary/5">
-          <CardTitle className="text-2xl font-black uppercase tracking-tight text-primary">Pinned Artworks</CardTitle>
+          <CardTitle className="text-2xl font-black uppercase tracking-tight text-primary">Pinned artworks</CardTitle>
           <CardDescription className="text-sm font-medium text-muted-foreground">
             Drag and drop to reorder your pinned artworks. You can pin up to <span className="text-primary font-black">3</span> artworks.
           </CardDescription>
@@ -121,7 +121,7 @@ const PinnedArtworks = () => {
                             ref={provided.innerRef}
                             {...provided.draggableProps}
                             {...provided.dragHandleProps}
-                            className="flex items-center bg-background/60 backdrop-blur-xl rounded-3xl border border-primary/10 p-4 shadow-lg hover:shadow-primary/5 hover:border-primary/20 transition-all group"
+                            className="flex items-center bg-background/60 backdrop-blur-xl rounded-3xl border border-primary/10 p-4 shadow-lg hover:shadow-primary/5 hover:border-primary/20 transition-[box-shadow,background-color,border-color,color,fill,stroke] group"
                           >
                             <div className="h-20 w-20 rounded-2xl overflow-hidden mr-5 shadow-inner border border-white/10 shrink-0">
                               <img loading="lazy" decoding="async" 
@@ -141,7 +141,7 @@ const PinnedArtworks = () => {
                             <Button 
                               variant="ghost" 
                               size="sm" 
-                              className="h-12 px-5 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-destructive/10 hover:text-destructive transition-all active:scale-95 ml-4 shrink-0"
+                              className="h-12 px-5 rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-destructive/10 hover:text-destructive transition-[transform,background-color,border-color,color,fill,stroke] active:scale-95 ml-4 shrink-0"
                               onClick={() => handleTogglePin(artwork.id)}
                             >
                               Unpin
@@ -157,16 +157,23 @@ const PinnedArtworks = () => {
             </DragDropContext>
           ) : (
             <div className="text-center py-16 px-4 bg-muted/20 rounded-3xl border border-dashed border-primary/20">
-              <p className="text-muted-foreground font-medium text-lg">No pinned artworks yet.</p>
-              <p className="text-sm text-muted-foreground/60 mt-1">Pin your best work to showcase it on your profile.</p>
+              <p className="text-lg font-medium text-foreground">No pinned artworks yet</p>
+              <p className="mt-1 text-sm text-muted-foreground">Pinned work sits at the top of your profile, so it is the first thing clients see.</p>
+              <Button
+                variant="outline"
+                className="mt-5 rounded-xl"
+                onClick={() => document.getElementById('other-artworks')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              >
+                Choose an artwork to pin
+              </Button>
             </div>
           )}
         </CardContent>
       </Card>
 
-      <Card className="rounded-[2.5rem] shadow-xl shadow-primary/5 border-primary/10 overflow-hidden backdrop-blur-md bg-background/50">
+      <Card id="other-artworks" className="scroll-mt-24 rounded-[2.5rem] border-primary/10 overflow-hidden backdrop-blur-md bg-background/50">
         <CardHeader className="space-y-2 pb-6 border-b border-primary/5">
-          <CardTitle className="text-2xl font-black uppercase tracking-tight text-primary">Other Artworks</CardTitle>
+          <CardTitle className="text-2xl font-black uppercase tracking-tight text-primary">Other artworks</CardTitle>
           <CardDescription className="text-sm font-medium text-muted-foreground">
             Pin more artworks to your profile (maximum 3 pins).
           </CardDescription>
@@ -177,7 +184,7 @@ const PinnedArtworks = () => {
               {unpinnedArtworks.map(artwork => (
                 <div 
                   key={artwork.id}
-                  className="flex items-center bg-background/40 backdrop-blur-sm rounded-3xl border border-primary/5 p-4 hover:border-primary/20 transition-all group"
+                  className="flex items-center bg-background/40 backdrop-blur-sm rounded-3xl border border-primary/5 p-4 hover:border-primary/20 transition-[background-color,border-color,color,fill,stroke] group"
                 >
                   <div className="h-20 w-20 rounded-2xl overflow-hidden mr-5 shadow-inner border border-white/10 shrink-0">
                     <img loading="lazy" decoding="async" 
@@ -192,7 +199,7 @@ const PinnedArtworks = () => {
                   <Button 
                     variant="outline" 
                     size="sm"
-                    className="h-12 px-6 rounded-xl border-primary/20 text-primary font-black text-[10px] uppercase tracking-[0.2em] hover:bg-primary hover:text-primary-foreground hover:border-primary shadow-lg transition-all active:scale-95 ml-4 shrink-0"
+                    className="h-12 px-6 rounded-xl border-primary/20 text-primary font-black text-[10px] uppercase tracking-[0.2em] hover:bg-primary hover:text-primary-foreground hover:border-primary shadow-lg transition-[transform,background-color,border-color,color,fill,stroke] active:scale-95 ml-4 shrink-0"
                     onClick={() => handleTogglePin(artwork.id)}
                   >
                     Pin
@@ -202,8 +209,8 @@ const PinnedArtworks = () => {
             </div>
           ) : (
             <div className="text-center py-16 px-4 bg-muted/20 rounded-3xl border border-dashed border-primary/20">
-              <p className="text-muted-foreground font-medium text-lg">All your artworks are pinned.</p>
-              <p className="text-sm text-muted-foreground/60 mt-1">Upload more work to continue building your collection.</p>
+              <p className="text-lg font-medium text-foreground">Everything you have is pinned</p>
+              <p className="mt-1 text-sm text-muted-foreground">Upload more work and you can swap in a stronger piece.</p>
             </div>
           )}
         </CardContent>

@@ -23,7 +23,7 @@ const PremiumBadge = ({ size = "md", showIcon = true }: PremiumBadgeProps) => {
   return (
     <Badge 
       variant="default" 
-      className={`bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-bold rounded-lg border-0 ${sizeClasses[size]}`}
+      className={`bg-pro-gradient text-pro-foreground font-bold rounded-lg border-0 ${sizeClasses[size]}`}
     >
       <div className="flex items-center gap-1">
         {showIcon && <Crown className={iconSizes[size]} />}

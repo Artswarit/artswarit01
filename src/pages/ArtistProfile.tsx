@@ -6,7 +6,6 @@ import GlassCard from "@/components/ui/glass-card";
 import GlassButton from "@/components/ui/glass-button";
 import ArtistHeader from "@/components/artist-profile/ArtistHeader";
 import ArtistTabs from "@/components/artist-profile/ArtistTabs";
-import TagDisplay from "@/components/artist-profile/TagDisplay";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -980,7 +979,7 @@ export default function ArtistProfile() {
             const scheduledVac = !showBusy && nextVacationStart && new Date(nextVacationStart) > new Date();
             return (
               <div
-                className={`group flex items-center justify-between rounded-xl px-4 py-3 border shadow-sm transition-all duration-300 hover:shadow-md hover:scale-[1.01] ${bannerClass}`}
+                className={`group flex items-center justify-between rounded-xl px-4 py-3 border transition-all duration-300 hover:shadow-token-md hover:scale-[1.01] ${bannerClass}`}
                 role="status"
                 aria-live="polite"
               >
@@ -1027,7 +1026,7 @@ export default function ArtistProfile() {
       {artistSettings.showEarnings && (
         <div className="w-full max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 xl:px-8 mt-3">
           <div
-            className="group flex items-center justify-between rounded-xl px-4 py-3 border border-emerald-200/60 dark:border-emerald-800 bg-card/50 backdrop-blur-sm shadow-sm transition-all duration-300 hover:shadow-md hover:scale-[1.01]"
+            className="group flex items-center justify-between rounded-xl px-4 py-3 border border-emerald-200/60 dark:border-emerald-800 bg-card/50 backdrop-blur-sm transition-[transform,box-shadow,background-color,border-color,color,fill,stroke] duration-300 hover:shadow-token-md hover:scale-[1.01]"
             aria-label="Monthly earnings"
           >
             <div className="flex items-center gap-2 sm:gap-3">
@@ -1050,8 +1049,10 @@ export default function ArtistProfile() {
       
       {/* Main content - responsive container with proper spacing */}
       <main className="w-full max-w-[1400px] mx-auto px-3 sm:px-4 lg:px-6 xl:px-8 flex-1 pb-4 sm:pb-6 lg:pb-8 mt-3 sm:mt-4 lg:mt-6">
-        <TagDisplay tags={[profileState.category, ...(profileState.specialties || [])]} />
-        <GlassCard className="p-3 sm:p-4 lg:p-6 xl:p-8 mt-3 sm:mt-4 shadow-lg">
+        {/* The disciplines live in the header now, next to the avatar. A
+            second copy of the same pills right under it was the one thing
+            on the page that said nothing new. */}
+        <GlassCard className="p-3 sm:p-4 lg:p-6 xl:p-8 mt-3 sm:mt-4">
           <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
             <h2 className="font-heading text-base sm:text-lg lg:text-xl xl:text-2xl font-bold text-foreground">
               Portfolio

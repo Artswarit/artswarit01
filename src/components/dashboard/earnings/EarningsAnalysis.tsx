@@ -5,7 +5,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ChevronDown, Download, InfoIcon } from "lucide-react";
-import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
 import { cn } from "@/lib/utils";
 
@@ -27,7 +27,7 @@ const monthlyData = [
 
 // Revenue sources data
 const revenueSourcesData = [
-  { name: "Artwork Sales", value: 62 },
+  { name: "Artwork sales", value: 62 },
   { name: "Commissions", value: 23 },
   { name: "Subscriptions", value: 10 },
   { name: "Tips", value: 5 },
@@ -35,11 +35,15 @@ const revenueSourcesData = [
 
 // Revenue sources data for the chart
 const revenueSourcesChartData = [
-  { name: "Artwork Sales", value: 148500 },
+  { name: "Artwork sales", value: 148500 },
   { name: "Commissions", value: 55200 },
   { name: "Subscriptions", value: 24000 },
   { name: "Tips", value: 12000 },
 ];
+
+/** Money formatted the same way down a whole column: thousands separators, two decimals. */
+const formatAmount = (value: number) =>
+  `₹${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 // Recent transactions
 const recentTransactions = [
@@ -56,6 +60,20 @@ const pendingPayouts = [
   { id: "p2", title: "Commission Balance", amount: 8500, date: "2025-06-05", status: "scheduled" },
 ];
 
+/**
+ * Draws a series' name beside its last point, so the chart reads without a
+ * legend. Recharts passes `index`, `x` and `y` for every point; everything but
+ * the final one renders nothing.
+ */
+const SeriesEndLabel = ({ text, color, lastIndex, index, x, y }: any) => {
+  if (index !== lastIndex || typeof x !== "number" || typeof y !== "number") return null;
+  return (
+    <text x={x} y={y - 10} textAnchor="end" fill={color} fontSize={11} fontWeight={600}>
+      {text}
+    </text>
+  );
+};
+
 const EarningsAnalysis = () => {
   const [timeframe, setTimeframe] = useState("yearly");
   const [yearFilter, setYearFilter] = useState("2025");
@@ -68,40 +86,41 @@ const EarningsAnalysis = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-black tracking-tight">Earnings Analysis</h2>
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight">Earnings analysis</h2>
           <p className="text-sm font-medium text-muted-foreground mt-1">Track your income and financial performance</p>
         </div>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="flex items-center gap-2 h-12 px-6 rounded-xl font-bold border-border/40 hover:bg-muted/50 transition-all shadow-sm">
+            <Button variant="outline" className="flex items-center gap-2 h-12 px-6 rounded-xl font-bold border-border/40 hover:bg-muted/50 transition-[transform,background-color,border-color,color,fill,stroke] shadow-sm">
               <Download size={18} />
-              <span>Export Report</span>
+              <span>Export report</span>
               <ChevronDown size={16} />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => handleExportReport("pdf")}>
-              Export as PDF
+              Download PDF
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => handleExportReport("csv")}>
-              Export as CSV
+              Download CSV
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => handleExportReport("excel")}>
-              Export as Excel
+              Download Excel
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-        <Card className="rounded-[2rem] border-border/40 shadow-xl shadow-black/5 bg-card/80 backdrop-blur-md">
+        <Card className="rounded-[2rem] border-border/40 bg-card/80 backdrop-blur-md">
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground/70">Total Earnings (2025)</CardTitle>
+            <CardTitle className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground/70">Total earnings (2025)</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-black tracking-tighter">₹239,700</div>
-            <p className="text-sm font-bold text-green-600 mt-2 flex items-center bg-green-50 w-fit px-2 py-0.5 rounded-lg">
+            <div className="text-4xl font-black tracking-tighter tabular-nums">₹239,700.00</div>
+            {/* Tip 18: gap under a stacked number equals the smaller text's font size (14px). */}
+            <p className="text-sm font-bold text-success-text mt-3.5 flex items-center bg-success-muted w-fit px-2 py-0.5 rounded-lg">
               <svg className="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 15l7-7 7 7" />
               </svg>
@@ -110,13 +129,13 @@ const EarningsAnalysis = () => {
           </CardContent>
         </Card>
         
-        <Card className="rounded-[2rem] border-border/40 shadow-xl shadow-black/5 bg-card/80 backdrop-blur-md">
+        <Card className="rounded-[2rem] border-border/40 bg-card/80 backdrop-blur-md">
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground/70">Monthly Average</CardTitle>
+            <CardTitle className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground/70">Monthly average</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-black tracking-tighter">₹19,975</div>
-            <p className="text-sm font-bold text-green-600 mt-2 flex items-center bg-green-50 w-fit px-2 py-0.5 rounded-lg">
+            <div className="text-4xl font-black tracking-tighter tabular-nums">₹19,975.00</div>
+            <p className="text-sm font-bold text-success-text mt-3.5 flex items-center bg-success-muted w-fit px-2 py-0.5 rounded-lg">
               <svg className="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 15l7-7 7 7" />
               </svg>
@@ -125,13 +144,13 @@ const EarningsAnalysis = () => {
           </CardContent>
         </Card>
         
-        <Card className="rounded-[2rem] border-border/40 shadow-xl shadow-black/5 bg-card/80 backdrop-blur-md">
+        <Card className="rounded-[2rem] border-border/40 bg-card/80 backdrop-blur-md">
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground/70">Pending Payouts</CardTitle>
+            <CardTitle className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground/70">Pending payouts</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-black tracking-tighter text-amber-600">₹33,000</div>
-            <p className="text-xs font-bold text-muted-foreground mt-2 flex items-center bg-muted/50 w-fit px-2 py-1 rounded-lg">
+            <div className="text-4xl font-black tracking-tighter tabular-nums text-warning">₹33,000.00</div>
+            <p className="text-xs font-bold text-muted-foreground mt-3 flex items-center bg-muted/50 w-fit px-2 py-1 rounded-lg">
               <span className="uppercase tracking-widest text-[10px]">Next payout:</span>
               <span className="ml-1.5 text-foreground">June 1, 2025</span>
             </p>
@@ -139,11 +158,11 @@ const EarningsAnalysis = () => {
         </Card>
       </div>
 
-      <Card className="rounded-[2rem] border-border/40 shadow-xl shadow-black/5 bg-card/80 backdrop-blur-md overflow-hidden">
+      <Card className="rounded-[2rem] border-border/40 bg-card/80 backdrop-blur-md overflow-hidden">
         <CardHeader className="p-6 sm:p-10 border-b border-border/10">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
             <div className="space-y-1">
-              <CardTitle className="text-xl sm:text-2xl font-black tracking-tight">Earnings Over Time</CardTitle>
+              <CardTitle className="text-xl sm:text-2xl font-black tracking-tight">Earnings over time</CardTitle>
               <CardDescription className="text-sm font-medium">Track your monthly earnings trend</CardDescription>
             </div>
             <div className="flex gap-2 mt-2 sm:mt-0">
@@ -200,28 +219,31 @@ const EarningsAnalysis = () => {
                   tickFormatter={(value) => `₹${value / 1000}k`}
                   domain={[0, 'auto']} 
                 />
-                <Tooltip 
-                  formatter={(value) => [`₹${value}`, "Earnings"]}
+                <Tooltip
+                  formatter={(value, name) => [name === "Earnings" ? formatAmount(Number(value)) : value, name]}
                   labelFormatter={(label) => `${label} ${yearFilter}`}
                 />
-                <Legend />
+                {/* No <Legend />: each line carries its own name at its last point,
+                    so nothing has to be matched back to a colour swatch. */}
                 <Line
                   type="monotone"
                   dataKey="earnings"
                   name="Earnings"
-                  stroke="#8b5cf6"
+                  stroke="hsl(var(--primary))"
                   strokeWidth={2}
-                  dot={{ r: 4 }}
-                  activeDot={{ r: 6 }}
+                  dot={false}
+                  activeDot={{ r: 5 }}
+                  label={<SeriesEndLabel text="Earnings" color="hsl(var(--primary))" lastIndex={monthlyData.length - 1} />}
                 />
                 <Line
                   type="monotone"
                   dataKey="artworks"
-                  name="Artworks Sold"
-                  stroke="#3b82f6"
+                  name="Artworks sold"
+                  stroke="hsl(var(--muted-foreground))"
                   strokeWidth={2}
-                  dot={{ r: 4 }}
-                  activeDot={{ r: 6 }}
+                  dot={false}
+                  activeDot={{ r: 5 }}
+                  label={<SeriesEndLabel text="Artworks sold" color="hsl(var(--muted-foreground))" lastIndex={monthlyData.length - 1} />}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -230,9 +252,9 @@ const EarningsAnalysis = () => {
       </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-        <Card className="rounded-[2rem] border-border/40 shadow-xl shadow-black/5 bg-card/80 backdrop-blur-md overflow-hidden">
+        <Card className="rounded-[2rem] border-border/40 bg-card/80 backdrop-blur-md overflow-hidden">
           <CardHeader className="p-6 sm:p-10 border-b border-border/10">
-            <CardTitle className="text-xl sm:text-2xl font-black tracking-tight">Revenue Sources</CardTitle>
+            <CardTitle className="text-xl sm:text-2xl font-black tracking-tight">Revenue sources</CardTitle>
             <CardDescription className="text-sm font-medium">Breakdown of your income streams</CardDescription>
           </CardHeader>
           <CardContent className="p-6 sm:p-10">
@@ -258,9 +280,9 @@ const EarningsAnalysis = () => {
                   />
                   <Tooltip
                     contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                    formatter={(value) => [`₹${value}`, "Amount"]}
+                    formatter={(value) => [formatAmount(Number(value)), "Amount"]}
                   />
-                  <Bar dataKey="value" name="Amount" fill="#8b5cf6" radius={[6, 6, 0, 0]} barSize={40} />
+                  <Bar dataKey="value" name="Amount" fill="hsl(var(--primary))" radius={[6, 6, 0, 0]} barSize={40} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -268,17 +290,17 @@ const EarningsAnalysis = () => {
             <div className="grid grid-cols-2 gap-3 mt-8">
               {revenueSourcesData.map((item) => (
                 <div key={item.name} className="p-4 rounded-2xl bg-muted/20 border border-border/10">
-                  <div className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/70 mb-1">{item.name}</div>
-                  <div className="text-2xl font-black tracking-tighter">{item.value}%</div>
+                  <div className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/70 mb-2.5">{item.name}</div>
+                  <div className="text-2xl font-black tracking-tighter tabular-nums">{item.value}%</div>
                 </div>
               ))}
             </div>
           </CardContent>
         </Card>
         
-        <Card className="rounded-[2rem] border-border/40 shadow-xl shadow-black/5 bg-card/80 backdrop-blur-md overflow-hidden flex flex-col">
+        <Card className="rounded-[2rem] border-border/40 bg-card/80 backdrop-blur-md overflow-hidden flex flex-col">
           <CardHeader className="p-6 sm:p-10 border-b border-border/10">
-            <CardTitle className="text-xl sm:text-2xl font-black tracking-tight">Transactions & Payouts</CardTitle>
+            <CardTitle className="text-xl sm:text-2xl font-black tracking-tight">Transactions and payouts</CardTitle>
             <CardDescription className="text-sm font-medium">Recent financial activity</CardDescription>
           </CardHeader>
           <CardContent className="p-0 flex-1 flex flex-col">
@@ -286,8 +308,8 @@ const EarningsAnalysis = () => {
             <div className="px-6 sm:px-10 pt-6">
               <div className="overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
                 <TabsList className="flex w-full p-1.5 bg-muted/30 rounded-2xl h-auto min-h-[56px] items-stretch gap-1">
-                  <TabsTrigger value="transactions" className="flex-1 min-w-[120px] rounded-xl font-black text-[10px] uppercase tracking-widest data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all py-3">Recent Transactions</TabsTrigger>
-                  <TabsTrigger value="payouts" className="flex-1 min-w-[120px] rounded-xl font-black text-[10px] uppercase tracking-widest data-[state=active]:bg-card data-[state=active]:shadow-sm transition-all py-3">Pending Payouts</TabsTrigger>
+                  <TabsTrigger value="transactions" className="flex-1 min-w-[120px] rounded-xl font-black text-[10px] uppercase tracking-widest data-[state=active]:bg-card data-[state=active]:shadow-sm transition-[box-shadow,background-color,border-color,color,fill,stroke] py-3">Recent transactions</TabsTrigger>
+                  <TabsTrigger value="payouts" className="flex-1 min-w-[120px] rounded-xl font-black text-[10px] uppercase tracking-widest data-[state=active]:bg-card data-[state=active]:shadow-sm transition-[box-shadow,background-color,border-color,color,fill,stroke] py-3">Pending payouts</TabsTrigger>
                 </TabsList>
               </div>
             </div>
@@ -301,19 +323,19 @@ const EarningsAnalysis = () => {
                           <div className="font-bold text-sm group-hover:text-primary transition-colors">{transaction.title}</div>
                           <div className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/70">
                             {new Date(transaction.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} • 
-                            {transaction.type === "sale" && " Artwork Sale"}
+                            {transaction.type === "sale" && " Artwork sale"}
                             {transaction.type === "commission" && " Commission"}
                             {transaction.type === "subscription" && " Subscription"}
                             {transaction.type === "tip" && " Tip"}
                           </div>
                         </div>
                         <div className="text-right space-y-1">
-                          <div className="font-black text-base tracking-tight">₹{transaction.amount.toLocaleString()}</div>
+                          <div className="font-black text-base tracking-tight tabular-nums">{formatAmount(transaction.amount)}</div>
                           <div className="flex justify-end">
                             {transaction.status === "completed" ? (
-                              <span className="text-[10px] font-medium uppercase tracking-[0.07em] text-green-600 bg-green-50 px-2 py-0.5 rounded-md">Completed</span>
+                              <span className="text-[10px] font-medium uppercase tracking-[0.07em] text-success-text bg-success-muted px-2 py-0.5 rounded-md">Completed</span>
                             ) : (
-                              <span className="text-[10px] font-medium uppercase tracking-[0.07em] text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">Pending</span>
+                              <span className="text-[10px] font-medium uppercase tracking-[0.07em] text-warning-text bg-warning-muted px-2 py-0.5 rounded-md">Pending</span>
                             )}
                           </div>
                         </div>
@@ -322,8 +344,8 @@ const EarningsAnalysis = () => {
                   ))}
                 </div>
                 <div className="px-6 sm:px-10 py-6 mt-auto border-t border-border/10">
-                  <Button variant="outline" className="w-full sm:w-auto h-12 rounded-xl font-black text-[10px] uppercase tracking-widest border-border/40 hover:bg-muted/50 transition-all">
-                    View All Transactions
+                  <Button variant="outline" className="w-full sm:w-auto h-12 rounded-xl font-black text-[10px] uppercase tracking-widest border-border/40 hover:bg-muted/50 transition-[transform,background-color,border-color,color,fill,stroke]">
+                    Show all transactions
                   </Button>
                 </div>
               </TabsContent>
@@ -340,12 +362,12 @@ const EarningsAnalysis = () => {
                           </div>
                         </div>
                         <div className="text-right space-y-1">
-                          <div className="font-black text-base tracking-tight">₹{payout.amount.toLocaleString()}</div>
+                          <div className="font-black text-base tracking-tight tabular-nums">{formatAmount(payout.amount)}</div>
                           <div className="flex justify-end">
                             {payout.status === "processing" ? (
-                              <span className="text-[10px] font-medium uppercase tracking-[0.07em] text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">Processing</span>
+                              <span className="text-[10px] font-medium uppercase tracking-[0.07em] text-info-text bg-info-muted px-2 py-0.5 rounded-md">Processing</span>
                             ) : (
-                              <span className="text-[10px] font-medium uppercase tracking-[0.07em] text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">Scheduled</span>
+                              <span className="text-[10px] font-medium uppercase tracking-[0.07em] text-warning-text bg-warning-muted px-2 py-0.5 rounded-md">Scheduled</span>
                             )}
                           </div>
                         </div>
@@ -358,8 +380,8 @@ const EarningsAnalysis = () => {
                     <InfoIcon size={16} className="text-primary shrink-0" />
                     <span>Payouts are processed on the 1st and 15th of every month.</span>
                   </div>
-                  <Button variant="outline" className="w-full sm:w-auto h-12 rounded-xl font-black text-[10px] uppercase tracking-widest border-border/40 hover:bg-muted/50 transition-all">
-                    View Payout History
+                  <Button variant="outline" className="w-full sm:w-auto h-12 rounded-xl font-black text-[10px] uppercase tracking-widest border-border/40 hover:bg-muted/50 transition-[transform,background-color,border-color,color,fill,stroke]">
+                    View payout history
                   </Button>
                 </div>
               </TabsContent>

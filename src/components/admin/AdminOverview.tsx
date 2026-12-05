@@ -61,19 +61,19 @@ export default function AdminOverview() {
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-500">
       {/* Primary KPI grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <KpiCard label="Total Users" value={fmt(stats.users)} icon={Users} />
-        <KpiCard label="Active Artists" value={fmt(stats.artists)} icon={TrendingUp} />
-        <KpiCard label="Live Artworks" value={fmt(stats.artworks)} icon={ImageIcon} />
-        <KpiCard label="Open Disputes" value={stats.openDisputes} icon={AlertCircle} delta={stats.openDisputes > 0 ? { value: "needs review", tone: "warn" } : undefined} />
+        <KpiCard label="Total users" value={fmt(stats.users)} icon={Users} />
+        <KpiCard label="Active artists" value={fmt(stats.artists)} icon={TrendingUp} />
+        <KpiCard label="Live artworks" value={fmt(stats.artworks)} icon={ImageIcon} />
+        <KpiCard label="Open disputes" value={stats.openDisputes} icon={AlertCircle} delta={stats.openDisputes > 0 ? { value: "needs review", tone: "warn" } : undefined} />
       </div>
 
       {/* Secondary KPI strip */}
       <div className="flex gap-4 sm:gap-6 py-3 sm:py-4 border-y border-border/60 overflow-x-auto no-scrollbar">
         {[
-          { label: "Active 24h", value: fmt(secondary?.active24h ?? 0), icon: Activity, tone: "text-emerald-600" },
+          { label: "Active 24h", value: fmt(secondary?.active24h ?? 0), icon: Activity, tone: "text-success" },
           { label: "Unpublished", value: fmt(secondary?.pendingArtworks ?? 0), icon: FileWarning, tone: "text-foreground" },
-          { label: "Open Reports", value: fmt(secondary?.openReports ?? 0), icon: Flag, tone: (secondary?.openReports ?? 0) > 0 ? "text-amber-600" : "text-foreground" },
-          { label: "Failed Pay 7d", value: fmt(secondary?.failedPayments7d ?? 0), icon: XCircle, tone: (secondary?.failedPayments7d ?? 0) > 0 ? "text-red-600" : "text-foreground" },
+          { label: "Open reports", value: fmt(secondary?.openReports ?? 0), icon: Flag, tone: (secondary?.openReports ?? 0) > 0 ? "text-warning" : "text-foreground" },
+          { label: "Failed payments 7d", value: fmt(secondary?.failedPayments7d ?? 0), icon: XCircle, tone: (secondary?.failedPayments7d ?? 0) > 0 ? "text-destructive" : "text-foreground" },
         ].map((s) => (
           <div key={s.label} className="flex flex-col min-w-[100px] shrink-0">
             <span className="text-[10px] text-muted-foreground uppercase tracking-wider flex items-center gap-1">
@@ -90,7 +90,7 @@ export default function AdminOverview() {
           <CardHeader className="p-5 pb-3 flex flex-row items-center justify-between space-y-0">
             <div>
               <CardTitle className="text-sm font-semibold">Signup Growth</CardTitle>
-              <p className="text-[11px] text-muted-foreground mt-0.5">Artists vs Clients · last 12 weeks</p>
+              <p className="text-caption2 text-muted-foreground mt-0.5">Artists vs Clients · last 12 weeks</p>
             </div>
             <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">12W</span>
           </CardHeader>
@@ -116,9 +116,9 @@ export default function AdminOverview() {
         <Card className="rounded-xl border border-border/60 shadow-none">
           <CardHeader className="p-5 pb-3">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-emerald-600" /> Platform Stability
+              <ShieldCheck className="h-4 w-4 text-success" /> Platform stability
             </CardTitle>
-            <p className="text-[11px] text-muted-foreground mt-0.5">Escrow & dispute snapshot</p>
+            <p className="text-caption2 text-muted-foreground mt-0.5">Escrow & dispute snapshot</p>
           </CardHeader>
           <CardContent className="p-5 pt-0 space-y-5">
             <div>
@@ -128,11 +128,11 @@ export default function AdminOverview() {
             <div className="grid grid-cols-2 gap-3 pt-3 border-t border-border/60">
               <div>
                 <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Healthy</p>
-                <p className="text-sm font-semibold font-mono text-emerald-600 mt-0.5">{fmt(Math.max(0, stats.projects - stats.openDisputes))}</p>
+                <p className="text-sm font-semibold font-mono text-success mt-0.5">{fmt(Math.max(0, stats.projects - stats.openDisputes))}</p>
               </div>
               <div>
                 <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Disputes</p>
-                <p className={`text-sm font-semibold font-mono mt-0.5 ${stats.openDisputes > 0 ? "text-red-600" : "text-emerald-600"}`}>{fmt(stats.openDisputes)}</p>
+                <p className={`text-sm font-semibold font-mono mt-0.5 ${stats.openDisputes > 0 ? "text-destructive" : "text-success"}`}>{fmt(stats.openDisputes)}</p>
               </div>
             </div>
           </CardContent>
@@ -153,14 +153,14 @@ export default function AdminOverview() {
           ) : audit.map((a: any) => {
             const tone = auditTone(a.action);
             return (
-              <div key={a.id} className={`flex gap-3 p-3 rounded-lg border border-border/60 hover:bg-muted/30 transition-colors ${tone === "warn" ? "bg-amber-50/40 dark:bg-amber-950/10" : ""}`}>
+              <div key={a.id} className={`flex gap-3 p-3 rounded-lg border border-border/60 hover:bg-muted/30 transition-colors ${tone === "warn" ? "bg-warning-muted/60" : ""}`}>
                 <div className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${
-                  tone === "ok" ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" :
-                  tone === "warn" ? "bg-amber-500" : "bg-muted-foreground/40"
+                  tone === "ok" ? "bg-success shadow-[0_0_8px_rgba(16,185,129,0.5)]" :
+                  tone === "warn" ? "bg-warning" : "bg-muted-foreground/40"
                 }`} />
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-medium text-foreground truncate">{a.action}</p>
-                  {a.reason ? <p className="text-[11px] text-muted-foreground mt-0.5 truncate">{a.reason}</p> : null}
+                  {a.reason ? <p className="text-caption2 text-muted-foreground mt-0.5 truncate">{a.reason}</p> : null}
                   <p className="text-[10px] text-muted-foreground/70 font-mono mt-1">{formatRelative(a.created_at)}</p>
                 </div>
               </div>

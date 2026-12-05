@@ -90,8 +90,8 @@ const ClientSettings = () => {
   // Privacy settings
   const [privacySettings, setPrivacySettings] = useState({
     profileVisibility: true,
-    showActivityStats: true,
-    showLastActive: true,
+    showActivityStats: false,
+    showLastActive: false,
   });
 
   // Notification settings
@@ -153,8 +153,8 @@ const ClientSettings = () => {
           // Set privacy settings from DB columns
           setPrivacySettings({
             profileVisibility: profileData.profile_visibility ?? true,
-            showActivityStats: profileData.show_activity_stats ?? true,
-            showLastActive: profileData.show_last_active ?? true,
+            showActivityStats: profileData.show_activity_stats ?? false,
+            showLastActive: profileData.show_last_active ?? false,
           });
           
           // Set notification settings from DB columns
@@ -208,8 +208,8 @@ const ClientSettings = () => {
           setProfile(data);
           setPrivacySettings({
             profileVisibility: data.profile_visibility ?? true,
-            showActivityStats: data.show_activity_stats ?? true,
-            showLastActive: data.show_last_active ?? true,
+            showActivityStats: data.show_activity_stats ?? false,
+            showLastActive: data.show_last_active ?? false,
           });
           setNotificationSettings({
             emailNotifications: data.email_notifications ?? true,
@@ -252,7 +252,7 @@ const ClientSettings = () => {
           console.error("Realtime channel error");
           toast({
             variant: "destructive",
-            title: "Sync Error",
+            title: "Sync error",
             description: "Failed to connect to real-time updates.",
           });
         }
@@ -328,7 +328,7 @@ const ClientSettings = () => {
 
       if (error) throw error;
       
-      toast({ title: "Settings saved successfully!" });
+      toast({ title: "Settings saved" });
     } catch (error: any) {
       toast({ variant: "destructive", title: "Error", description: error.message });
     } finally {
@@ -369,7 +369,7 @@ const ClientSettings = () => {
 
       if (error) throw error;
       
-      toast({ title: "Password updated successfully!" });
+      toast({ title: "Password updated" });
       setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
     } catch (error: any) {
       toast({ variant: "destructive", title: "Error", description: error.message });
@@ -388,7 +388,7 @@ const ClientSettings = () => {
       if (error) throw error;
       
       setSessions(prev => prev.filter(s => s.id !== sessionId));
-      toast({ title: "Session terminated successfully!" });
+      toast({ title: "Signed out on that device" });
     } catch (error: any) {
       toast({ variant: "destructive", title: "Error", description: error.message });
     }
@@ -486,7 +486,7 @@ const ClientSettings = () => {
       if (updateError) throw updateError;
 
       setProfile((prev: any) => ({ ...prev, avatar_url: urlData.publicUrl }));
-      toast({ title: "Avatar updated!" });
+      toast({ title: "Photo updated" });
     } catch (error: any) {
       toast({ variant: "destructive", title: "Upload failed", description: error.message });
     } finally {
@@ -512,16 +512,16 @@ const ClientSettings = () => {
         actions={<Button
           onClick={saveSettings}
           loading={saving}
-          className="w-full sm:w-auto bg-primary text-primary-foreground shadow-lg shadow-primary/20 rounded-xl h-12 px-6 font-bold transition-all active:scale-95"
+          className="w-full sm:w-auto bg-primary text-primary-foreground shadow-lg shadow-primary/20 rounded-xl h-12 px-6 font-bold transition-[transform] active:scale-95"
         >
           {!saving && <Save className="h-5 w-5 mr-2" />}
-          Save Changes
+          Save changes
         </Button>}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-10">
         {/* Profile Overview */}
-        <Card className="rounded-[2rem] border-primary/10 shadow-xl backdrop-blur-md bg-background/95 overflow-hidden transition-all duration-300 hover:shadow-2xl hover:border-primary/20">
+        <Card className="rounded-[2rem] border-primary/10 shadow-xl backdrop-blur-md bg-background/95 overflow-hidden transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-300 hover:shadow-2xl hover:border-primary/20">
           <CardHeader className="pb-6 sm:pb-8 bg-primary/5 border-b border-primary/10">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
@@ -546,7 +546,7 @@ const ClientSettings = () => {
                     {profile?.full_name?.charAt(0) || 'U'}
                   </AvatarFallback>
                 </Avatar>
-                <label className="absolute -bottom-1 -right-1 p-2 bg-primary text-primary-foreground rounded-full cursor-pointer hover:bg-primary/90 transition-all shadow-lg active:scale-90 group-hover:scale-110">
+                <label className="absolute -bottom-1 -right-1 p-2 bg-primary text-primary-foreground rounded-full cursor-pointer hover:bg-primary/90 transition-[transform,background-color,border-color,color,fill,stroke] shadow-lg active:scale-90 group-hover:scale-110">
                   <Camera className="h-4 w-4 sm:h-5 sm:w-5" />
                   <input
                     type="file"
@@ -561,7 +561,7 @@ const ClientSettings = () => {
                 <p className="font-black text-lg sm:text-xl text-foreground">{profile?.full_name || 'Your Name'}</p>
                 <p className="text-sm sm:text-base text-muted-foreground font-medium">{user?.email}</p>
                 <div className="flex mt-2">
-                  <Badge variant="secondary" className="bg-primary/10 text-primary hover:bg-primary/20 border-none font-bold px-3 py-1 rounded-lg">Client Account</Badge>
+                  <Badge variant="secondary" className="bg-primary/10 text-primary hover:bg-primary/20 border-none font-bold px-3 py-1 rounded-lg">Client account</Badge>
                 </div>
               </div>
             </div>
@@ -569,7 +569,7 @@ const ClientSettings = () => {
         </Card>
 
         {/* Preferences */}
-        <Card className="rounded-[2rem] border-primary/10 shadow-xl backdrop-blur-md bg-background/95 overflow-hidden transition-all duration-300 hover:shadow-2xl hover:border-primary/20">
+        <Card className="rounded-[2rem] border-primary/10 shadow-xl backdrop-blur-md bg-background/95 overflow-hidden transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-300 hover:shadow-2xl hover:border-primary/20">
           <CardHeader className="pb-6 sm:pb-8 bg-primary/5 border-b border-primary/10">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
@@ -633,7 +633,7 @@ const ClientSettings = () => {
         </Card>
 
         {/* Privacy & Visibility */}
-        <Card className="rounded-[2rem] border-primary/10 shadow-xl backdrop-blur-md bg-background/95 overflow-hidden transition-all duration-300 hover:shadow-2xl hover:border-primary/20">
+        <Card className="rounded-[2rem] border-primary/10 shadow-xl backdrop-blur-md bg-background/95 overflow-hidden transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-300 hover:shadow-2xl hover:border-primary/20">
           <CardHeader className="pb-6 sm:pb-8 bg-primary/5 border-b border-primary/10">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
@@ -652,7 +652,7 @@ const ClientSettings = () => {
           <CardContent className="space-y-6 pt-6 sm:pt-8">
             <div className="flex items-center justify-between group min-h-[56px] p-4 rounded-2xl hover:bg-primary/5 transition-colors">
               <div className="flex-1 space-y-1">
-                <Label htmlFor="profile-visibility" className="text-base sm:text-lg font-bold cursor-pointer">Public Profile</Label>
+                <Label htmlFor="profile-visibility" className="text-base sm:text-lg font-bold cursor-pointer">Public profile</Label>
                 <p className="text-xs sm:text-sm text-muted-foreground/80 font-medium">Make your profile visible to artists</p>
               </div>
               <Switch
@@ -668,7 +668,7 @@ const ClientSettings = () => {
             
             <div className="flex items-center justify-between group min-h-[56px] p-4 rounded-2xl hover:bg-primary/5 transition-colors">
               <div className="flex-1 space-y-1">
-                <Label htmlFor="show-activity" className="text-base sm:text-lg font-bold cursor-pointer">Show Activity Stats</Label>
+                <Label htmlFor="show-activity" className="text-base sm:text-lg font-bold cursor-pointer">Show activity stats</Label>
                 <p className="text-xs sm:text-sm text-muted-foreground/80 font-medium">Display project stats to artists</p>
               </div>
               <Switch
@@ -684,7 +684,7 @@ const ClientSettings = () => {
             
             <div className="flex items-center justify-between group min-h-[56px] p-4 rounded-2xl hover:bg-primary/5 transition-colors">
               <div className="flex-1 space-y-1">
-                <Label htmlFor="show-last-active" className="text-base sm:text-lg font-bold cursor-pointer">Show Last Active</Label>
+                <Label htmlFor="show-last-active" className="text-base sm:text-lg font-bold cursor-pointer">Show last active</Label>
                 <p className="text-xs sm:text-sm text-muted-foreground/80 font-medium">Display when you were last online</p>
               </div>
               <Switch
@@ -701,7 +701,7 @@ const ClientSettings = () => {
         </Card>
 
         {/* Notifications */}
-        <Card className="rounded-[2rem] border-primary/10 shadow-xl backdrop-blur-md bg-background/95 overflow-hidden transition-all duration-300 hover:shadow-2xl hover:border-primary/20">
+        <Card className="rounded-[2rem] border-primary/10 shadow-xl backdrop-blur-md bg-background/95 overflow-hidden transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-300 hover:shadow-2xl hover:border-primary/20">
           <CardHeader className="pb-6 sm:pb-8 bg-primary/5 border-b border-primary/10">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
@@ -722,7 +722,7 @@ const ClientSettings = () => {
               <div className="flex-1 space-y-1">
                 <Label htmlFor="email-notifications" className="text-base sm:text-lg font-bold cursor-pointer flex items-center gap-2">
                   <Mail className="w-4 h-4 text-primary" />
-                  Email Notifications
+                  Email notifications
                 </Label>
                 <p className="text-xs sm:text-sm text-muted-foreground/80 font-medium">Receive updates via email</p>
               </div>
@@ -741,7 +741,7 @@ const ClientSettings = () => {
               <div className="flex-1 space-y-1">
                 <Label htmlFor="in-app-notifications" className="text-base sm:text-lg font-bold cursor-pointer flex items-center gap-2">
                   <Bell className="w-4 h-4 text-primary" />
-                  In-App Notifications
+                  In-app notifications
                 </Label>
                 <p className="text-xs sm:text-sm text-muted-foreground/80 font-medium">Show notifications in the app</p>
               </div>
@@ -762,7 +762,7 @@ const ClientSettings = () => {
               <div className="flex-1">
                 <Label htmlFor="project-notifications" className="text-sm flex items-center gap-2">
                   <FolderOpen className="w-3 h-3" />
-                  Project Updates
+                  Project updates
                 </Label>
                 <p className="text-xs text-muted-foreground">Notify when projects change</p>
               </div>
@@ -783,7 +783,7 @@ const ClientSettings = () => {
               <div className="flex-1">
                 <Label htmlFor="message-notifications" className="text-sm flex items-center gap-2">
                   <MessageSquare className="w-3 h-3" />
-                  Message Alerts
+                  Message alerts
                 </Label>
                 <p className="text-xs text-muted-foreground">Notify for new messages</p>
               </div>
@@ -804,44 +804,42 @@ const ClientSettings = () => {
         <ChangeEmailForm />
 
         {/* Security - Password */}
-        <Card className="transition-all duration-300 hover:shadow-md">
+        <Card className="transition-[box-shadow] duration-300 hover:shadow-md">
           <CardHeader className="pb-3 sm:pb-4">
             <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
               <Shield className="h-4 w-4 sm:h-5 sm:w-5" />
-              Change Password
+              Change password
             </CardTitle>
             <CardDescription className="text-xs sm:text-sm">Update your password</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="current-password" className="text-sm font-bold">Current Password</Label>
+              <Label htmlFor="current-password" className="text-sm font-bold">Current password</Label>
               <PasswordInput
                 id="current-password"
                 value={passwordData.currentPassword}
                 onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
-                placeholder="Enter current password"
                 className="h-11 rounded-xl"
                 autoComplete="current-password"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="new-password" className="text-sm font-bold">New Password</Label>
+              <Label htmlFor="new-password" className="text-sm font-bold">New password</Label>
+              <p className="text-xs text-muted-foreground">At least 6 characters.</p>
               <PasswordInput
                 id="new-password"
                 value={passwordData.newPassword}
                 onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
-                placeholder="Min 6 characters"
                 className="h-11 rounded-xl"
                 autoComplete="new-password"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="confirm-new-password" className="text-sm font-bold">Confirm New Password</Label>
+              <Label htmlFor="confirm-new-password" className="text-sm font-bold">Confirm new password</Label>
               <PasswordInput
                 id="confirm-new-password"
                 value={passwordData.confirmPassword}
                 onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
-                placeholder="Repeat new password"
                 className="h-11 rounded-xl"
                 autoComplete="new-password"
               />
@@ -854,21 +852,19 @@ const ClientSettings = () => {
               className="w-full"
               variant="outline"
             >
-              Update Password
+              Update password
             </Button>
           </CardContent>
         </Card>
 
-        <Card className="rounded-[2rem] border-destructive/20 bg-destructive/5 shadow-xl backdrop-blur-md overflow-hidden transition-all duration-300 hover:shadow-2xl hover:border-destructive/30">
+        <Card className="rounded-[2rem] border-destructive/20 bg-destructive/5 shadow-xl backdrop-blur-md overflow-hidden transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-300 hover:shadow-2xl hover:border-destructive/30">
           <CardHeader className="pb-6 sm:pb-8 bg-destructive/10 border-b border-destructive/10">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-destructive/20 text-destructive">
                 <Trash2 className="h-6 w-6" />
               </div>
               <div>
-                <CardTitle className="text-xl sm:text-2xl font-black tracking-tight text-destructive">
-                  Danger Zone
-                </CardTitle>
+                <CardTitle className="text-xl sm:text-2xl font-black tracking-tight text-destructive">Delete account</CardTitle>
                 <CardDescription className="text-sm font-medium text-destructive/70 mt-1">
                   Permanently delete your account
                 </CardDescription>
@@ -878,17 +874,17 @@ const ClientSettings = () => {
           <CardContent className="pt-8 pb-8">
             <Button 
               variant="destructive" 
-              className="w-full h-12 sm:h-14 font-black text-lg rounded-2xl transition-all active:scale-[0.98] shadow-lg shadow-destructive/20 min-h-[48px]"
+              className="w-full h-12 sm:h-14 font-black text-lg rounded-2xl transition-[transform] active:scale-[0.98] shadow-lg shadow-destructive/20 min-h-[48px]"
               onClick={() => setShowDeleteDialog(true)}
             >
               <Trash2 className="h-5 w-5 mr-2" />
-              Delete Account
+              Delete my account
             </Button>
           </CardContent>
         </Card>
 
         {/* Login Sessions */}
-        <Card className="transition-all duration-300 hover:shadow-md lg:col-span-2">
+        <Card className="transition-[box-shadow] duration-300 hover:shadow-md lg:col-span-2">
           <CardHeader className="pb-3 sm:pb-4">
             <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
               <Monitor className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -904,7 +900,7 @@ const ClientSettings = () => {
             ) : sessions.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
                 <Monitor className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                <p className="text-sm">No active sessions found</p>
+                <p className="text-sm">No other devices signed in</p>
                 <p className="text-xs mt-1">Sessions will appear here when you log in from different devices</p>
               </div>
             ) : (
@@ -924,7 +920,7 @@ const ClientSettings = () => {
                         <div>
                           <div className="flex items-center gap-2">
                             <p className="text-sm font-medium">
-                              {session.browser || session.device_info || 'Unknown Device'}
+                              {session.browser || session.device_info || 'Unknown device'}
                             </p>
                             {session.is_current && (
                               <Badge variant="default" className="text-xs">Current</Badge>
@@ -946,9 +942,10 @@ const ClientSettings = () => {
                           variant="ghost"
                           size="sm"
                           onClick={() => terminateSession(session.id)}
-                          className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                          aria-label={`Sign out on ${session.browser || session.device_info || 'this device'}`}
+                          className="h-11 min-w-[44px] text-destructive hover:text-destructive hover:bg-destructive/10"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </Button>
                       )}
                     </div>
@@ -963,7 +960,7 @@ const ClientSettings = () => {
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Account Permanently?</AlertDialogTitle>
+            <AlertDialogTitle>Delete your account permanently?</AlertDialogTitle>
             <AlertDialogDescription>
               This action cannot be undone. All your projects, messages, and profile data will be permanently deleted.
             </AlertDialogDescription>
@@ -976,7 +973,7 @@ const ClientSettings = () => {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90 h-12 sm:h-10 min-h-[48px] sm:min-h-[40px] rounded-xl sm:rounded-md gap-2"
             >
               {deleting && <Loader2 className="h-4 w-4 animate-spin" />}
-              Delete Forever
+              Delete my account
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -90,13 +90,13 @@ const Categories = () => {
   );
 
   return (
-    <div className="flex flex-col min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+    <div className="flex flex-col min-h-screen bg-background">
       <Navbar />
       
       <main className="container mx-auto px-4 pt-[calc(var(--navbar-height-mobile)+var(--safe-top)+1rem)] sm:pt-[calc(var(--navbar-height-desktop)+var(--safe-top)+2rem)] pb-16 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h1 className="font-heading text-3xl md:text-4xl font-bold mb-4 text-brand-gradient">
-            All Categories
+            All categories
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             Browse our diverse selection of creative professionals across various categories
@@ -108,12 +108,12 @@ const Categories = () => {
           <div className="relative">
             <Input 
               type="text" 
-              placeholder="Search categories..." 
+              placeholder="Search categories…" aria-label="Search categories" 
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-2 shadow-sm"
+              className="pl-10 pr-4 h-11"
             />
-            <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+            <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground">
               <Search size={16} />
             </div>
           </div>
@@ -128,8 +128,9 @@ const Categories = () => {
         
         {filteredCategories.length === 0 && (
           <div className="text-center py-12">
-            <h3 className="text-xl font-medium mb-2">No categories found</h3>
-            <p className="text-muted-foreground">Try a different search term</p>
+            <h3 className="text-xl font-medium mb-2">No categories match &ldquo;{searchTerm}&rdquo;</h3>
+            <p className="text-muted-foreground mb-6">Check the spelling, or clear the search to see every category.</p>
+            <Button variant="outline" className="h-11 px-8" onClick={() => setSearchTerm("")}>Clear search</Button>
           </div>
         )}
       </main>

@@ -23,7 +23,7 @@ export function ArtistPaymentStatus() {
   const getStatusBadge = () => {
     if (isPayoutsEnabled) {
       return (
-        <Badge className="bg-emerald-500/20 text-emerald-600 gap-1">
+        <Badge className="bg-success-muted text-success-text gap-1">
           <CheckCircle className="h-3 w-3" />
           Active
         </Badge>
@@ -32,7 +32,7 @@ export function ArtistPaymentStatus() {
     
     if (kycStatus === 'submitted') {
       return (
-        <Badge className="bg-yellow-500/20 text-yellow-600 gap-1">
+        <Badge className="bg-warning-muted text-warning-text gap-1">
           <Clock className="h-3 w-3" />
           Pending Verification
         </Badge>

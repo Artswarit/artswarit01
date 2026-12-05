@@ -381,8 +381,8 @@ export default function ArtworkDetails({ isModal = false }: { isModal?: boolean 
       <div className={cn("min-h-screen flex flex-col bg-background", isModal && "min-h-0")}>
         {!isModal && <Navbar />}
         <main className="flex-1 flex items-center justify-center px-4 pt-20">
-          <div className="max-w-sm w-full text-center space-y-6 p-8 rounded-2xl border border-border/40 bg-card shadow-xl">
-            <div className="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg">
+          <div className="max-w-sm w-full text-center space-y-6 p-8 rounded-2xl border border-border/40 bg-card">
+            <div className="mx-auto w-16 h-16 rounded-full bg-brand-gradient flex items-center justify-center">
               <Crown className="h-8 w-8 text-white" />
             </div>
             <div>
@@ -401,7 +401,7 @@ export default function ArtworkDetails({ isModal = false }: { isModal?: boolean 
                   artworkId={id!} 
                   amount={artwork?.price || 0} 
                   artworkTitle={artwork?.title || "Artwork"} 
-                  className="h-12 rounded-xl font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-white border-none shadow-lg"
+                  className="h-12 rounded-xl font-bold bg-brand-gradient text-white border-none"
                   onSuccess={() => window.location.reload()}
                 />
               )}
@@ -452,7 +452,8 @@ export default function ArtworkDetails({ isModal = false }: { isModal?: boolean 
       {isModal && (
         <button
           onClick={() => navigate(-1)}
-          className="fixed top-[calc(1rem+var(--safe-top))] right-4 z-[110] h-10 w-10 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center hover:bg-black/60 focus:outline-none focus:ring-2 focus:ring-white/30 active:scale-90 transition-all shadow-xl"
+          className="fixed top-[calc(1rem+var(--safe-top))] right-4 z-[110] h-10 w-10 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center hover:bg-black/60 focus:outline-none focus:ring-2 focus:ring-white/30 active:scale-90 transition-[transform,box-shadow,background-color,border-color,color,fill,stroke]"
+          aria-label="Close artwork"
         >
           <X className="h-5 w-5" />
         </button>
@@ -477,7 +478,7 @@ export default function ArtworkDetails({ isModal = false }: { isModal?: boolean 
               {/* Artist header — above the artwork, every viewport */}
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <button onClick={() => navigate(-1)} className="text-muted-foreground hover:text-foreground transition-colors shrink-0 sm:hidden">
+                  <button onClick={() => navigate(-1)} className="text-muted-foreground hover:text-foreground transition-colors shrink-0 sm:hidden" aria-label="Go back">
                     <ArrowLeft className="h-5 w-5" />
                   </button>
                   <Link to={`/artist/${artwork.artistId}`} className="flex items-center gap-3 min-w-0 group">
@@ -485,7 +486,7 @@ export default function ArtworkDetails({ isModal = false }: { isModal?: boolean 
                       <img loading="lazy" decoding="async"
                         src={artwork.artistAvatar}
                         alt={artwork.artist}
-                        className="w-11 h-11 rounded-full object-cover ring-2 ring-primary/20 group-hover:ring-primary/50 transition-all shrink-0"
+                        className="w-11 h-11 rounded-full object-cover ring-2 ring-primary/20 group-hover:ring-primary/50 transition-[box-shadow] shrink-0"
                       />
                     ) : (
                       <div className="w-11 h-11 rounded-full bg-gradient-to-br from-primary/30 to-accent/30 flex items-center justify-center text-primary font-bold shrink-0">
@@ -522,7 +523,7 @@ export default function ArtworkDetails({ isModal = false }: { isModal?: boolean 
                     </div>
                     <Dialog>
                       <DialogTrigger asChild>
-                        <button className="absolute top-3 right-3 h-8 w-8 rounded-full bg-black/40 backdrop-blur-sm text-white flex items-center justify-center opacity-70 hover:opacity-100 transition-opacity">
+                        <button className="absolute top-3 right-3 h-8 w-8 rounded-full bg-black/40 backdrop-blur-sm text-white flex items-center justify-center opacity-70 hover:opacity-100 transition-opacity" aria-label="View artwork fullscreen">
                           <Maximize2 className="h-3.5 w-3.5" />
                         </button>
                       </DialogTrigger>
@@ -625,7 +626,7 @@ export default function ArtworkDetails({ isModal = false }: { isModal?: boolean 
                 <button
                   onClick={openComments}
                   aria-label="Comments"
-                  className="h-11 px-4 rounded-full flex items-center gap-2 text-sm font-semibold border border-border hover:bg-muted/60 text-foreground transition-all duration-200 active:scale-95"
+                  className="h-11 px-4 rounded-full flex items-center gap-2 text-sm font-semibold border border-border hover:bg-muted/60 text-foreground transition-[transform,background-color,border-color,color,fill,stroke] duration-200 active:scale-95"
                 >
                   <MessageCircle className="h-[18px] w-[18px]" />
                   Comment
@@ -634,7 +635,7 @@ export default function ArtworkDetails({ isModal = false }: { isModal?: boolean 
                 <button
                   onClick={handleShare}
                   aria-label="Share"
-                  className="h-11 w-11 rounded-full flex items-center justify-center border border-border hover:bg-muted/60 text-foreground transition-all duration-200 active:scale-95"
+                  className="h-11 w-11 rounded-full flex items-center justify-center border border-border hover:bg-muted/60 text-foreground transition-[transform,background-color,border-color,color,fill,stroke] duration-200 active:scale-95"
                 >
                   <Share2 className="h-[18px] w-[18px]" />
                 </button>
@@ -656,13 +657,13 @@ export default function ArtworkDetails({ isModal = false }: { isModal?: boolean 
                 <div className="pt-2">
                   <div className="flex items-baseline justify-between mb-3">
                     <span className="text-xs font-semibold uppercase tracking-[0.07em] text-muted-foreground">Price</span>
-                    <span className="text-2xl font-semibold text-foreground">{format(artwork.price, artwork.currency)}</span>
+                    <span className="text-2xl font-semibold text-foreground tabular-nums">{format(artwork.price, artwork.currency)}</span>
                   </div>
                   <PayArtworkButton
                     artworkId={id!}
                     amount={artwork.price}
                     artworkTitle={artwork.title}
-                    className="w-full h-12 rounded-2xl font-black bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 hover:from-amber-500 hover:via-orange-600 hover:to-red-600 text-white border-none shadow-lg transition-all active:scale-[0.98]"
+                    className="w-full h-12 rounded-2xl font-black bg-brand-gradient text-white border-none transition-[transform] active:scale-[0.98]"
                     onSuccess={() => window.location.reload()}
                   />
                 </div>

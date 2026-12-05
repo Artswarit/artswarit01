@@ -1,8 +1,9 @@
 
-import { memo, useState, useCallback } from "react";
+import { memo, useCallback, useId, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Plus, X } from "lucide-react";
 
 interface TagManagerProps {
@@ -17,6 +18,7 @@ interface TagManagerProps {
 
 const TagManager = memo(({ title, description, tags, onAddTag, onRemoveTag, isEditing, colorClass = "bg-primary/10 text-primary" }: TagManagerProps) => {
   const [newTag, setNewTag] = useState("");
+  const inputId = useId();
 
   const handleAddTag = useCallback(() => {
     if (newTag.trim() !== "") {
@@ -37,7 +39,7 @@ const TagManager = memo(({ title, description, tags, onAddTag, onRemoveTag, isEd
   }, [onRemoveTag]);
 
   return (
-    <Card className="rounded-[2rem] border-border/40 shadow-xl shadow-black/5 bg-white/80 backdrop-blur-md overflow-hidden">
+    <Card className="rounded-[2rem] border-border/40 shadow-xl shadow-black/5 bg-card/80 backdrop-blur-md overflow-hidden">
       <CardHeader className="p-6 sm:p-10 border-b border-border/10">
         <CardTitle className="text-xl sm:text-2xl font-black tracking-tight">{title}</CardTitle>
         <CardDescription className="text-sm font-medium">{description}</CardDescription>
@@ -53,7 +55,7 @@ const TagManager = memo(({ title, description, tags, onAddTag, onRemoveTag, isEd
               {isEditing && (
                 <button 
                   onClick={() => handleRemoveTag(tag)} 
-                  className="hover:bg-red-500 hover:text-white rounded-lg p-1.5 transition-all flex items-center justify-center min-w-[36px] min-h-[36px]"
+                  className="hover:bg-destructive hover:text-destructive-foreground rounded-lg p-1.5 transition-[background-color,border-color,color,fill,stroke] flex items-center justify-center min-w-[36px] min-h-[36px]"
                   type="button"
                   aria-label={`Remove ${tag}`}
                 >
@@ -63,26 +65,33 @@ const TagManager = memo(({ title, description, tags, onAddTag, onRemoveTag, isEd
             </div>
           ))}
           {tags.length === 0 && (
-            <div className="text-sm font-bold text-muted-foreground/50 uppercase tracking-widest py-4">No tags added yet</div>
+            <div className="text-sm font-medium text-muted-foreground py-4">Nothing here yet. Add a tag so clients can find this work.</div>
           )}
         </div>
 
         {isEditing && (
-          <div className="flex gap-3">
-            <Input
-              value={newTag}
-              onChange={(e) => setNewTag(e.target.value)}
-              placeholder="Add a new tag..."
-              onKeyDown={handleKeyDown}
-              className="h-14 rounded-xl border-border/40 focus:border-primary/50 focus:ring-4 focus:ring-primary/5 text-base font-bold transition-all"
-            />
-            <Button 
-              type="button" 
-              onClick={handleAddTag}
-              className="h-14 w-14 rounded-xl shrink-0 bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:scale-[1.05] active:scale-[0.95] transition-all"
-            >
-              <Plus className="h-6 w-6" />
-            </Button>
+          <div className="space-y-2">
+            <Label htmlFor={inputId} className="text-xs font-semibold uppercase tracking-[0.07em] text-muted-foreground">
+              Add a tag
+            </Label>
+            <div className="flex gap-3">
+              <Input
+                id={inputId}
+                value={newTag}
+                onChange={(e) => setNewTag(e.target.value)}
+                placeholder="e.g., Watercolour"
+                onKeyDown={handleKeyDown}
+                className="h-14 rounded-xl border-border/40 focus:border-primary/50 focus:ring-4 focus:ring-primary/5 text-base font-bold transition-[box-shadow,background-color,border-color,color,fill,stroke]"
+              />
+              <Button
+                type="button"
+                onClick={handleAddTag}
+                aria-label="Add tag"
+                className="h-14 w-14 rounded-xl shrink-0 bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:scale-[1.05] active:scale-[0.95] transition-[transform]"
+              >
+                <Plus className="h-6 w-6" />
+              </Button>
+            </div>
           </div>
         )}
       </CardContent>

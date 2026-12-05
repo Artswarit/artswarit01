@@ -146,7 +146,7 @@ export function ProjectActivityLog({ projectId }: ProjectActivityLogProps) {
                 <div className="mt-0.5">{getActionIcon(log.action)}</div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm">
-                    <span className="font-bold text-primary">{profiles[log.user_id] || 'Loading...'}</span>{' '}
+                    <span className="font-bold text-primary">{profiles[log.user_id] || 'Someone'}</span>{' '}
                     <span className="text-muted-foreground">{getActionText(log.action)}</span>
                   </p>
                   {log.details?.reason && (

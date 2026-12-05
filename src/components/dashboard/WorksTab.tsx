@@ -34,18 +34,18 @@ const CapacityMeter = ({ label, used, limit, unlimited }: CapacityMeterProps) =>
   return (
     <div className="rounded-2xl border border-border/60 bg-card p-4 shadow-token-xs">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
+        <span className="text-caption2 font-medium uppercase tracking-[0.08em] text-muted-foreground">
           {label}
         </span>
         {unlimited ? (
-          <span className="flex items-center gap-1 text-[11px] font-semibold text-success">
+          <span className="flex items-center gap-1 text-caption2 font-semibold text-success">
             <InfinityIcon className="h-3.5 w-3.5" />
             Unlimited
           </span>
         ) : (
           <span
             className={cn(
-              'text-[11px] font-semibold tabular-nums',
+              'text-caption2 font-semibold tabular-nums',
               nearLimit ? 'text-warning' : 'text-muted-foreground',
             )}
           >
@@ -86,7 +86,7 @@ const WorksTab = ({ onNavigate }: WorksTabProps) => {
   return (
     <div className="space-y-6 sm:space-y-8">
       <SectionHeading
-        title="My Works"
+        title="My works"
         description="Your public portfolio and the services clients can hire you for."
         actions={
           !isProArtist && !loading ? (
@@ -97,7 +97,7 @@ const WorksTab = ({ onNavigate }: WorksTabProps) => {
               className="rounded-xl font-semibold"
             >
               <Crown className="mr-1.5 h-3.5 w-3.5 text-warning" />
-              Upgrade
+              Upgrade to Pro
             </Button>
           ) : undefined
         }
@@ -136,7 +136,7 @@ const WorksTab = ({ onNavigate }: WorksTabProps) => {
             onClick={() => onNavigate('membership')}
             className="shrink-0 rounded-xl font-semibold"
           >
-            See Pro
+            See Pro plans
           </Button>
         </div>
       )}
@@ -150,7 +150,7 @@ const WorksTab = ({ onNavigate }: WorksTabProps) => {
             <Palette className="h-4 w-4" />
             <span>Artworks</span>
             {!loading && (
-              <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-muted-foreground">
+              <span className="rounded-full bg-muted px-1.5 py-0.5 text-caption2 font-semibold tabular-nums text-muted-foreground">
                 {portfolioCount}
               </span>
             )}
@@ -162,7 +162,7 @@ const WorksTab = ({ onNavigate }: WorksTabProps) => {
             <Briefcase className="h-4 w-4" />
             <span>Services</span>
             {!loading && (
-              <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-muted-foreground">
+              <span className="rounded-full bg-muted px-1.5 py-0.5 text-caption2 font-semibold tabular-nums text-muted-foreground">
                 {serviceCount}
               </span>
             )}

@@ -41,8 +41,8 @@ const ExclusiveMembers = () => {
         if (error) {
           console.error("Error loading exclusive members", error);
           toast({
-            title: "Error",
-            description: "Could not load exclusive members.",
+            title: "Couldn't load members",
+            description: "Reload the page to try again.",
             variant: "destructive"
           });
         } else if (data) {
@@ -72,7 +72,7 @@ const ExclusiveMembers = () => {
         if (error) {
           console.error("Error updating membership status", error);
           toast({
-            title: "Update Failed",
+            title: "Update failed",
             description: "Could not update member status.",
             variant: "destructive"
           });
@@ -91,7 +91,7 @@ const ExclusiveMembers = () => {
           try {
             await supabase.from("notifications").insert({
               user_id: clientId,
-              title: "Exclusive Access Approved",
+              title: "Exclusive access approved",
               message: `${artistName} approved your request for exclusive content. You can now view their exclusive artworks.`,
               type: "success",
             });
@@ -101,7 +101,7 @@ const ExclusiveMembers = () => {
         }
 
         toast({
-          title: status === "approved" ? "Access Granted" : "Request Rejected",
+          title: status === "approved" ? "Access granted" : "Request rejected",
           description:
             status === "approved"
               ? "This client can now see your exclusive content."
@@ -119,7 +119,7 @@ const ExclusiveMembers = () => {
         <div>
           <h2 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
             <Users className="h-6 w-6" />
-            Exclusive Circle
+            Exclusive circle
           </h2>
           <p className="text-sm text-muted-foreground">
             Review requests and manage who can see your exclusive content.
@@ -127,9 +127,9 @@ const ExclusiveMembers = () => {
         </div>
       </div>
 
-      <Card className="border-primary/10 shadow-lg">
+      <Card className="border-primary/10">
         <CardHeader>
-          <CardTitle>Pending Requests</CardTitle>
+          <CardTitle>Pending requests</CardTitle>
           <CardDescription>
             Clients who requested access to your exclusive content.
           </CardDescription>
@@ -140,9 +140,12 @@ const ExclusiveMembers = () => {
               <Loader2 className="h-6 w-6 animate-spin text-primary" />
             </div>
           ) : pending.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              You have no pending exclusive access requests.
-            </p>
+            <div className="py-2">
+              <p className="text-sm font-medium text-foreground">No pending requests</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                You're all caught up — new requests for your exclusive content land here.
+              </p>
+            </div>
           ) : (
             <div className="space-y-4">
               {pending.map((member) => (
@@ -168,27 +171,24 @@ const ExclusiveMembers = () => {
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-1 items-center gap-2">
                     <Button
                       size="sm"
                       variant="outline"
+                      className="mr-auto border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
                       onClick={() => updateStatus(member.id, "rejected")}
-                      disabled={updatingId === member.id}
+                      loading={updatingId === member.id}
+                      loadingText="Rejecting…"
                     >
-                      {updatingId === member.id ? (
-                        <Loader2 className="h-4 w-4 animate-spin mr-1" />
-                      ) : null}
-                      Reject
+                      Reject request
                     </Button>
                     <Button
                       size="sm"
                       onClick={() => updateStatus(member.id, "approved")}
-                      disabled={updatingId === member.id}
+                      loading={updatingId === member.id}
+                      loadingText="Approving…"
                     >
-                      {updatingId === member.id ? (
-                        <Loader2 className="h-4 w-4 animate-spin mr-1" />
-                      ) : null}
-                      Approve
+                      Approve access
                     </Button>
                   </div>
                 </div>
@@ -200,7 +200,7 @@ const ExclusiveMembers = () => {
 
       <Card className="border-muted/50">
         <CardHeader>
-          <CardTitle>Approved Members</CardTitle>
+          <CardTitle>Approved members</CardTitle>
           <CardDescription>
             Clients who currently have access to your exclusive content.
           </CardDescription>
@@ -211,9 +211,12 @@ const ExclusiveMembers = () => {
               <Loader2 className="h-6 w-6 animate-spin text-primary" />
             </div>
           ) : approved.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              You have no approved exclusive members yet.
-            </p>
+            <div className="py-2">
+              <p className="text-sm font-medium text-foreground">No exclusive members yet</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Approve a request above and that client appears here with access to your exclusive work.
+              </p>
+            </div>
           ) : (
             <div className="space-y-3">
               {approved.map((member) => (
@@ -235,20 +238,19 @@ const ExclusiveMembers = () => {
                         {member.profiles?.full_name || "Client"}
                       </div>
                       <Badge variant="outline" className="mt-1 text-xs">
-                        Exclusive Member
+                        Exclusive member
                       </Badge>
                     </div>
                   </div>
                   <Button
                     size="sm"
                     variant="outline"
+                    className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
                     onClick={() => updateStatus(member.id, "rejected")}
-                    disabled={updatingId === member.id}
+                    loading={updatingId === member.id}
+                    loadingText="Removing…"
                   >
-                    {updatingId === member.id ? (
-                      <Loader2 className="h-4 w-4 animate-spin mr-1" />
-                    ) : null}
-                    Remove
+                    Remove access
                   </Button>
                 </div>
               ))}

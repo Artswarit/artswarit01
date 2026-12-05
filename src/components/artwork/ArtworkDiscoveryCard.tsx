@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { track } from '@/lib/analytics';
 import { useImpressionTracker } from '@/hooks/useImpressionTracker';
-import { Heart, Bookmark, Play, Music, Flag, MoreVertical } from 'lucide-react';
+import { Heart, Bookmark, Play, Music, Flag, MoreVertical, Volume2, VolumeX } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { getOptimizedImageUrl, ImagePresets } from '@/lib/image-optimization';
+import { imageOrDefault, onImageError } from '@/lib/default-images';
 
 interface ArtworkDiscoveryCardProps {
   id: string;
@@ -35,16 +36,24 @@ interface ArtworkDiscoveryCardProps {
   searchQuery?: string;
   /** Surface that rendered the card (e.g. "explore", "artwork_related"). */
   surface?: string;
+  /**
+   * "card" (default) is the bordered tile with an identity/title/actions
+   * footer. "feed" is the Explore grid: a square image and nothing else,
+   * with the stats revealed on hover the way a photo grid does it. The work
+   * is the content there, so chrome under every tile just competes with it.
+   * "reel" is one full-height slide in a vertical snap feed.
+   */
+  layout?: 'card' | 'feed' | 'reel';
 }
 
 /**
  * Image-first discovery card for uniform grids (Explore, Related Artwork).
  * Distinct from the shared ArtworkCard used on artist profiles / purchased
- * artworks — kept separate so this visual treatment doesn't ripple into
+ * artworks â€” kept separate so this visual treatment doesn't ripple into
  * surfaces the redesign wasn't asked to touch.
  *
  * Every action (like/save/report) lives in the footer, not overlaid on the
- * image — a fixed-aspect image frame with no competing controls on top of it.
+ * image â€” a fixed-aspect image frame with no competing controls on top of it.
  */
 const ArtworkDiscoveryCard = ({
   id,
@@ -60,7 +69,36 @@ const ArtworkDiscoveryCard = ({
   position,
   searchQuery,
   surface,
+  layout = 'card',
 }: ArtworkDiscoveryCardProps) => {
+  const reelVideoRef = useRef<HTMLVideoElement>(null);
+  const [reelMuted, setReelMuted] = useState(true);
+
+  /*
+   * Play a reel's video only while it is the slide on screen. Every slide is
+   * mounted at once in the snap feed, so without this every video in the
+   * list would decode and play at the same time.
+   *
+   * Autoplay stays off under prefers-reduced-motion â€” an auto-playing video
+   * filling the viewport is exactly the kind of motion that setting is for.
+   */
+  useEffect(() => {
+    if (layout !== 'reel') return;
+    const el = reelVideoRef.current;
+    if (!el) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) el.play().catch(() => {});
+        else el.pause();
+      },
+      { threshold: 0.6 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [layout]);
+
   const impressionRef = useImpressionTracker<HTMLDivElement>({
     id,
     event: 'artwork_impression',
@@ -158,14 +196,191 @@ const ArtworkDiscoveryCard = ({
     navigate(`/artwork/${id}`);
   };
 
+  if (layout === 'reel') {
+    return (
+      <>
+        <article
+          ref={impressionRef}
+          className="liquid-glass w-full overflow-hidden rounded-2xl"
+        >
+          {/* Post header â€” who made it, above the work, the way a post
+              feed puts the author first. */}
+          <div className="flex items-center gap-3 px-3 py-2.5">
+            <Link
+              to={`/artist/${artistId}`}
+              onClick={(e) => e.stopPropagation()}
+              className="flex min-w-0 items-center gap-2.5"
+            >
+              {artistAvatar ? (
+                <img src={artistAvatar} alt="" onError={onImageError('avatar')} className="h-9 w-9 shrink-0 rounded-full object-cover" />
+              ) : (
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-caption1 font-bold text-primary">
+                  {artist?.charAt(0)?.toUpperCase()}
+                </span>
+              )}
+              <span className="truncate text-subhead font-semibold text-foreground hover:text-primary">{artist}</span>
+            </Link>
+            <button
+              onClick={handleReportClick}
+              aria-label="Report artwork"
+              className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color] hover:bg-foreground/5 hover:text-foreground"
+            >
+              <MoreVertical className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+
+          {/* The media runs the full width of the post. Square by default,
+              like a post feed, so the column keeps an even rhythm. */}
+          <button
+            onClick={handleCardClick}
+            aria-label={`Open ${title}`}
+            className="relative block aspect-square w-full overflow-hidden bg-muted"
+          >
+            {type === 'video' ? (
+              <video
+                ref={reelVideoRef}
+                src={imageUrl}
+                loop
+                muted={reelMuted}
+                playsInline
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            ) : (
+              <img
+                src={getOptimizedImageUrl(imageOrDefault(imageUrl, 'artwork'), { width: 1080, quality: 85 })}
+                alt={title}
+                onError={onImageError('artwork')}
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            )}
+            {(type === 'video' || type === 'audio' || type === 'music') && (
+              <span
+                onClick={(e) => { e.stopPropagation(); e.preventDefault(); setReelMuted((m) => !m); }}
+                role="button"
+                aria-label={reelMuted ? 'Unmute' : 'Mute'}
+                className="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md"
+              >
+                {reelMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+              </span>
+            )}
+          </button>
+
+          {/* Action row, then the caption â€” post order, not overlaid. */}
+          <div className="flex items-center gap-1 px-2 pt-2">
+            <button
+              onClick={handleLike}
+              disabled={isLiking}
+              aria-label={isLiked ? 'Unlike' : 'Like'}
+              className="flex h-11 items-center gap-2 rounded-full px-3 text-foreground transition-transform duration-150 ease-apple active:scale-90"
+            >
+              <Heart className={cn("h-6 w-6", isLiked && "fill-red-500 text-red-500")} aria-hidden="true" />
+              <span className="text-subhead font-semibold tabular-nums">{currentLikes}</span>
+            </button>
+            <button
+              onClick={handleSave}
+              disabled={isSaveLoading}
+              aria-label={isSaved ? 'Remove from saved' : 'Save artwork'}
+              className={cn(
+                "ml-auto flex h-11 w-11 items-center justify-center rounded-full transition-transform duration-150 ease-apple active:scale-90",
+                isSaved ? "text-primary" : "text-foreground"
+              )}
+            >
+              <Bookmark className={cn("h-6 w-6", isSaved && "fill-current")} aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="px-4 pb-4 pt-1">
+            <button onClick={handleCardClick} className="block max-w-[68ch] text-left">
+              <span className="text-callout font-medium text-foreground hover:underline">{title}</span>
+            </button>
+            {formattedPrice && (
+              <span className="mt-1 block text-subhead font-bold tabular-nums text-primary">{formattedPrice}</span>
+            )}
+          </div>
+        </article>
+
+
+        <ReportDialog isOpen={isReportOpen} onClose={() => setIsReportOpen(false)} contentType="artwork" contentId={id} />
+      </>
+    );
+  }
+
+  if (layout === 'feed') {
+    return (
+      <>
+        <div
+          ref={impressionRef}
+          onClick={handleCardClick}
+          role="link"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleCardClick(e as unknown as React.MouseEvent);
+            }
+          }}
+          aria-label={`${title} by ${artist}`}
+          className="group relative aspect-square w-full cursor-pointer overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          {type === 'video' ? (
+            <video src={imageUrl} autoPlay loop muted playsInline className="absolute inset-0 h-full w-full object-cover" />
+          ) : (
+            <img
+              src={getOptimizedImageUrl(imageOrDefault(imageUrl, 'artwork'), ImagePresets.DISCOVERY_CARD)}
+              srcSet={`${getOptimizedImageUrl(imageOrDefault(imageUrl, 'artwork'), { width: 480, quality: 80 })} 480w, ${getOptimizedImageUrl(imageOrDefault(imageUrl, 'artwork'), ImagePresets.DISCOVERY_CARD)} 800w`}
+              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 33vw"
+              alt={title}
+              onError={onImageError('artwork')}
+              loading="lazy"
+              decoding="async"
+              onLoad={() => setLoaded(true)}
+              className={cn(
+                "absolute inset-0 h-full w-full object-cover transition-opacity duration-500",
+                loaded ? "opacity-100" : "opacity-0"
+              )}
+            />
+          )}
+          {!loaded && type !== 'video' && <div className="absolute inset-0 bg-muted/60 animate-pulse" />}
+
+          {/* Media-type marker stays visible â€” you need to know a tile is a
+              video before you open it. */}
+          {(type === 'video' || type === 'audio' || type === 'music') && (
+            <div className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-md">
+              {type === 'video' ? <Play className="h-3 w-3 fill-current" /> : <Music className="h-3 w-3" />}
+            </div>
+          )}
+
+          {/* Hover/focus reveal. Gated behind (hover:hover) so a tap on a
+              touch screen opens the artwork instead of only showing stats. */}
+          <div className="pointer-events-none absolute inset-0 hidden items-center justify-center gap-5 bg-black/45 opacity-0 transition-opacity duration-200 ease-apple group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:hover)]:flex">
+            <span className="flex items-center gap-1.5 text-callout font-semibold text-white">
+              <Heart className="h-5 w-5 fill-current" aria-hidden="true" />
+              {currentLikes}
+            </span>
+          </div>
+
+          {/* Artist credit, bottom-left, only on hover â€” the work stays the
+              content, but authorship is still one glance away. */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-1 bg-gradient-to-t from-black/70 to-transparent p-2.5 opacity-0 transition-[opacity,transform] duration-200 ease-apple group-hover:translate-y-0 group-hover:opacity-100">
+            <span className="truncate text-caption1 font-medium text-white/90">{artist}</span>
+          </div>
+        </div>
+
+        <ReportDialog isOpen={isReportOpen} onClose={() => setIsReportOpen(false)} contentType="artwork" contentId={id} />
+      </>
+    );
+  }
+
   return (
     <>
       <div
         ref={impressionRef}
         onClick={handleCardClick}
-        className="group rounded-2xl overflow-hidden bg-card border border-border/20 shadow-sm hover:shadow-lg hover:shadow-black/5 transition-all duration-300 cursor-pointer"
+        className="group rounded-2xl overflow-hidden bg-card border border-border/20 hover:shadow-token-md transition-shadow duration-300 cursor-pointer"
       >
-        {/* Fixed-aspect image frame — every card the same size, no overlaid controls */}
+        {/* Fixed-aspect image frame â€” every card the same size, no overlaid controls */}
         <div className="relative aspect-[4/5] w-full overflow-hidden bg-muted">
           {type === 'video' ? (
             <video
@@ -178,10 +393,11 @@ const ArtworkDiscoveryCard = ({
             />
           ) : (
             <img
-              src={getOptimizedImageUrl(imageUrl, ImagePresets.DISCOVERY_CARD)}
-              srcSet={`${getOptimizedImageUrl(imageUrl, { width: 480, quality: 80 })} 480w, ${getOptimizedImageUrl(imageUrl, ImagePresets.DISCOVERY_CARD)} 800w`}
+              src={getOptimizedImageUrl(imageOrDefault(imageUrl, 'artwork'), ImagePresets.DISCOVERY_CARD)}
+              srcSet={`${getOptimizedImageUrl(imageOrDefault(imageUrl, 'artwork'), { width: 480, quality: 80 })} 480w, ${getOptimizedImageUrl(imageOrDefault(imageUrl, 'artwork'), ImagePresets.DISCOVERY_CARD)} 800w`}
               sizes="(min-width: 1280px) 25vw, (min-width: 640px) 33vw, 50vw"
               alt={title}
+              onError={onImageError('artwork')}
               loading="lazy"
               decoding="async"
               onLoad={() => setLoaded(true)}
@@ -195,7 +411,7 @@ const ArtworkDiscoveryCard = ({
             <div className="absolute inset-0 bg-muted/60 animate-pulse" />
           )}
 
-          {/* Media-type badge — the only overlay, small and purely informational */}
+          {/* Media-type badge â€” the only overlay, small and purely informational */}
           {(type === 'video' || type === 'audio' || type === 'music') && (
             <div className="absolute top-2.5 left-2.5 h-6 w-6 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center">
               {type === 'video' ? <Play className="h-3 w-3 fill-current" /> : <Music className="h-3 w-3" />}
@@ -203,7 +419,7 @@ const ArtworkDiscoveryCard = ({
           )}
         </div>
 
-        {/* Footer — artist identity, title, and every action */}
+        {/* Footer â€” artist identity, title, and every action */}
         <div className="p-3 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <Link
@@ -214,6 +430,7 @@ const ArtworkDiscoveryCard = ({
               {artistAvatar ? (
                 <img
                   src={artistAvatar}
+                  onError={onImageError('avatar')}
                   alt={artist}
                   loading="lazy"
                   className="h-6 w-6 rounded-full object-cover shrink-0"
@@ -227,14 +444,20 @@ const ArtworkDiscoveryCard = ({
                 {artist}
               </span>
             </Link>
-            {formattedPrice && (
-              <span className="text-xs font-bold text-primary shrink-0">{formattedPrice}</span>
-            )}
           </div>
 
-          <h3 className="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
-            {title}
-          </h3>
+          {/* Title and price share one baseline â€” the price never floats against
+              the middle of the larger title. */}
+          <div className="flex items-baseline justify-between gap-2">
+            <h3 className="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
+              {title}
+            </h3>
+            {formattedPrice && (
+              <span className="text-xs font-bold text-primary shrink-0 tabular-nums">
+                {formattedPrice}
+              </span>
+            )}
+          </div>
 
           <div className="flex items-center justify-between pt-1">
             <button
@@ -257,7 +480,9 @@ const ArtworkDiscoveryCard = ({
                 disabled={isSaveLoading}
                 aria-label={isSaved ? 'Remove from saved' : 'Save artwork'}
                 className={cn(
-                  "p-1.5 rounded-md transition-colors",
+                  // Real 40px box (desktop minimum); expanded pseudo hit areas
+                  // would overlap the neighbouring button.
+                  "h-10 w-10 inline-flex items-center justify-center rounded-md transition-colors",
                   isSaved ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground hover:bg-muted"
                 )}
               >
@@ -265,7 +490,7 @@ const ArtworkDiscoveryCard = ({
               </button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild onClick={(e) => e.preventDefault()}>
-                  <button aria-label="More options" className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
+                  <button aria-label="More options" className="h-10 w-10 inline-flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
                     <MoreVertical className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </DropdownMenuTrigger>

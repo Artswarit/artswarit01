@@ -68,7 +68,7 @@ const ArtworkBulkActions = ({
             size="sm"
             disabled={isLoading}
             onClick={() => onBulkAction('export')}
-            className="h-9 gap-1.5 rounded-lg px-3 text-xs font-medium"
+            className="h-11 gap-1.5 rounded-lg px-3 text-xs font-medium"
           >
             <Download className="h-3.5 w-3.5" />
             <span className="hidden xs:inline">Export</span>
@@ -77,17 +77,13 @@ const ArtworkBulkActions = ({
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button
-                variant="destructive"
+                variant="outline"
                 size="sm"
-                disabled={isLoading}
-                className="h-9 gap-1.5 rounded-lg px-3 text-xs font-medium"
+                loading={isLoading}
+                className="ml-3 h-11 gap-1.5 rounded-lg border-l border-destructive/40 pl-4 text-xs font-medium text-destructive hover:bg-destructive/10 hover:text-destructive"
               >
-                {isLoading ? (
-                  <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                ) : (
-                  <Trash2 className="h-3.5 w-3.5" />
-                )}
-                <span className="hidden xs:inline">{isLoading ? 'Deleting…' : 'Delete'}</span>
+                <Trash2 className="h-3.5 w-3.5" />
+                <span className="hidden xs:inline">Delete {count}</span>
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent className="w-[92vw] max-w-sm rounded-2xl">
@@ -106,7 +102,7 @@ const ArtworkBulkActions = ({
                   onClick={() => onBulkAction('delete')}
                   className="rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 >
-                  Delete
+                  Delete {count} artwork{count !== 1 ? 's' : ''}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

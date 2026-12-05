@@ -9,7 +9,13 @@ import AdminFilters, { RangeKey } from "./AdminFilters";
 import KpiCard from "./KpiCard";
 import { useProjectsBreakdown, useMilestonesBreakdown, useStuckProjects } from "./hooks/useAdminMetrics";
 
-const COLORS = ["hsl(var(--foreground))", "#10b981", "#f59e0b", "#ef4444", "#6366f1", "#8b5cf6"];
+// Tip 12 / law of Prägnanz: one hue, lightness only. Slices are labelled on the
+// chart, so nothing has to be matched back to a colour key.
+const SLICE_SHADES = [0.95, 0.8, 0.65, 0.5, 0.38, 0.26];
+const sliceFill = (i: number) => `hsl(var(--primary) / ${SLICE_SHADES[i % SLICE_SHADES.length]})`;
+
+const prettyStatus = (s: string) =>
+  s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 
 export default function AdminOperations() {
   const [range, setRange] = useState<RangeKey>("30d");
@@ -17,7 +23,7 @@ export default function AdminOperations() {
   const { data: milestones, isLoading: ml } = useMilestonesBreakdown();
   const { data: stuck, isLoading: sl } = useStuckProjects();
 
-  if (pl || ml) return <div className="h-64 flex items-center justify-center"><LogoLoader text="Loading operations..." /></div>;
+  if (pl || ml) return <div className="h-64 flex items-center justify-center"><LogoLoader text="Loading operations…" /></div>;
 
   const projectData = Object.entries(projects || {}).map(([name, value]) => ({ name, value }));
   const milestoneData = Object.entries(milestones || {}).map(([name, value]) => ({ name, value }));
@@ -28,8 +34,8 @@ export default function AdminOperations() {
       <div className="flex justify-end"><AdminFilters range={range} onChange={setRange} /></div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <KpiCard label="Total Projects" value={totalProjects} icon={Briefcase} />
-        <KpiCard label="In Progress" value={projects?.in_progress || 0} icon={Clock} />
+        <KpiCard label="Total projects" value={totalProjects} icon={Briefcase} />
+        <KpiCard label="In progress" value={projects?.in_progress || 0} icon={Clock} />
         <KpiCard label="Completed" value={projects?.completed || 0} icon={ListChecks} delta={{ value: "lifetime", tone: "neutral" }} />
         <KpiCard label="Cancelled" value={projects?.cancelled || 0} icon={AlertOctagon} />
       </div>
@@ -38,15 +44,25 @@ export default function AdminOperations() {
         <Card className="rounded-xl border border-border/60 shadow-none">
           <CardHeader className="p-5 pb-3 flex flex-row items-center justify-between space-y-0">
             <div>
-              <CardTitle className="text-sm font-semibold">Projects by Status</CardTitle>
-              <p className="text-[11px] text-muted-foreground mt-0.5">Lifecycle distribution</p>
+              <CardTitle className="text-sm font-semibold">Projects by status</CardTitle>
+              <p className="text-caption2 text-muted-foreground mt-0.5">Lifecycle distribution</p>
             </div>
           </CardHeader>
           <CardContent className="h-[260px] p-2 sm:p-5 pt-0">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={projectData} dataKey="value" nameKey="name" innerRadius={55} outerRadius={90} paddingAngle={2}>
-                  {projectData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                <Pie
+                  data={projectData}
+                  dataKey="value"
+                  nameKey="name"
+                  innerRadius={55}
+                  outerRadius={90}
+                  paddingAngle={2}
+                  label={({ name, value }: any) => `${prettyStatus(String(name))} ${value}`}
+                  labelLine={false}
+                  fontSize={10}
+                >
+                  {projectData.map((_, i) => <Cell key={i} fill={sliceFill(i)} />)}
                 </Pie>
                 <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid hsl(var(--border))", fontSize: 11, background: "hsl(var(--card))" }} />
               </PieChart>
@@ -56,8 +72,8 @@ export default function AdminOperations() {
 
         <Card className="rounded-xl border border-border/60 shadow-none">
           <CardHeader className="p-5 pb-3">
-            <CardTitle className="text-sm font-semibold">Milestones by Status</CardTitle>
-            <p className="text-[11px] text-muted-foreground mt-0.5">Across all active projects</p>
+            <CardTitle className="text-sm font-semibold">Milestones by status</CardTitle>
+            <p className="text-caption2 text-muted-foreground mt-0.5">Across all active projects</p>
           </CardHeader>
           <CardContent className="h-[260px] p-2 sm:p-5 pt-0">
             <ResponsiveContainer width="100%" height="100%">
@@ -76,20 +92,23 @@ export default function AdminOperations() {
       <Card className="rounded-xl border border-border/60 shadow-none overflow-hidden">
         <CardHeader className="p-5 pb-3">
           <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <AlertOctagon className="h-4 w-4 text-red-500" /> Stuck Projects
+            <AlertOctagon className="h-4 w-4 text-destructive" /> Stuck projects
           </CardTitle>
-          <p className="text-[11px] text-muted-foreground mt-0.5">In-progress with no update in 14+ days</p>
+          <p className="text-caption2 text-muted-foreground mt-0.5">In-progress with no update in 14+ days</p>
         </CardHeader>
         <CardContent className="p-0">
-          {sl ? <div className="p-6"><LogoLoader text="Loading..." /></div> : !stuck?.length ? (
-            <p className="p-6 text-xs text-muted-foreground text-center">No stuck projects</p>
+          {sl ? <div className="p-6"><LogoLoader text="Loading…" /></div> : !stuck?.length ? (
+            <div className="px-6 py-10 text-center">
+              <p className="text-sm font-medium text-foreground">No stuck projects</p>
+              <p className="mt-1 text-xs text-muted-foreground">Every in-progress project has moved in the last 14 days.</p>
+            </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-[11px]">Project</TableHead>
-                  <TableHead className="text-[11px]">Status</TableHead>
-                  <TableHead className="text-[11px]">Last Update</TableHead>
+                  <TableHead className="text-caption2">Project</TableHead>
+                  <TableHead className="text-caption2">Status</TableHead>
+                  <TableHead className="text-caption2">Last update</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -97,7 +116,7 @@ export default function AdminOperations() {
                   <TableRow key={p.id}>
                     <TableCell className="font-medium text-xs">{p.title}</TableCell>
                     <TableCell><Badge variant="outline" className="text-[10px] font-normal">{p.status}</Badge></TableCell>
-                    <TableCell className="text-xs text-muted-foreground font-mono">{new Date(p.updated_at).toLocaleDateString()}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground tabular-nums">{new Date(p.updated_at).toLocaleDateString()}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

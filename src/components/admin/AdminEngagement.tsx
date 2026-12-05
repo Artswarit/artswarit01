@@ -32,7 +32,7 @@ export default function AdminEngagement() {
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <MessageSquare className="h-4 w-4 text-muted-foreground" /> Messaging
             </CardTitle>
-            <p className="text-[11px] text-muted-foreground mt-0.5">Activity · {range}</p>
+            <p className="text-caption2 text-muted-foreground mt-0.5">Activity · {range}</p>
           </CardHeader>
           <CardContent className="p-5 pt-0 space-y-4">
             <div className="flex items-baseline gap-3">
@@ -52,7 +52,7 @@ export default function AdminEngagement() {
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <Bell className="h-4 w-4 text-muted-foreground" /> Notifications
               </CardTitle>
-              <p className="text-[11px] text-muted-foreground mt-0.5">{fmt(data.notifications)} sent · by type</p>
+              <p className="text-caption2 text-muted-foreground mt-0.5">{fmt(data.notifications)} sent · by type</p>
             </div>
           </CardHeader>
           <CardContent className="h-[220px] p-2 sm:p-5 pt-0">

@@ -47,6 +47,8 @@ interface MilestoneCardProps {
   getStatusBadge: (status: string) => React.ReactNode;
   onEnablePayments?: () => void;
   exchangeRate?: number;
+  /** How many milestones the project has, so each card can say "step N of M". */
+  total?: number;
 }
 
 export function MilestoneCard({
@@ -67,7 +69,8 @@ export function MilestoneCard({
   onPaymentSuccess,
   getStatusBadge,
   onEnablePayments,
-  exchangeRate
+  exchangeRate,
+  total
 }: MilestoneCardProps) {
   const { format: formatCurrency } = useCurrencyFormat();
   
@@ -88,7 +91,7 @@ export function MilestoneCard({
     <Card className={cn(
       "transition-all duration-300 border-muted/20 shadow-sm hover:shadow-md rounded-2xl overflow-hidden",
       isCompleted ? 'border-emerald-500/20 bg-emerald-500/5' : '',
-      isDisputed ? 'border-red-500/20 bg-red-500/5' : ''
+      isDisputed ? 'border-destructive/20 bg-destructive/5' : ''
     )}>
       <CardHeader className="pb-4 pt-5 px-4 sm:px-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -99,11 +102,18 @@ export function MilestoneCard({
             )}>
               {index + 1}
             </div>
-            <CardTitle className="text-base sm:text-lg font-bold tracking-tight leading-tight">{milestone.title}</CardTitle>
+            <div className="min-w-0">
+              {total ? (
+                <p className="text-caption2 font-bold uppercase tracking-wider text-muted-foreground">
+                  Step {index + 1} of {total}
+                </p>
+              ) : null}
+              <CardTitle className="text-base sm:text-lg font-bold tracking-tight leading-tight">{milestone.title}</CardTitle>
+            </div>
           </div>
           <div className="flex items-center gap-2 sm:self-center ml-11 sm:ml-0">
             {getStatusBadge(milestone.status)}
-            <Badge variant="outline" className="bg-background/50 backdrop-blur-sm border-muted/20 font-black text-[11px] px-3 py-1 rounded-lg">
+            <Badge variant="outline" className="bg-background/50 backdrop-blur-sm border-muted/20 font-black text-caption2 px-3 py-1 rounded-lg">
               {formatCurrency(milestone.amount, 'USD', exchangeRate)}
             </Badge>
           </div>
@@ -116,7 +126,7 @@ export function MilestoneCard({
 
         {milestone.deliverables && (
           <div className="space-y-1">
-            <p className="text-xs font-medium text-muted-foreground uppercase">Deliverables</p>
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Deliverables</p>
             <p className="text-sm">{milestone.deliverables}</p>
           </div>
         )}
@@ -135,15 +145,17 @@ export function MilestoneCard({
             </div>
           )}
           {milestone.auto_approve_at && isReviewPending && (
-            <div className="flex items-center gap-2 text-yellow-600/90 pr-2 bg-yellow-500/5 rounded-full">
-              <div className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse ml-1.5" />
+            <div className="flex items-center gap-2 text-warning-text pr-2 bg-warning-muted/40 rounded-full">
+              <div className="w-2 h-2 rounded-full bg-warning animate-pulse ml-1.5" />
               <span>Auto-approves {format(new Date(milestone.auto_approve_at), 'MMM d, yyyy')}</span>
             </div>
           )}
           {milestone.paid_at && (
             <div className="flex items-center gap-2 text-emerald-600 px-2.5 py-1 bg-emerald-500/5 rounded-full border border-emerald-500/10">
               <CheckCircle className="h-3.5 w-3.5" />
-              <span className="font-bold uppercase tracking-tight text-[10px]">Paid Mar 17, 2026</span>
+              <span className="font-bold uppercase tracking-tight text-[10px]">
+                Paid {format(new Date(milestone.paid_at), 'MMM d, yyyy')}
+              </span>
             </div>
           )}
         </div>
@@ -159,9 +171,9 @@ export function MilestoneCard({
 
         {/* Client info when milestone is ready to review */}
         {isClient && isReviewPending && (
-          <div className="flex items-center gap-2 p-3 bg-yellow-500/10 rounded-lg border border-yellow-500/20">
-            <Eye className="h-4 w-4 text-yellow-600" />
-            <p className="text-sm text-yellow-600">
+          <div className="flex items-center gap-2 p-3 bg-warning-muted rounded-lg border border-warning/20">
+            <Eye className="h-4 w-4 text-warning" />
+            <p className="text-sm text-warning">
               Artist has submitted work. Please review and approve or request revisions.
             </p>
           </div>
@@ -169,9 +181,9 @@ export function MilestoneCard({
 
         {/* Artist blocked from starting - Project not accepted */}
         {isArtist && startBlockedReason === 'project_not_accepted' && isWaitingFunds && (
-          <div className="flex items-center gap-2 p-3 bg-amber-500/10 rounded-lg border border-amber-500/20">
-            <CheckCircle className="h-4 w-4 text-amber-600" />
-            <p className="text-sm text-amber-600">
+          <div className="flex items-center gap-2 p-3 bg-warning-muted rounded-lg border border-warning/20">
+            <CheckCircle className="h-4 w-4 text-warning" />
+            <p className="text-sm text-warning">
               You must accept this project before starting milestones.
             </p>
           </div>
@@ -179,16 +191,16 @@ export function MilestoneCard({
 
         {/* Artist blocked from starting - Payment not enabled */}
         {isArtist && startBlockedReason === 'payment_not_enabled' && projectStatus === 'accepted' && isWaitingFunds && (
-          <div className="flex items-center justify-between gap-2 p-3 bg-yellow-500/10 rounded-lg border border-yellow-500/20">
+          <div className="flex items-center justify-between gap-2 p-3 bg-warning-muted rounded-lg border border-warning/20">
             <div className="flex items-center gap-2">
-              <CreditCard className="h-4 w-4 text-yellow-600" />
-              <p className="text-sm text-yellow-600">
+              <CreditCard className="h-4 w-4 text-warning" />
+              <p className="text-sm text-warning">
                 Enable payment details to start milestones and receive payouts.
               </p>
             </div>
             {onEnablePayments && (
               <Button size="sm" variant="outline" onClick={onEnablePayments} className="shrink-0">
-                Enable Payments
+                Set up payouts
               </Button>
             )}
           </div>
@@ -196,18 +208,18 @@ export function MilestoneCard({
 
         {/* Workflow Status Message */}
         {isArtist && isActive && (
-          <div className="flex items-center gap-2 p-3 bg-blue-500/10 rounded-lg border border-blue-500/20">
-            <Play className="h-4 w-4 text-blue-600" />
-            <p className="text-sm text-blue-600">
+          <div className="flex items-center gap-2 p-3 bg-info-muted rounded-lg border border-info/20">
+            <Play className="h-4 w-4 text-info" />
+            <p className="text-sm text-info">
               Milestone funded and active. Submit your work for review when ready.
             </p>
           </div>
         )}
 
         {isClient && isActive && (
-          <div className="flex items-center gap-2 p-3 bg-blue-500/10 rounded-lg border border-blue-500/20">
-            <Play className="h-4 w-4 text-blue-600" />
-            <p className="text-sm text-blue-600">
+          <div className="flex items-center gap-2 p-3 bg-info-muted rounded-lg border border-info/20">
+            <Play className="h-4 w-4 text-info" />
+            <p className="text-sm text-info">
               Artist is working on this milestone.
             </p>
           </div>
@@ -223,20 +235,20 @@ export function MilestoneCard({
         )}
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap gap-3 pt-6 border-t border-muted/10">
+        <div className="flex flex-wrap items-center gap-3 pt-6 border-t border-muted/10">
           {/* Artist Actions */}
           {isArtist && (
             <>
               {(isActive || isRevisionRequested) && (
                 <Button size="sm" onClick={onSubmit} className="bg-primary hover:bg-primary/90">
                   <Upload className="h-4 w-4 mr-1" />
-                  Submit for Review
+                  Send work for review
                 </Button>
               )}
               {isCompleted && (
                 <Button size="sm" variant="outline" onClick={onSubmit}>
                   <Upload className="h-4 w-4 mr-1" />
-                  Upload Final Files
+                  Upload final files
                 </Button>
               )}
             </>
@@ -248,7 +260,7 @@ export function MilestoneCard({
               {isReviewPending && (
                 <Button size="sm" onClick={onReview} className="bg-primary hover:bg-primary/90">
                   <Eye className="h-4 w-4 mr-1" />
-                  Review Submission
+                  Review submission
                 </Button>
               )}
               {canFund && (
@@ -301,17 +313,24 @@ export function MilestoneCard({
                   }
                 }}>
                   <Download className="h-4 w-4 mr-1" />
-                  Download Files
+                  Download files
                 </Button>
               )}
             </>
           )}
 
-          {/* Dispute Button - only after submission (review/revision states) */}
+          {/* Dispute Button - only after submission (review/revision states).
+              It is destructive, so it sits at the far end of the row, away
+              from the button that approves or submits the work. */}
           {!isCompleted && !isDisputed && (isClient || isArtist) && (isReviewPending || isRevisionRequested) && (
-            <Button size="sm" variant="destructive" onClick={onDispute}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={onDispute}
+              className="ml-auto text-destructive hover:bg-destructive/10 hover:text-destructive"
+            >
               <AlertTriangle className="h-4 w-4 mr-1" />
-              Raise Dispute
+              Raise a dispute
             </Button>
           )}
         </div>

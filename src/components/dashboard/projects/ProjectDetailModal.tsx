@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
@@ -588,7 +589,13 @@ const ProjectDetailModal = ({
                 `.w-full { max-width: 100% !important }` that would override
                 max-w-2xl and stretch this to the viewport. A block div is
                 full-width by default anyway. */}
-            <div className="mx-auto flex min-h-full max-w-2xl flex-col px-3 py-4 sm:px-4 sm:py-8">
+            {/* Uses the window it was given. At max-w-2xl this sat as a narrow
+                column in the middle of a full-screen dialog, with the stat
+                strip, the milestone rows and the chat all squeezed into 672px
+                while the sides stayed empty. 1400px matches the dashboard's
+                own page width, so the modal and the page behind it measure
+                the same. */}
+            <div className="mx-auto flex min-h-full max-w-[1400px] flex-col px-3 py-4 sm:px-6 sm:py-8 lg:px-8">
             {/* Header */}
             <div className="rounded-t-2xl sm:rounded-t-3xl border border-b-0 border-border/60 bg-gradient-to-br from-primary/[0.08] via-primary/[0.03] to-background px-5 pt-5 pb-5 sm:px-7 sm:pt-6">
               <div className="mb-5 flex items-start justify-between gap-3">
@@ -596,7 +603,7 @@ const ProjectDetailModal = ({
                   <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
                     <GitBranch className="size-icon-md" />
                   </div>
-                  <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <span className="truncate text-caption2 font-semibold uppercase tracking-wider text-muted-foreground">
                     Project ID: #{project.id.slice(0, 8)}
                   </span>
                 </div>
@@ -605,18 +612,18 @@ const ProjectDetailModal = ({
                     <Link to={`/artist/${project.artist_id}`} aria-label="View artist profile">
                       <Avatar className="h-[30px] w-[30px] ring-2 ring-background transition-transform hover:scale-105">
                         <AvatarImage src={project.artist_avatar} />
-                        <AvatarFallback className="bg-primary/10 text-[11px] font-semibold text-primary">A</AvatarFallback>
+                        <AvatarFallback className="bg-primary/10 text-caption2 font-semibold text-primary">A</AvatarFallback>
                       </Avatar>
                     </Link>
                     <Link to={`/profile/${project.client_id}`} aria-label="View client profile">
                       <Avatar className="h-[30px] w-[30px] ring-2 ring-background transition-transform hover:scale-105">
                         <AvatarImage src={project.client_avatar} />
-                        <AvatarFallback className="bg-warning-muted text-[11px] font-semibold text-warning">C</AvatarFallback>
+                        <AvatarFallback className="bg-warning-muted text-caption2 font-semibold text-warning-text">C</AvatarFallback>
                       </Avatar>
                     </Link>
                   </div>
                   <span className="hidden text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/60 lg:inline">
-                    Collaborative Workspace
+                    Shared workspace
                   </span>
                   <Button
                     variant="ghost"
@@ -624,7 +631,7 @@ const ProjectDetailModal = ({
                     aria-label="Refresh project"
                     className="h-8 w-8 rounded-full text-muted-foreground hover:bg-primary/10 hover:text-primary"
                     onClick={() => {
-                      toast.info('Syncing latest updates...');
+                      toast.info('Checking for updates…');
                       fetchProjectData(undefined, false);
                     }}
                   >
@@ -639,9 +646,9 @@ const ProjectDetailModal = ({
                 </DialogTitle>
                 <span
                   className={cn(
-                    "inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
-                    project.status === 'accepted' ? 'bg-success-muted text-success' :
-                    project.status === 'pending' ? 'bg-warning-muted text-warning' :
+                    "inline-flex items-center rounded-full px-2.5 py-0.5 text-caption2 font-semibold uppercase tracking-wide",
+                    project.status === 'accepted' ? 'bg-success-muted text-success-text' :
+                    project.status === 'pending' ? 'bg-warning-muted text-warning-text' :
                     'bg-primary/10 text-primary'
                   )}
                 >
@@ -654,11 +661,11 @@ const ProjectDetailModal = ({
               >
                 <Avatar className="h-5 w-5">
                   <AvatarImage src={user?.id === project.artist_id ? project.client_avatar : project.artist_avatar} />
-                  <AvatarFallback className="bg-primary/5 text-[9px] font-semibold text-primary">
+                  <AvatarFallback className="bg-primary/5 text-caption2 font-semibold text-primary">
                     {(user?.id === project.artist_id ? project.client_name : project.artist_name)?.charAt(0) || 'U'}
                   </AvatarFallback>
                 </Avatar>
-                <span className="text-[13px] font-medium text-primary group-hover:underline">
+                <span className="text-footnote font-medium text-primary group-hover:underline">
                   {user?.id === project.artist_id ? project.client_name : project.artist_name}
                 </span>
               </Link>
@@ -683,13 +690,13 @@ const ProjectDetailModal = ({
                 </div>
                 <div className="mt-1.5 flex items-center gap-1.5">
                   <div className="h-1.5 w-1.5 rounded-full bg-success" />
-                  <span className="text-[11px] font-medium text-muted-foreground/70">Escrow Protected</span>
+                  <span className="text-caption2 font-medium text-muted-foreground/70">Escrow Protected</span>
                 </div>
               </div>
 
               <div className="bg-card px-5 py-4 sm:px-6 sm:py-5">
                 <div className="mb-3 flex items-center gap-2">
-                  <div className="grid h-6 w-6 place-items-center rounded-lg bg-warning-muted text-warning">
+                  <div className="grid h-6 w-6 place-items-center rounded-lg bg-warning-muted text-warning-text">
                     <Calendar className="h-3 w-3" />
                   </div>
                   <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">Deadline</span>
@@ -699,7 +706,7 @@ const ProjectDetailModal = ({
                 </div>
                 <div className="mt-1.5 flex items-center gap-1.5">
                   <Clock className="size-icon-xs shrink-0 text-warning" aria-hidden="true" />
-                  <span className="truncate text-[11px] font-medium text-muted-foreground/70">
+                  <span className="truncate text-caption2 font-medium text-muted-foreground/70">
                     {project.deadline ? (() => {
                       const daysLeft = Math.ceil((new Date(project.deadline).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
                       if (daysLeft < 0) return `${Math.abs(daysLeft)}d overdue`;
@@ -713,12 +720,12 @@ const ProjectDetailModal = ({
               <div className="bg-card px-5 py-4 sm:px-6 sm:py-5">
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2">
-                    <div className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-success-muted text-success">
+                    <div className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-success-muted text-success-text">
                       <CheckCircle className="h-3 w-3" />
                     </div>
                     <span className="truncate text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70">Progress</span>
                   </div>
-                  <span className="shrink-0 text-[15px] font-bold text-success tabular-nums">{progress}%</span>
+                  <span className="shrink-0 text-subhead font-bold text-success tabular-nums">{progress}%</span>
                 </div>
                 <div className="h-1 overflow-hidden rounded-full bg-foreground/[0.07]">
                   <div
@@ -726,7 +733,7 @@ const ProjectDetailModal = ({
                     style={{ width: `${progress}%` }}
                   />
                 </div>
-                <div className="mt-2 text-[11px] font-medium text-muted-foreground/70">
+                <div className="mt-2 text-caption2 font-medium text-muted-foreground/70">
                   {completedMilestones} of {milestones.length} milestones done
                 </div>
               </div>
@@ -788,8 +795,8 @@ const ProjectDetailModal = ({
                         <GitBranch className="size-icon-md" />
                       </div>
                       <div className="min-w-0">
-                        <h3 className="text-[15px] font-semibold tracking-tight">Project Workflow</h3>
-                        <p className="text-[13px] text-muted-foreground">Track real-time progress and phase completion.</p>
+                        <h3 className="text-subhead font-semibold tracking-tight">Project Workflow</h3>
+                        <p className="text-footnote text-muted-foreground">Track real-time progress and phase completion.</p>
                       </div>
                     </div>
                     <MilestoneWorkflow projectId={projectId!} />
@@ -811,7 +818,7 @@ const ProjectDetailModal = ({
                     </div>
 
                     {milestones.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center py-10 sm:py-20 text-center space-y-4 sm:space-y-6 rounded-2xl sm:rounded-[2.5rem] border-2 border-dashed border-border/40 bg-muted/5 transition-all hover:bg-muted/10">
+                      <div className="flex flex-col items-center justify-center py-10 sm:py-20 text-center space-y-4 sm:space-y-6 rounded-2xl sm:rounded-[2.5rem] border-2 border-dashed border-border/40 bg-muted/5 transition-[background-color,border-color,color,fill,stroke] hover:bg-muted/10">
                         <div className="p-4 sm:p-6 rounded-full bg-muted/20 animate-pulse">
                           <CheckCircle className="h-8 w-8 sm:h-12 sm:w-12 text-muted-foreground/30" />
                         </div>
@@ -825,7 +832,7 @@ const ProjectDetailModal = ({
                         {milestones.map((milestone, idx) => (
                           <div 
                             key={milestone.id} 
-                            className="group p-6 rounded-[2rem] border transition-all duration-500 relative overflow-hidden bg-white dark:bg-card/40 border-border/50 hover:border-primary/30 hover:shadow-2xl hover:shadow-primary/5"
+                            className="group p-6 rounded-[2rem] border transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-500 relative overflow-hidden bg-white dark:bg-card/40 border-border/50 hover:border-primary/30 hover:shadow-2xl hover:shadow-primary/5"
                           >
                             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 sm:gap-6">
                               <div className="flex gap-3 sm:gap-5">
@@ -836,7 +843,7 @@ const ProjectDetailModal = ({
                                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                     <h5 className="font-bold text-base sm:text-xl leading-tight tracking-tight group-hover:text-primary transition-colors">{milestone.title}</h5>
                                     {(milestone.amount_usd || milestone.amount) != null && (
-                                      <Badge variant="outline" className="rounded-full border-primary/20 bg-primary/5 text-primary font-bold text-[11px] px-3 py-0.5">
+                                      <Badge variant="outline" className="rounded-full border-primary/20 bg-primary/5 text-primary font-bold text-caption2 px-3 py-0.5">
                                         {formatCurrency(milestone.amount_usd ?? milestone.amount ?? 0, milestone.amount_usd ? 'USD' : (project.currency || 'USD'), milestone.exchange_rate ?? project.exchange_rate)}
                                       </Badge>
                                     )}
@@ -845,7 +852,7 @@ const ProjectDetailModal = ({
                                     <p className="text-sm text-muted-foreground/90 leading-relaxed max-w-2xl">{milestone.description}</p>
                                   )}
                                   {milestone.due_date && (
-                                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground/70">
+                                    <div className="flex items-center gap-1.5 text-caption2 font-semibold text-muted-foreground/70">
                                       <Calendar className="h-3 w-3" />
                                       <span>Due {formatDate(new Date(milestone.due_date), 'MMM d, yyyy')}</span>
                                     </div>
@@ -853,37 +860,37 @@ const ProjectDetailModal = ({
 
                                   <div className="flex items-center gap-2">
                                     {milestone.status === 'COMPLETED' ? (
-                                      <div className="flex items-center gap-2 py-1.5 px-4 rounded-full bg-emerald-500/10 text-emerald-600 text-[11px] font-bold uppercase tracking-wider">
+                                      <div className="flex items-center gap-2 py-1.5 px-4 rounded-full bg-emerald-500/10 text-emerald-600 text-caption2 font-bold uppercase tracking-wider">
                                         <CheckCircle className="h-3.5 w-3.5" />
                                         <span>Completed</span>
                                       </div>
                                     ) : milestone.status === 'ACTIVE' ? (
-                                      <div className="flex items-center gap-2 py-1.5 px-4 rounded-full bg-blue-500/10 text-blue-600 text-[11px] font-bold uppercase tracking-wider">
+                                      <div className="flex items-center gap-2 py-1.5 px-4 rounded-full bg-blue-500/10 text-blue-600 text-caption2 font-bold uppercase tracking-wider">
                                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
                                         <span>In Progress</span>
                                       </div>
                                     ) : milestone.status === 'WAITING_FUNDS' ? (
-                                      <div className="flex items-center gap-2 py-1.5 px-4 rounded-full bg-amber-500/10 text-amber-600 text-[11px] font-bold uppercase tracking-wider border border-amber-500/20">
+                                      <div className="flex items-center gap-2 py-1.5 px-4 rounded-full bg-amber-500/10 text-amber-600 text-caption2 font-bold uppercase tracking-wider border border-amber-500/20">
                                         <Clock className="h-3.5 w-3.5" />
                                         <span>Awaiting Funds</span>
                                       </div>
                                     ) : milestone.status === 'REVIEW_PENDING' ? (
-                                      <div className="flex items-center gap-2 py-1.5 px-4 rounded-full bg-indigo-500/10 text-indigo-600 text-[11px] font-bold uppercase tracking-wider border border-indigo-500/20">
+                                      <div className="flex items-center gap-2 py-1.5 px-4 rounded-full bg-indigo-500/10 text-indigo-600 text-caption2 font-bold uppercase tracking-wider border border-indigo-500/20">
                                         <Upload className="h-3.5 w-3.5" />
                                         <span>Review Pending</span>
                                       </div>
                                     ) : milestone.status === 'REVISION_REQUESTED' ? (
-                                      <div className="flex items-center gap-2 py-1.5 px-4 rounded-full bg-orange-500/10 text-orange-600 text-[11px] font-bold uppercase tracking-wider border border-orange-500/20">
+                                      <div className="flex items-center gap-2 py-1.5 px-4 rounded-full bg-orange-500/10 text-orange-600 text-caption2 font-bold uppercase tracking-wider border border-orange-500/20">
                                         <RotateCcw className="h-3.5 w-3.5" />
                                         <span>Revision Requested</span>
                                       </div>
                                     ) : milestone.status === 'DISPUTED' ? (
-                                      <div className="flex items-center gap-2 py-1.5 px-4 rounded-full bg-red-500/10 text-red-600 text-[11px] font-bold uppercase tracking-wider border border-red-500/20">
+                                      <div className="flex items-center gap-2 py-1.5 px-4 rounded-full bg-red-500/10 text-red-600 text-caption2 font-bold uppercase tracking-wider border border-red-500/20">
                                         <AlertTriangle className="h-3.5 w-3.5" />
                                         <span>Disputed</span>
                                       </div>
                                     ) : (
-                                      <div className="flex items-center gap-2 py-1.5 px-4 rounded-full bg-muted text-muted-foreground text-[11px] font-bold uppercase tracking-wider">
+                                      <div className="flex items-center gap-2 py-1.5 px-4 rounded-full bg-muted text-muted-foreground text-caption2 font-bold uppercase tracking-wider">
                                         <Lock className="h-3.5 w-3.5" />
                                         <span>Locked</span>
                                       </div>
@@ -938,43 +945,60 @@ const ProjectDetailModal = ({
                           <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
                             <Plus className="h-4 w-4" />
                           </div>
-                          <h4 className="font-bold text-lg tracking-tight">Add New Milestone</h4>
+                          <h4 className="font-bold text-lg tracking-tight">Add a milestone</h4>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                          <Input 
-                            placeholder="Milestone Title" 
-                            value={newMilestone.title} 
-                            onChange={e => setNewMilestone(prev => ({ ...prev, title: e.target.value }))} 
-                            className="h-12 rounded-xl bg-background border-border/40"
-                          />
-                          <Input 
-                            type="number" 
-                            placeholder={`Amount (${userCurrencySymbol})`} 
-                            value={newMilestone.amount} 
-                            onChange={e => setNewMilestone(prev => ({ ...prev, amount: e.target.value }))} 
-                            className="h-12 rounded-xl bg-background border-border/40"
-                          />
-                          <Input 
-                            type="date" 
-                            value={newMilestone.due_date} 
-                            onChange={e => setNewMilestone(prev => ({ ...prev, due_date: e.target.value }))} 
-                            className="h-12 rounded-xl bg-background border-border/40"
-                          />
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                          <div className="space-y-1.5">
+                            <Label htmlFor="new-milestone-title" className="text-xs font-bold">Title *</Label>
+                            <Input
+                              id="new-milestone-title"
+                              placeholder="e.g., Final artwork"
+                              value={newMilestone.title}
+                              onChange={e => setNewMilestone(prev => ({ ...prev, title: e.target.value }))}
+                              className="h-12 rounded-xl bg-background border-border/40"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label htmlFor="new-milestone-amount" className="text-xs font-bold">Amount ({userCurrencySymbol})</Label>
+                            <Input
+                              id="new-milestone-amount"
+                              type="number"
+                              placeholder="e.g., 250"
+                              value={newMilestone.amount}
+                              onChange={e => setNewMilestone(prev => ({ ...prev, amount: e.target.value }))}
+                              className="h-12 rounded-xl bg-background border-border/40"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label htmlFor="new-milestone-due" className="text-xs font-bold">Due date</Label>
+                            <Input
+                              id="new-milestone-due"
+                              type="date"
+                              value={newMilestone.due_date}
+                              onChange={e => setNewMilestone(prev => ({ ...prev, due_date: e.target.value }))}
+                              className="h-12 rounded-xl bg-background border-border/40"
+                            />
+                          </div>
                           <Button
                             onClick={handleAddMilestone}
                             disabled={!newMilestone.title.trim()}
                             loading={addingMilestone}
-                            className="h-12 rounded-xl bg-primary hover:bg-primary/90 font-bold uppercase tracking-wider shadow-lg shadow-primary/20"
+                            loadingText="Adding…"
+                            className="h-12 rounded-xl bg-primary hover:bg-primary/90 font-bold shadow-lg shadow-primary/20"
                           >
-                            {!addingMilestone && 'Create Milestone'}
+                            Add milestone
                           </Button>
                         </div>
-                        <Textarea 
-                          placeholder="Description (Optional)" 
-                          value={newMilestone.description} 
-                          onChange={e => setNewMilestone(prev => ({ ...prev, description: e.target.value }))} 
-                          className="min-h-[80px] rounded-xl bg-background border-border/40"
-                        />
+                        <div className="space-y-1.5">
+                          <Label htmlFor="new-milestone-description" className="text-xs font-bold">Description (optional)</Label>
+                          <Textarea
+                            id="new-milestone-description"
+                            placeholder="e.g., Press-ready files in CMYK"
+                            value={newMilestone.description}
+                            onChange={e => setNewMilestone(prev => ({ ...prev, description: e.target.value }))}
+                            className="min-h-[80px] rounded-xl bg-background border-border/40"
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -988,13 +1012,13 @@ const ProjectDetailModal = ({
                           <FileText className="h-6 w-6" />
                         </div>
                         <div className="min-w-0">
-                          <h3 className="text-xl font-bold tracking-tight">Shared Assets</h3>
+                          <h3 className="text-xl font-bold tracking-tight">Shared files</h3>
                           <p className="text-sm text-muted-foreground">Deliverables, references, and project files.</p>
                         </div>
                       </div>
                       
                       <label className="cursor-pointer group w-full sm:w-auto">
-                        <div className="flex h-11 w-full sm:w-auto items-center justify-center gap-2.5 px-5 rounded-2xl bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-300 font-bold shadow-sm active:scale-95">
+                        <div className="flex h-11 w-full sm:w-auto items-center justify-center gap-2.5 px-5 rounded-2xl bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-[transform,background-color,border-color,color,fill,stroke] duration-300 font-bold shadow-sm active:scale-95">
                           {uploading ? (
                             <>
                               <Loader2 className="h-5 w-5 animate-spin" />
@@ -1012,7 +1036,7 @@ const ProjectDetailModal = ({
 
                     {uploading && uploadProgress !== null && (
                       <div className="space-y-1.5 px-1">
-                        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                        <div className="flex items-center justify-between text-caption2 text-muted-foreground">
                           <span className="truncate max-w-[70%] font-medium">{uploadFileName}</span>
                           <span className="font-mono tabular-nums">{uploadProgress}%</span>
                         </div>
@@ -1024,9 +1048,9 @@ const ProjectDetailModal = ({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       {files.length === 0 ? (
-                        <div className="col-span-full py-16 text-center rounded-[2.5rem] border-2 border-dashed border-border/40 bg-muted/5 transition-all hover:bg-muted/10">
+                        <div className="col-span-full py-16 text-center rounded-[2.5rem] border-2 border-dashed border-border/40 bg-muted/5 transition-[background-color,border-color,color,fill,stroke] hover:bg-muted/10">
                           <FileText className="h-12 w-12 text-muted-foreground/30 mx-auto mb-4" />
-                          <p className="text-muted-foreground font-medium">No files have been shared yet.</p>
+                          <p className="text-muted-foreground font-medium">No files shared yet</p>
                         </div>
                       ) : (
                         files.map(file => {
@@ -1037,7 +1061,7 @@ const ProjectDetailModal = ({
                               : `${(file.size_bytes / 1024).toFixed(1)} KB`
                             : '?? KB';
                           return (
-                            <div key={file.id} className="group p-5 rounded-[2rem] border bg-white dark:bg-card/40 border-border/50 hover:border-primary/30 hover:shadow-xl transition-all duration-500 flex items-start gap-4">
+                            <div key={file.id} className="group p-5 rounded-[2rem] border bg-white dark:bg-card/40 border-border/50 hover:border-primary/30 hover:shadow-xl transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-500 flex items-start gap-4">
                               <div className="w-12 h-12 rounded-2xl bg-muted/30 flex items-center justify-center group-hover:bg-primary/5 transition-colors shrink-0">
                                 <FileIcon className="h-6 w-6 text-muted-foreground group-hover:text-primary transition-colors" />
                               </div>
@@ -1047,7 +1071,7 @@ const ProjectDetailModal = ({
                                   {sizeLabel} • {formatDate(new Date(file.created_at), 'MMM d')}
                                 </p>
                                 <div className="flex gap-2 mt-4">
-                                  <Button variant="secondary" size="sm" className="h-10 rounded-xl px-4 font-bold text-[10px] uppercase tracking-wider hover:bg-primary hover:text-primary-foreground transition-all" onClick={() => handleDownloadFile(file)}>
+                                  <Button variant="secondary" size="sm" className="h-10 rounded-xl px-4 font-bold text-[10px] uppercase tracking-wider hover:bg-primary hover:text-primary-foreground transition-[transform,background-color,border-color,color,fill,stroke]" onClick={() => handleDownloadFile(file)}>
                                     <Download className="h-3.5 w-3.5 mr-1.5" />
                                     Download
                                   </Button>
@@ -1080,10 +1104,10 @@ const ProjectDetailModal = ({
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
-                        <h3 className="text-[15px] font-semibold tracking-tight leading-none truncate">
+                        <h3 className="text-subhead font-semibold tracking-tight leading-none truncate">
                           {isArtist ? project?.client_name : project?.artist_name}
                         </h3>
-                        <p className="text-[11px] text-muted-foreground mt-1 truncate">{project?.title}</p>
+                        <p className="text-caption2 text-muted-foreground mt-1 truncate">{project?.title}</p>
                       </div>
                       <Button
                         variant="ghost"
@@ -1159,10 +1183,11 @@ const ProjectDetailModal = ({
                     <div className="p-3 sm:p-4 bg-white/90 dark:bg-card/80 backdrop-blur-xl border-t border-border/40 shrink-0 pb-[calc(0.75rem+var(--safe-bottom))]">
                       <div className="flex items-end gap-2 max-w-3xl mx-auto w-full">
                         <Textarea
-                          placeholder="Message"
+                          placeholder="Write a message…"
+                          aria-label="Message"
                           value={newMessage}
                           onChange={e => setNewMessage(e.target.value)}
-                          className="min-h-[40px] max-h-[104px] resize-none rounded-[20px] bg-muted/40 dark:bg-background/40 border border-border/40 focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:border-primary/40 px-4 py-2.5 text-[15px] leading-snug transition-all ease-apple"
+                          className="min-h-[40px] max-h-[104px] resize-none rounded-[20px] bg-muted/40 dark:bg-background/40 border border-border/40 focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:border-primary/40 px-4 py-2.5 text-subhead leading-snug transition-[box-shadow,background-color,border-color,color,fill,stroke] ease-apple"
                           onKeyDown={e => {
                             if (e.key === 'Enter' && !e.shiftKey) {
                               e.preventDefault();
@@ -1174,7 +1199,7 @@ const ProjectDetailModal = ({
                           onClick={handleSendMessage}
                           disabled={!newMessage.trim()}
                           loading={sendingMessage}
-                          className="h-10 w-10 rounded-full bg-primary hover:bg-primary/90 shadow-md shadow-primary/20 transition-all ease-apple active:scale-90 disabled:opacity-40 disabled:scale-90 shrink-0"
+                          className="h-10 w-10 rounded-full bg-primary hover:bg-primary/90 shadow-md shadow-primary/20 transition-[transform,opacity,background-color,border-color,color,fill,stroke] ease-apple active:scale-90 disabled:opacity-40 disabled:scale-90 shrink-0"
                           size="icon"
                          aria-label="Send message">
                           {!sendingMessage && <SendHorizontal className="h-4 w-4" />}
@@ -1193,7 +1218,7 @@ const ProjectDetailModal = ({
       <AlertDialog open={!!confirmAction} onOpenChange={(open) => !open && setConfirmAction(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Milestone</AlertDialogTitle>
+            <AlertDialogTitle>Delete this milestone?</AlertDialogTitle>
             <AlertDialogDescription>
               Are you sure you want to delete the milestone "{confirmAction?.milestone?.title}"?
             </AlertDialogDescription>

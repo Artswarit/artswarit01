@@ -15,19 +15,18 @@ const Collections = () => {
           </div>
           <div className="space-y-3">
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
-              Collections: Coming Soon
+              Collections are coming soon
             </h1>
             <p className="text-muted-foreground leading-relaxed">
-              We're building curated collections so you can group, save, and share
-              your favourite artworks and artists on Artswarit. Check back soon.
+              Group, save and share your favourite artworks and artists. We are building it now.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
             <Button asChild>
-              <Link to="/explore">Explore Artworks</Link>
+              <Link to="/explore">Explore artworks</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link to="/explore-artists">Discover Artists</Link>
+              <Link to="/explore-artists">Discover artists</Link>
             </Button>
           </div>
         </div>

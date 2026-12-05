@@ -19,7 +19,9 @@ const Progress = React.forwardRef<
     {...props}
   >
     <ProgressPrimitive.Indicator
-      className="h-full w-full flex-1 bg-primary transition-all"
+      // Named property, not `transition-all`, on the canonical curve at the
+      // 300ms "moving in place" duration.
+      className="h-full w-full flex-1 bg-primary transition-transform duration-300 ease-apple"
       style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
     />
   </ProgressPrimitive.Root>

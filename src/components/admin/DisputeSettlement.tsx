@@ -13,6 +13,11 @@ import {
 } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import {
   AlertTriangle, CheckCircle, DollarSign, Shield, Clock,
   Wallet, CreditCard, Eye, FileText, ExternalLink, MessageSquare, Send, Scale
 } from 'lucide-react';
@@ -150,8 +155,10 @@ export default function DisputeSettlement() {
     setResolution('');
     setAdminMessage('');
     setCustomMode(false);
-    setCustomArtistPayout(Math.round((d.milestone_amount || 0) * 0.5).toString());
-    setCustomClientRefund(Math.round((d.milestone_amount || 0) * 0.5).toString());
+    // Default effect: an amount where a wrong guess costs real money is never
+    // preselected, so both split fields start empty.
+    setCustomArtistPayout('');
+    setCustomClientRefund('');
     await fetchEvidence(d.id);
     setDialogOpen(true);
   };
@@ -248,18 +255,20 @@ export default function DisputeSettlement() {
 
   const statusBadge = (s: string) => {
     const map: Record<string, { cls: string; label: string }> = {
-      open:               { cls: 'bg-yellow-500/20 text-yellow-600 border-yellow-500/30', label: 'Open' },
-      under_review:       { cls: 'bg-purple-500/20 text-purple-600 border-purple-500/30', label: 'Neutral Hold' },
-      resolved_approved:  { cls: 'bg-green-500/20 text-green-600 border-green-500/30', label: 'Released to Artist' },
-      resolved_revision:  { cls: 'bg-orange-500/20 text-orange-600 border-orange-500/30', label: 'Revision Requested' },
-      resolved_cancelled: { cls: 'bg-blue-500/20 text-blue-600 border-blue-500/30', label: 'Refunded to Client' },
-      resolved_split:     { cls: 'bg-indigo-500/20 text-indigo-600 border-indigo-500/30', label: 'Custom Split' },
+      open:               { cls: 'bg-warning-muted text-warning-text border-warning/30', label: 'Open' },
+      under_review:       { cls: 'bg-info-muted text-info-text border-info/30', label: 'Funds on hold' },
+      resolved_approved:  { cls: 'bg-success-muted text-success-text border-success/30', label: 'Released to artist' },
+      resolved_revision:  { cls: 'bg-warning-muted text-warning-text border-warning/30', label: 'Revision requested' },
+      resolved_cancelled: { cls: 'bg-info-muted text-info-text border-info/30', label: 'Refunded to client' },
+      resolved_split:     { cls: 'bg-accent text-accent-foreground border-primary/30', label: 'Split' },
     };
     const c = map[s] || map.open;
     return <Badge className={`${c.cls} border text-[10px]`}>{c.label}</Badge>;
   };
 
   const fmt = (n: number) => formatPrice(n);
+  const splitTotal = Number(customArtistPayout || 0) + Number(customClientRefund || 0);
+  const splitIsValid = splitTotal > 0 && splitTotal <= (selectedDispute?.milestone_amount || 0);
   const isResolved = (s: string) => s.startsWith('resolved');
   const activeDisputes = disputes.filter(d => !isResolved(d.status));
   const resolvedDisputes = disputes.filter(d => isResolved(d.status));
@@ -271,47 +280,48 @@ export default function DisputeSettlement() {
       <Card className="border shadow-sm">
         <CardHeader>
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-amber-100 dark:bg-amber-900/30"><DollarSign className="h-6 w-6 text-amber-600" /></div>
+            <div className="p-2.5 rounded-xl bg-warning-muted"><DollarSign className="h-6 w-6 text-warning" /></div>
             <div>
-              <CardTitle className="text-xl font-bold">Dispute Resolutions</CardTitle>
-              <CardDescription className="text-xs">Manage holds, calculate transparent payouts, and resolve conflicts.</CardDescription>
+              <CardTitle className="text-xl font-bold">Disputes</CardTitle>
+              <CardDescription className="text-xs">Hold funds, split payouts and settle conflicts between clients and artists.</CardDescription>
             </div>
           </div>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
             {[
-              { label: 'Total Logs', value: disputes.length, icon: FileText, color: 'text-slate-600' },
-              { label: 'Active Queue', value: activeDisputes.length, icon: AlertTriangle, color: 'text-yellow-600' },
-              { label: 'Frozen Funds', value: disputes.filter(d => d.status === 'under_review').length, icon: Shield, color: 'text-purple-600' },
-              { label: 'Arbitrated', value: resolvedDisputes.length, icon: CheckCircle, color: 'text-green-600' },
+              { label: 'All disputes', value: disputes.length, icon: FileText, color: 'text-muted-foreground' },
+              { label: 'Open', value: activeDisputes.length, icon: AlertTriangle, color: 'text-warning' },
+              { label: 'Funds on hold', value: disputes.filter(d => d.status === 'under_review').length, icon: Shield, color: 'text-info' },
+              { label: 'Settled', value: resolvedDisputes.length, icon: CheckCircle, color: 'text-success' },
             ].map(s => (
-              <div key={s.label} className="p-4 rounded-2xl bg-muted/30 border border-muted text-center space-y-1">
+              <div key={s.label} className="p-4 rounded-2xl bg-muted/30 border border-muted text-center">
                 <s.icon className={`h-5 w-5 mx-auto ${s.color}`} />
-                <p className="text-2xl font-black text-foreground">{s.value}</p>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{s.label}</p>
+                <p className="mt-2 text-2xl font-black text-foreground leading-[1.2] tabular-nums">{s.value}</p>
+                <p className="mt-[11px] text-caption2 font-bold uppercase tracking-widest text-muted-foreground leading-[1.4]">{s.label}</p>
               </div>
             ))}
           </div>
 
           <Tabs defaultValue="active" className="w-full">
             <TabsList className="w-full bg-muted/40 p-1 mb-4 h-auto rounded-xl">
-              <TabsTrigger value="active" className="flex-1 py-3 text-sm font-bold">Active Incidents ({activeDisputes.length})</TabsTrigger>
-              <TabsTrigger value="resolved" className="flex-1 py-3 text-sm font-bold">Resolved Ledger ({resolvedDisputes.length})</TabsTrigger>
+              <TabsTrigger value="active" className="flex-1 min-h-11 text-sm font-bold">Open ({activeDisputes.length})</TabsTrigger>
+              <TabsTrigger value="resolved" className="flex-1 min-h-11 text-sm font-bold">Settled ({resolvedDisputes.length})</TabsTrigger>
             </TabsList>
 
             <TabsContent value="active" className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-500">
                {activeDisputes.length === 0 ? (
                  <div className="text-center py-20 rounded-[2.5rem] border-2 border-dashed border-muted bg-muted/5">
-                   <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center mx-auto mb-4 border-4 border-emerald-500/5">
-                      <Shield className="h-8 w-8 text-emerald-500 opacity-60" />
+                   <div className="w-16 h-16 rounded-full bg-success-muted flex items-center justify-center mx-auto mb-4">
+                      <Shield className="h-8 w-8 text-success" />
                    </div>
-                   <p className="font-bold text-muted-foreground">All escrow balances are stable</p>
+                   <p className="text-sm font-semibold text-foreground">No open disputes</p>
+                   <p className="mt-1 text-xs text-muted-foreground">Every escrow balance is settled. Nothing needs a decision right now.</p>
                  </div>
                ) : activeDisputes.map(d => (
                  <div key={d.id} className={cn(
                     "group relative bg-card border rounded-[2rem] p-6 sm:p-8 transition-all hover:shadow-2xl hover:shadow-primary/5 hover:border-primary/20",
-                    d.status === 'under_review' ? 'border-l-8 border-l-purple-500' : 'border-l-8 border-l-amber-500'
+                    d.status === 'under_review' ? 'border-l-8 border-l-info' : 'border-l-8 border-l-warning'
                  )}>
                    <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
                      <div className="space-y-4 flex-1">
@@ -322,11 +332,11 @@ export default function DisputeSettlement() {
                        
                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div className="space-y-1">
-                             <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Locked Escrow</p>
-                             <p className="text-lg font-black text-primary">{fmt(d.milestone_amount || 0)} <span className="text-[10px] font-bold text-muted-foreground bg-muted/50 px-2 py-0.5 rounded ml-1 uppercase">{d.milestone_title || 'Deposit'}</span></p>
+                             <p className="text-caption2 font-black uppercase tracking-widest text-muted-foreground opacity-60">Held in escrow</p>
+                             <p className="flex items-baseline gap-2 text-lg font-black text-primary tabular-nums">{fmt(d.milestone_amount || 0)} <span className="text-caption2 font-bold text-muted-foreground bg-muted/50 px-2 py-0.5 rounded">{d.milestone_title || 'Deposit'}</span></p>
                           </div>
                           <div className="space-y-1">
-                             <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Incident Timeline</p>
+                             <p className="text-caption2 font-black uppercase tracking-widest text-muted-foreground opacity-60">Raised</p>
                              <p className="text-xs font-bold text-foreground/80 flex items-center gap-2 pt-1">
                                 <Clock className="h-3 w-3" />
                                 Raised {format(new Date(d.created_at), 'MMM d, h:mm a')}
@@ -336,25 +346,25 @@ export default function DisputeSettlement() {
 
                        <div className="flex flex-wrap items-center gap-3 p-3 rounded-2xl bg-muted/30 border border-muted/50">
                           <div className="flex items-center gap-2 pr-3 border-r border-muted/50 last:border-0 truncate">
-                             <div className="w-5 h-5 rounded-full bg-blue-500/10 flex items-center justify-center text-[8px] font-black text-blue-600">CL</div>
-                             <span className="text-[11px] font-bold text-foreground">Client: {d.client_name}</span>
+                             <div className="w-5 h-5 rounded-full bg-info-muted flex items-center justify-center text-caption2 font-black text-info-text">CL</div>
+                             <span className="text-caption2 font-bold text-foreground">Client: {d.client_name}</span>
                           </div>
                           <div className="flex items-center gap-2 pr-3 border-r border-muted/50 last:border-0 truncate">
-                             <div className="w-5 h-5 rounded-full bg-emerald-500/10 flex items-center justify-center text-[8px] font-black text-emerald-600">AR</div>
-                             <span className="text-[11px] font-bold text-foreground">Artist: {d.artist_name}</span>
+                             <div className="w-5 h-5 rounded-full bg-success-muted flex items-center justify-center text-caption2 font-black text-success-text">AR</div>
+                             <span className="text-caption2 font-bold text-foreground">Artist: {d.artist_name}</span>
                           </div>
                           <div className="flex items-center gap-2 truncate">
-                             <div className="w-5 h-5 rounded-full bg-amber-500/10 flex items-center justify-center text-[8px] font-black text-amber-600">PL</div>
-                             <span className="text-[11px] font-bold text-foreground">Plaintiff: {d.raised_by_name}</span>
+                             <div className="w-5 h-5 rounded-full bg-warning-muted flex items-center justify-center text-caption2 font-black text-warning-text">RB</div>
+                             <span className="text-caption2 font-bold text-foreground">Raised by: {d.raised_by_name}</span>
                           </div>
                        </div>
                      </div>
 
                      <div className="w-full lg:w-auto flex flex-col gap-2 pt-2 lg:pt-0">
-                        <Button onClick={() => openDetails(d)} className="h-12 px-8 rounded-xl sm:rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground font-black text-sm shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all" size="lg">
-                           Execute Arbitration
+                        <Button onClick={() => openDetails(d)} className="h-12 px-8 rounded-xl sm:rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground font-black text-sm shadow-token-brand tap-scale transition-colors" size="lg">
+                           Review and settle
                         </Button>
-                        <p className="text-center text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Protocol Level 2 Resolution</p>
+                        <p className="text-center text-caption2 text-muted-foreground">Decide where {fmt(d.milestone_amount || 0)} goes</p>
                      </div>
                    </div>
                  </div>
@@ -363,7 +373,10 @@ export default function DisputeSettlement() {
 
             <TabsContent value="resolved" className="space-y-4">
               {resolvedDisputes.length === 0 ? (
-                <p className="text-center text-muted-foreground py-8">No arbitration history found.</p>
+                <div className="text-center py-10">
+                  <p className="text-sm font-semibold text-foreground">Nothing settled yet</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Once you settle a dispute, the decision and its payouts stay here as a record.</p>
+                </div>
               ) : resolvedDisputes.map(d => (
                 <div key={d.id} className="bg-card border rounded-2xl p-4 opacity-75 hover:opacity-100 transition-opacity">
                   <div className="flex items-center justify-between gap-4">
@@ -374,7 +387,7 @@ export default function DisputeSettlement() {
                       </div>
                       <p className="text-xs text-muted-foreground line-clamp-1">{d.resolution}</p>
                     </div>
-                    <Button variant="secondary" size="sm" onClick={() => openDetails(d)} className="shrink-0 rounded-lg">View Log</Button>
+                    <Button variant="secondary" size="sm" onClick={() => openDetails(d)} className="shrink-0 rounded-lg min-h-11">View decision</Button>
                   </div>
                 </div>
               ))}
@@ -389,10 +402,9 @@ export default function DisputeSettlement() {
           <DialogHeader>
             <div className="flex justify-between items-start">
               <div>
-                <DialogTitle className="text-xl font-black flex items-center gap-2"><DollarSign className="h-5 w-5" /> Dispute Resolution</DialogTitle>
-                <DialogDescription className="mt-1">Review evidence carefully before finalizing resolutions.</DialogDescription>
+                <DialogTitle className="text-xl font-black flex items-center gap-2"><DollarSign className="h-5 w-5" /> Settle dispute</DialogTitle>
+                <DialogDescription className="mt-1">Read the evidence before you move money. Settlements are final.</DialogDescription>
               </div>
-              <Badge variant="outline" className="border-indigo-500/30 text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10">Secure Channel</Badge>
             </div>
           </DialogHeader>
 
@@ -400,16 +412,16 @@ export default function DisputeSettlement() {
             <div className="space-y-6 pt-2">
               {/* Financial Dashboard */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="space-y-1"><p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Frozen Funds</p><p className="text-2xl font-black text-primary">{fmt(selectedDispute.milestone_amount || 0)}</p></div>
-                <div className="space-y-1"><p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Current Status</p><div className="mt-1">{statusBadge(selectedDispute.status)}</div></div>
-                <div className="space-y-1"><p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Client Name</p><p className="font-semibold text-sm">{selectedDispute.client_name}</p></div>
-                <div className="space-y-1"><p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Artist Name</p><p className="font-semibold text-sm">{selectedDispute.artist_name}</p></div>
+                <div><p className="text-caption2 font-bold uppercase tracking-widest text-muted-foreground leading-[1.4]">Held in escrow</p><p className="mt-[11px] text-2xl font-black text-primary leading-[1.2] tabular-nums">{fmt(selectedDispute.milestone_amount || 0)}</p></div>
+                <div><p className="text-caption2 font-bold uppercase tracking-widest text-muted-foreground leading-[1.4]">Status</p><div className="mt-[11px]">{statusBadge(selectedDispute.status)}</div></div>
+                <div><p className="text-caption2 font-bold uppercase tracking-widest text-muted-foreground leading-[1.4]">Client</p><p className="mt-[11px] font-semibold text-sm">{selectedDispute.client_name}</p></div>
+                <div><p className="text-caption2 font-bold uppercase tracking-widest text-muted-foreground leading-[1.4]">Artist</p><p className="mt-[11px] font-semibold text-sm">{selectedDispute.artist_name}</p></div>
               </div>
 
               {/* Dispute Reason & Evidence */}
               <div className="grid md:grid-cols-2 gap-6 items-start border-y py-6">
                 <div>
-                  <h4 className="font-bold text-sm mb-2 flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-orange-500" /> Ground for Dispute</h4>
+                  <h4 className="font-bold text-sm mb-2 flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-warning" /> Why it was raised</h4>
                   <div className="p-4 rounded-xl bg-muted/40 text-sm leading-relaxed text-foreground">
                     <p className="font-bold mb-1 opacity-80">{selectedDispute.reason.replace(/_/g, ' ')}</p>
                     {selectedDispute.description || 'No additional statements provided.'}
@@ -417,14 +429,19 @@ export default function DisputeSettlement() {
                 </div>
 
                 <div>
-                  <h4 className="font-bold text-sm mb-2 flex items-center gap-2"><FileText className="h-4 w-4 text-blue-500" /> Uploaded Evidence ({evidence.length})</h4>
+                  <h4 className="font-bold text-sm mb-2 flex items-center gap-2"><FileText className="h-4 w-4 text-info" /> Evidence ({evidence.length})</h4>
                   <div className="space-y-2">
-                    {evidence.length === 0 ? ( <p className="text-xs text-muted-foreground p-4 bg-muted/20 border border-dashed rounded-xl text-center">No documentary evidence uploaded.</p> ) : (
+                    {evidence.length === 0 ? (
+                      <div className="p-6 bg-muted/20 border border-dashed rounded-xl text-center">
+                        <p className="text-sm font-semibold text-foreground">No evidence uploaded</p>
+                        <p className="mt-1 text-xs text-muted-foreground">Ask the client and the artist for files before you settle.</p>
+                      </div>
+                    ) : (
                       evidence.map(e => (
                         <div key={e.id} className="flex items-center justify-between p-3 border rounded-xl bg-card shadow-sm">
                           <div className="flex items-center gap-3 min-w-0">
                             <div className="p-1.5 bg-primary/10 rounded-lg text-primary"><FileText className="h-4 w-4" /></div>
-                            <div className="min-w-0"><p className="text-sm font-semibold truncate">{e.file_name || 'Evidence Item'}</p><p className="text-[10px] text-muted-foreground">{format(new Date(e.created_at), 'MMM d, yyyy')}</p></div>
+                            <div className="min-w-0"><p className="text-sm font-semibold truncate">{e.file_name || 'Evidence file'}</p><p className="text-[10px] text-muted-foreground">{format(new Date(e.created_at), 'MMM d, yyyy')}</p></div>
                           </div>
                           {/* file_url is a canonical reference into a private
                               bucket, so it is exchanged for a signed URL on
@@ -452,80 +469,138 @@ export default function DisputeSettlement() {
 
               {/* 🚨 NEW FEATURE: Admin Communicator */}
               {!isResolved(selectedDispute.status) && (
-                <div className="bg-indigo-50/50 dark:bg-indigo-950/10 border border-indigo-100 dark:border-indigo-900/30 p-5 rounded-2xl">
-                  <h4 className="font-bold text-sm text-indigo-700 dark:text-indigo-400 mb-3 flex items-center gap-2"><MessageSquare className="h-4 w-4" /> Official Platform Communication</h4>
-                  <p className="text-xs text-muted-foreground mb-3">Ask for more evidence or send warnings. Messages appear directly on the Client/Artist dashboards instantly.</p>
+                <div className="bg-accent/60 border border-primary/20 p-5 rounded-2xl">
+                  <h4 className="font-bold text-sm text-accent-foreground mb-3 flex items-center gap-2"><MessageSquare className="h-4 w-4" /> Message both parties</h4>
+                  <p className="text-xs text-muted-foreground mb-3">Ask for more evidence or send a warning. It lands on the client&rsquo;s and the artist&rsquo;s dashboards straight away.</p>
                   <div className="flex flex-col sm:flex-row gap-3">
-                    <Input placeholder="Type a direct message to both the client and artist..." value={adminMessage} onChange={e => setAdminMessage(e.target.value)} className="flex-1 bg-white dark:bg-card h-10 border-indigo-200 dark:border-indigo-800" />
-                    <Button className="h-10 px-6 shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl" disabled={!adminMessage.trim() || processing} onClick={handleSendMessage}><Send className="h-4 w-4 mr-2" /> Broadcast</Button>
+                    <Label htmlFor="dispute-message" className="sr-only">Message to the client and the artist</Label>
+                    <Input id="dispute-message" placeholder="What you need from them" value={adminMessage} onChange={e => setAdminMessage(e.target.value)} className="flex-1 bg-card h-11 border-primary/20" />
+                    <Button className="h-11 px-6 shrink-0 rounded-xl" disabled={!adminMessage.trim() || processing} onClick={handleSendMessage}><Send className="h-4 w-4 mr-2" /> Send to both</Button>
                   </div>
                 </div>
               )}
 
               {/* Resolution Form */}
               {isResolved(selectedDispute.status) ? (
-                <div className="p-5 rounded-2xl bg-green-50/50 dark:bg-green-950/10 border border-green-200 dark:border-green-800/30">
-                  <Label className="text-[10px] text-green-700 font-black uppercase tracking-widest">Final Tribunal Decision</Label>
+                <div className="p-5 rounded-2xl bg-success-muted border border-success/30">
+                  <p className="text-caption2 text-success font-black uppercase tracking-widest">Final decision</p>
                   <p className="text-sm mt-2 font-medium">{selectedDispute.resolution}</p>
                 </div>
               ) : (
                 <div className="space-y-6">
                   <div className="space-y-2">
-                    <Label className="font-black text-sm flex items-center justify-between">
-                      <span>Mandatory Settlement Justification</span>
-                      <span className="text-red-500 text-xs font-bold">Required</span>
+                    <Label htmlFor="dispute-resolution" className="font-black text-sm flex items-center justify-between">
+                      <span>Why you settled it this way</span>
+                      <span className="text-destructive text-xs font-bold">Required</span>
                     </Label>
-                    <Textarea placeholder="Explain your final financial logic for the RBI audit trail (Immutable)..." value={resolution} onChange={e => setResolution(e.target.value)} rows={3} className="text-sm border-primary/20 bg-background resize-none focus-visible:ring-primary/40 rounded-xl" />
+                    <Textarea id="dispute-resolution" placeholder="This is written to the audit trail and cannot be edited later." value={resolution} onChange={e => setResolution(e.target.value)} rows={3} className="text-sm border-primary/20 bg-background resize-none focus-visible:ring-primary/40 rounded-xl" />
                   </div>
 
                   {/* Settlement Buttons */}
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <h4 className="font-bold text-sm">Execute Financial Transfer</h4>
-                      <Button variant="ghost" size="sm" onClick={() => setCustomMode(!customMode)} className={`text-xs ${customMode ? 'text-indigo-600 bg-indigo-50 dark:bg-indigo-900/30' : 'text-muted-foreground'}`}>
-                        <Scale className="h-3.5 w-3.5 mr-1" /> Custom Split Strategy
+                      <h4 className="font-bold text-sm">Move the money</h4>
+                      <Button variant="ghost" size="sm" onClick={() => setCustomMode(!customMode)} className={cn("text-xs min-h-11", customMode ? 'text-primary bg-accent' : 'text-muted-foreground')}>
+                        <Scale className="h-4 w-4 mr-1.5" /> {customMode ? 'Use a preset split' : 'Split it another way'}
                       </Button>
                     </div>
 
                     {!customMode ? (
-                      /* Auto Prescribed Options */
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <Button variant="outline" className="h-auto py-4 flex flex-col items-center justify-center gap-1 border border-purple-200 text-purple-700 bg-purple-50 hover:bg-purple-100 dark:border-purple-800/50 dark:bg-purple-900/20 dark:text-purple-300 dark:hover:bg-purple-900/40 rounded-2xl" onClick={() => handleNeutralHold(selectedDispute)} disabled={processing || !resolution.trim()}>
+                      <div className="flex flex-col sm:flex-row items-stretch gap-3">
+                        <Button variant="outline" className="sm:mr-auto h-auto min-h-11 py-4 px-5 flex flex-col items-center justify-center gap-1 rounded-2xl" onClick={() => handleNeutralHold(selectedDispute)} disabled={processing || !resolution.trim()}>
                           <Shield className="h-5 w-5 mb-1" />
-                          <span className="font-bold text-sm">Freeze Funds</span>
-                          <span className="text-[9px] opacity-70">Neutral Hold</span>
+                          <span className="font-bold text-sm">Hold the funds</span>
+                          <span className="text-caption2 text-muted-foreground">Decide later</span>
                         </Button>
-                        <Button className="h-auto py-4 flex flex-col items-center justify-center gap-1 bg-green-600 hover:bg-green-700 text-white shadow-lg shadow-green-600/20 rounded-2xl" onClick={() => completeSettlement(selectedDispute, resolution, 'resolved_approved', Math.round((selectedDispute.milestone_amount || 0)*0.85), 0, 'DISPUTE_RELEASE_ARTIST')} disabled={processing || !resolution.trim()}>
-                          <Wallet className="h-5 w-5 mb-1" />
-                          <span className="font-bold text-sm flex items-center gap-1">Artist <span className="text-green-300">85%</span></span>
-                          <span className="text-[9px] opacity-90">{fmt(Math.round((selectedDispute.milestone_amount || 0)*0.85))} Payout</span>
-                        </Button>
-                        <Button className="h-auto py-4 flex flex-col items-center justify-center gap-1 bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/20 rounded-2xl" onClick={() => completeSettlement(selectedDispute, resolution, 'resolved_cancelled', 0, selectedDispute.milestone_amount || 0, 'DISPUTE_REFUND_CLIENT')} disabled={processing || !resolution.trim()}>
-                          <CreditCard className="h-5 w-5 mb-1" />
-                          <span className="font-bold text-sm flex items-center gap-1">Client <span className="text-blue-300">100%</span></span>
-                          <span className="text-[9px] opacity-90">Full Void Refund</span>
-                        </Button>
+
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="outline" className="h-auto min-h-11 py-4 px-5 flex flex-col items-center justify-center gap-1 rounded-2xl border-success/40 text-success-text hover:bg-success-muted hover:text-success-text" disabled={processing || !resolution.trim()}>
+                              <Wallet className="h-5 w-5 mb-1" />
+                              <span className="font-bold text-sm">Pay artist {fmt(Math.round((selectedDispute.milestone_amount || 0) * 0.85))}</span>
+                              <span className="text-caption2 opacity-80">85% of escrow</span>
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Pay {fmt(Math.round((selectedDispute.milestone_amount || 0) * 0.85))} to {selectedDispute.artist_name}?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                That amount leaves escrow for the artist and {selectedDispute.client_name} is refunded nothing.
+                                The dispute closes and your reason is written to the audit log. This transfer cannot be undone.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => completeSettlement(selectedDispute, resolution, 'resolved_approved', Math.round((selectedDispute.milestone_amount || 0) * 0.85), 0, 'DISPUTE_RELEASE_ARTIST')}>
+                                Pay artist {fmt(Math.round((selectedDispute.milestone_amount || 0) * 0.85))}
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="outline" className="h-auto min-h-11 py-4 px-5 flex flex-col items-center justify-center gap-1 rounded-2xl border-info/40 text-info-text hover:bg-info-muted hover:text-info-text" disabled={processing || !resolution.trim()}>
+                              <CreditCard className="h-5 w-5 mb-1" />
+                              <span className="font-bold text-sm">Refund client {fmt(selectedDispute.milestone_amount || 0)}</span>
+                              <span className="text-caption2 opacity-80">100% of escrow</span>
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Refund {fmt(selectedDispute.milestone_amount || 0)} to {selectedDispute.client_name}?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                The whole escrow balance goes back to the client and {selectedDispute.artist_name} is paid nothing for this milestone.
+                                The dispute closes and your reason is written to the audit log. This refund cannot be undone.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => completeSettlement(selectedDispute, resolution, 'resolved_cancelled', 0, selectedDispute.milestone_amount || 0, 'DISPUTE_REFUND_CLIENT')}>
+                                Refund client {fmt(selectedDispute.milestone_amount || 0)}
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
                       </div>
                     ) : (
-                      /* 🚨 NEW FEATURE: Custom Split Engine */
-                      <div className="p-4 border border-indigo-200 dark:border-indigo-800/40 bg-indigo-50/30 dark:bg-indigo-950/10 rounded-2xl space-y-4 animate-in fade-in slide-in-from-top-2">
-                        <div className="flex justify-between items-center text-xs text-indigo-700 dark:text-indigo-400 font-bold mb-2">
-                          <span>Max Escrow Available: {fmt(selectedDispute.milestone_amount || 0)}</span>
-                          <span className="opacity-60">(Math must equal Total Escrow minus any platform fee deductions you choose)</span>
+                      <div className="p-4 border border-primary/20 bg-accent/40 rounded-2xl space-y-4 animate-in fade-in slide-in-from-top-2">
+                        <div className="flex flex-wrap justify-between items-baseline gap-2 text-xs font-bold mb-2">
+                          <span className="tabular-nums">Available in escrow: {fmt(selectedDispute.milestone_amount || 0)}</span>
+                          <span className="text-muted-foreground font-normal">The two amounts together cannot exceed it.</span>
                         </div>
                         <div className="flex flex-col sm:flex-row gap-4">
                           <div className="flex-1 space-y-1.5">
-                            <Label className="text-xs font-bold text-green-700 dark:text-green-500">Artist Payout ({userCurrencySymbol})</Label>
-                            <Input type="number" min="0" value={customArtistPayout} onChange={e => setCustomArtistPayout(e.target.value)} className="font-mono text-lg font-bold" />
+                            <Label htmlFor="split-artist" className="text-xs font-bold">Artist payout ({userCurrencySymbol})</Label>
+                            <Input id="split-artist" type="number" min="0" placeholder="0" value={customArtistPayout} onChange={e => setCustomArtistPayout(e.target.value)} className="tabular-nums text-lg font-bold" />
                           </div>
                           <div className="flex-1 space-y-1.5">
-                            <Label className="text-xs font-bold text-blue-700 dark:text-blue-500">Client Refund ({userCurrencySymbol})</Label>
-                            <Input type="number" min="0" value={customClientRefund} onChange={e => setCustomClientRefund(e.target.value)} className="font-mono text-lg font-bold" />
+                            <Label htmlFor="split-client" className="text-xs font-bold">Client refund ({userCurrencySymbol})</Label>
+                            <Input id="split-client" type="number" min="0" placeholder="0" value={customClientRefund} onChange={e => setCustomClientRefund(e.target.value)} className="tabular-nums text-lg font-bold" />
                           </div>
                         </div>
-                        <Button className="w-full h-12 rounded-xl text-base font-bold bg-indigo-600 hover:bg-indigo-700 shadow-xl shadow-indigo-600/20 text-white" disabled={processing || !resolution.trim() || Number(customArtistPayout) + Number(customClientRefund) > (selectedDispute.milestone_amount || 0)} onClick={() => completeSettlement(selectedDispute, `Custom Split Applied: ${resolution}`, 'resolved_split', Number(customArtistPayout), Number(customClientRefund), 'DISPUTE_CUSTOM_SPLIT')}>
-                          <Scale className="h-5 w-5 mr-2" /> Execute Custom Arbitration
-                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button className="w-full h-12 rounded-xl text-base font-bold" disabled={processing || !resolution.trim() || !splitIsValid}>
+                              <Scale className="h-5 w-5 mr-2" /> Split {fmt(splitTotal)}
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Split {fmt(splitTotal)} of escrow?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                {fmt(Number(customArtistPayout || 0))} goes to {selectedDispute.artist_name} and {fmt(Number(customClientRefund || 0))} back to {selectedDispute.client_name}.
+                                The dispute closes and your reason is written to the audit log. This split cannot be undone.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => completeSettlement(selectedDispute, `Split: ${resolution}`, 'resolved_split', Number(customArtistPayout || 0), Number(customClientRefund || 0), 'DISPUTE_CUSTOM_SPLIT')}>
+                                Split {fmt(splitTotal)}
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
                       </div>
                     )}
                   </div>

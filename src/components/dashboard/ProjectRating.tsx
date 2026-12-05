@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Star, MessageSquare, Loader2 } from "lucide-react";
+import { Star, MessageSquare, Loader2, ClipboardCheck, CheckCircle2 } from "lucide-react";
+import { StarRating } from "@/components/ui/StarRating";
+import { cn } from "@/lib/utils";
+import { imageOrDefault, onImageError } from "@/lib/default-images";
 
 const reviewSchema = z.object({
   rating: z.number().min(1).max(5),
@@ -49,9 +53,11 @@ const ProjectRating = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [rating, setRating] = useState(0);
-  const [hoverRating, setHoverRating] = useState(0);
+  
   const [review, setReview] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  /** Which half of the page you are on: projects to review, or ones you have. */
+  const [view, setView] = useState<"give" | "mine">("give");
 
   const fetchData = async () => {
     if (!user?.id) return;
@@ -195,32 +201,29 @@ const ProjectRating = () => {
       setDialogOpen(false);
       setSelectedProject(null);
       setRating(0);
-      setHoverRating(0);
+      
       setReview("");
       fetchData();
     }
     setSubmitting(false);
   };
 
-  const renderStars = (currentRating: number, interactive = false) => {
-    return Array.from({ length: 5 }, (_, index) => (
-      <div
-        key={index}
-        className={interactive ? "p-2 sm:p-1" : ""}
-        onClick={interactive ? () => setRating(index + 1) : undefined}
-        onMouseEnter={interactive ? () => setHoverRating(index + 1) : undefined}
-        onMouseLeave={interactive ? () => setHoverRating(0) : undefined}
-      >
-        <Star
-          className={`${interactive ? "h-10 w-10 sm:h-8 sm:w-8 cursor-pointer" : "h-5 w-5"} ${
-            index < (interactive ? hoverRating || rating : currentRating)
-              ? "fill-yellow-400 text-yellow-400"
-              : "fill-gray-200 text-gray-200"
-          }`}
-        />
-      </div>
-    ));
-  };
+  /**
+   * The five stars used to be bare divs with an onClick: no keyboard path, no
+   * accessible name and two raw greys. They now go through the shared
+   * StarRating radiogroup, which carries the focus ring and the 44×44 targets.
+   */
+  const renderStars = (currentRating: number, interactive = false) =>
+    interactive ? (
+      <StarRating
+        rating={rating}
+        onRatingChange={setRating}
+        label="Your rating of this project"
+        starClassName="h-8 w-8"
+      />
+    ) : (
+      <StarRating rating={currentRating} onRatingChange={() => {}} readOnly label="Rating" />
+    );
 
   const unratedProjects = completedProjects.filter((p) => !reviewedProjectIds.has(p.id));
 
@@ -233,116 +236,212 @@ const ProjectRating = () => {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-semibold tracking-tight">Project Reviews</h2>
-        <p className="text-muted-foreground">Rate and review completed projects</p>
+    <div className="space-y-5">
+      <header>
+        <h2 className="text-title2 font-bold tracking-tight text-foreground">Ratings &amp; reviews</h2>
+        <p className="mt-0.5 text-subhead text-muted-foreground">Rate your hired artists and review completed projects.</p>
+      </header>
+
+      {/* Two halves of the same job, so one control switches between them
+          rather than both lists stacking down one very long page. */}
+      <div role="tablist" aria-label="Reviews view" className="liquid-glass grid grid-cols-2 gap-1 rounded-full p-1">
+        {([
+          { value: "give", label: "Give review", icon: Star, count: unratedProjects.length },
+          { value: "mine", label: "My reviews", icon: MessageSquare, count: myReviews.length },
+        ] as const).map((t) => {
+          const active = view === t.value;
+          const Icon = t.icon;
+          return (
+            <button
+              key={t.value}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setView(t.value)}
+              className={cn(
+                "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-subhead font-semibold transition-[background-color,color,box-shadow] duration-200 ease-apple",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                active
+                  ? "bg-brand-gradient text-primary-foreground shadow-token-brand"
+                  : "text-foreground hover:text-primary",
+              )}
+            >
+              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">{t.label}</span>
+              {t.count > 0 && (
+                <span className={cn("tabular-nums", active ? "text-primary-foreground/80" : "text-muted-foreground")}>
+                  ({t.count})
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Projects Pending Rating */}
-      {unratedProjects.length > 0 && (
-        <div className="space-y-4">
-          <div className="flex items-center gap-2">
-            <h3 className="text-lg font-medium">Pending Reviews</h3>
-            <Badge className="bg-orange-100 text-orange-800">{unratedProjects.length}</Badge>
+      {view === "give" ? (
+        <>
+          {/* Why this page exists, said once, at the top. */}
+          <div className="liquid-glass flex items-center gap-4 rounded-3xl p-4">
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+              <ClipboardCheck className="h-7 w-7" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-headline text-foreground">Review your projects</h3>
+              <p className="mt-0.5 text-subhead leading-relaxed text-muted-foreground">
+                Share your experience and help artists grow in the community.
+              </p>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {unratedProjects.map((project) => (
-              <Card key={project.id} className="border border-orange-200 bg-orange-50/30">
-                <CardHeader className="pb-3">
-                  <div className="flex items-center gap-3">
+          <section className="space-y-3" aria-label="Pending reviews">
+            <h3 className="text-title3 font-bold tracking-tight text-foreground">
+              Pending reviews <span className="tabular-nums text-muted-foreground">({unratedProjects.length})</span>
+            </h3>
+
+            {unratedProjects.length === 0 ? (
+              <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/60 bg-muted/20 px-6 py-12 text-center">
+                <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-muted">
+                  <CheckCircle2 className="h-6 w-6 text-muted-foreground/60" aria-hidden="true" />
+                </div>
+                <h4 className="text-headline text-foreground">Nothing waiting on you</h4>
+                <p className="mx-auto mt-1.5 max-w-[38ch] text-subhead leading-relaxed text-muted-foreground">
+                  Finished projects show up here until you have rated them.
+                </p>
+              </div>
+            ) : (
+              <ul className="liquid-glass divide-y divide-border/40 overflow-hidden rounded-3xl">
+                {unratedProjects.map((project) => (
+                  <li key={project.id} className="flex flex-wrap items-center gap-3 p-4">
                     <img
-                      src={project.artistAvatar || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=50"}
-                      alt={project.artistName || "Artist"}
-                      className="w-10 h-10 rounded-full object-cover"
+                      src={imageOrDefault(project.artistAvatar, "avatar")}
+                      onError={onImageError("avatar")}
+                      alt=""
+                      loading="lazy"
+                      className="h-14 w-14 shrink-0 rounded-2xl object-cover"
                     />
-                    <div className="flex-1">
-                      <CardTitle className="text-base">{project.title}</CardTitle>
-                      <CardDescription>by {project.artistName || "Unknown"}</CardDescription>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="truncate text-headline text-foreground">{project.title}</h4>
+                      <p className="truncate text-subhead text-muted-foreground">
+                        Artist: {project.artistName || "Unknown"}
+                      </p>
+                      <p className="mt-0.5 text-footnote text-muted-foreground">
+                        Completed on {new Date(project.created_at).toLocaleDateString()}
+                      </p>
                     </div>
-                    <Badge variant="outline">Completed</Badge>
-                  </div>
-                </CardHeader>
+                    <Button
+                      variant="outline"
+                      rounded="full"
+                      size="sm"
+                      className="ml-auto border-primary text-primary hover:bg-primary/10"
+                      onClick={() => {
+                        setSelectedProject(project);
+                        setDialogOpen(true);
+                      }}
+                    >
+                      <Star className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                      Write review
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
+      ) : (
+        <section className="space-y-3" aria-label="My reviews">
+          <h3 className="text-title3 font-bold tracking-tight text-foreground">
+            My reviews <span className="tabular-nums text-muted-foreground">({myReviews.length})</span>
+          </h3>
 
-                <CardContent className="space-y-3">
-                  <Button
-                    className="w-full h-[48px] bg-brand-gradient font-bold"
-                    onClick={() => {
-                      setSelectedProject(project);
-                      setDialogOpen(true);
-                    }}
-                  >
-                    <Star className="h-4 w-4 mr-2" />
-                    Rate & Review
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* My Reviews */}
-      {myReviews.length > 0 && (
-        <div className="space-y-4">
-          <h3 className="text-lg font-medium">Your Reviews</h3>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {myReviews.map((rev) => (
-              <Card key={rev.id}>
-                <CardHeader className="pb-3">
-                  <div className="flex items-center gap-3">
+          {myReviews.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/60 bg-muted/20 px-6 py-12 text-center">
+              <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-muted">
+                <MessageSquare className="h-6 w-6 text-muted-foreground/60" aria-hidden="true" />
+              </div>
+              <h4 className="text-headline text-foreground">You have not written any yet</h4>
+              <p className="mx-auto mt-1.5 max-w-[38ch] text-subhead leading-relaxed text-muted-foreground">
+                Rate a finished project and your review will appear here.
+              </p>
+              {unratedProjects.length > 0 && (
+                <Button rounded="full" className="mt-5" onClick={() => setView("give")}>
+                  Review a project
+                </Button>
+              )}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+              {myReviews.map((rev) => (
+                <article key={rev.id} className="liquid-glass rounded-3xl p-4">
+                  <div className="flex items-start gap-3">
                     <img
-                      src={rev.artistAvatar || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=50"}
-                      alt={rev.artistName || "Artist"}
-                      className="w-10 h-10 rounded-full object-cover"
+                      src={imageOrDefault(rev.artistAvatar, "avatar")}
+                      onError={onImageError("avatar")}
+                      alt=""
+                      loading="lazy"
+                      className="h-14 w-14 shrink-0 rounded-2xl object-cover"
                     />
-                    <div className="flex-1">
-                      <CardTitle className="text-base">{rev.project?.title || "Project"}</CardTitle>
-                      <CardDescription>by {rev.artistName || "Unknown"}</CardDescription>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="truncate text-headline text-foreground">{rev.project?.title || "Project"}</h4>
+                      <p className="truncate text-subhead text-muted-foreground">
+                        Artist: {rev.artistName || "Unknown"}
+                      </p>
+                      <p className="mt-0.5 text-footnote text-muted-foreground">
+                        Reviewed on {new Date(rev.created_at).toLocaleDateString()}
+                      </p>
                     </div>
-                  </div>
-                </CardHeader>
-
-                <CardContent className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <div className="flex gap-1">{renderStars(rev.rating)}</div>
-                    <span className="text-sm text-muted-foreground">({rev.rating}/5)</span>
+                    {/* Score beside the stars: the stars carry the shape, the
+                        number carries the exact value for anyone counting. */}
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      <span className="flex">
+                        {[1, 2, 3, 4, 5].map((i) => (
+                          <Star
+                            key={i}
+                            className={cn(
+                              "h-4 w-4",
+                              i <= rev.rating ? "fill-pro-from text-pro-from" : "text-muted-foreground/30",
+                            )}
+                            aria-hidden="true"
+                          />
+                        ))}
+                      </span>
+                      <span className="text-subhead font-semibold tabular-nums text-foreground">
+                        {rev.rating.toFixed(1)}
+                      </span>
+                      <span className="sr-only">out of 5</span>
+                    </span>
                   </div>
 
                   {rev.review_text && (
-                    <div className="bg-gray-50 p-3 rounded-lg">
-                      <div className="flex items-start gap-2">
-                        <MessageSquare className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
-                        <p className="text-sm">{rev.review_text}</p>
-                      </div>
-                    </div>
+                    <p className="mt-3 max-w-[68ch] text-subhead leading-relaxed text-foreground">
+                      {rev.review_text}
+                    </p>
                   )}
-
-                  <div className="text-xs text-muted-foreground">
-                    Reviewed on {new Date(rev.created_at).toLocaleDateString()}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
       )}
 
       {completedProjects.length === 0 && myReviews.length === 0 && (
-        <div className="text-center py-16 bg-gray-50 rounded-lg border border-dashed">
-          <Star className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-          <h3 className="text-lg font-medium text-gray-600 mb-2">No completed projects yet</h3>
-          <p className="text-muted-foreground">Complete projects to rate and review artists</p>
+        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/60 bg-muted/20 px-6 py-14 text-center">
+          <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-muted">
+            <Star className="h-6 w-6 text-muted-foreground/60" aria-hidden="true" />
+          </div>
+          <h3 className="text-headline text-foreground">No completed projects yet</h3>
+          <p className="mx-auto mt-1.5 max-w-[38ch] text-subhead leading-relaxed text-muted-foreground">
+            When a project finishes, it lands here so you can rate the artist and leave a review.
+          </p>
+          <Button asChild variant="outline" rounded="full" className="mt-5">
+            <Link to="/explore">Find an artist</Link>
+          </Button>
         </div>
       )}
-
       {/* Rating Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Rate Your Experience</DialogTitle>
+            <DialogTitle>Rate your experience</DialogTitle>
             <DialogDescription>
               How was your experience working with {selectedProject?.artistName} on "{selectedProject?.title}"?
             </DialogDescription>
@@ -350,7 +449,7 @@ const ProjectRating = () => {
 
           <div className="space-y-4">
             <div className="text-center">
-              <p className="text-sm font-medium mb-2">Overall Rating</p>
+              <p className="text-sm font-medium mb-2">Overall rating *</p>
               <div className="flex justify-center gap-1">{renderStars(rating, true)}</div>
               <p className="text-xs text-muted-foreground mt-1">
                 {rating > 0 &&
@@ -367,8 +466,9 @@ const ProjectRating = () => {
             </div>
 
             <div>
-              <label className="text-sm font-medium">Write a Review (Optional)</label>
+              <label htmlFor="project-rating-review" className="text-sm font-medium">Write a review (optional)</label>
               <Textarea
+                id="project-rating-review"
                 value={review}
                 onChange={(e) => setReview(e.target.value)}
                 placeholder="Share your experience working with this artist..."
@@ -392,9 +492,11 @@ const ProjectRating = () => {
             <Button
               onClick={handleSubmitRating}
               disabled={rating === 0 || submitting}
+              loading={submitting}
+              loadingText="Publishing…"
               className="h-[48px] w-full sm:w-auto bg-brand-gradient font-bold"
             >
-              {submitting ? "Submitting..." : "Submit Rating"}
+              Publish review
             </Button>
           </DialogFooter>
         </DialogContent>

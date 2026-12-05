@@ -24,6 +24,9 @@ const Login = ({ isModal = false }: { isModal?: boolean }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
   const [focusedField, setFocusedField] = useState<string | null>(null);
+  // Sign-in failures used to live only in a toast that faded away from the
+  // form. Keep the message on the screen, beside the fields it concerns.
+  const [formError, setFormError] = useState<string | null>(null);
 
   // Redirect if already logged in and profile is available
   useEffect(() => {
@@ -43,11 +46,17 @@ const Login = ({ isModal = false }: { isModal?: boolean }) => {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setIsSubmitting(true);
-    
+    setFormError(null);
+
     const { error } = await signIn(email, password);
-    
+
     if (error) {
       setIsSubmitting(false);
+      setFormError(
+        /invalid login credentials/i.test(error.message ?? "")
+          ? "That email and password don't match an account. Check both, or reset your password."
+          : error.message || "We couldn't sign you in. Please try again in a moment.",
+      );
     }
     // If no error, the useEffect above will handle redirection when profile updates
   };
@@ -149,11 +158,13 @@ const Login = ({ isModal = false }: { isModal?: boolean }) => {
       {!isModal && <Navbar />}
       
       {isModal && (
-        <button 
+        <button
+          type="button"
+          aria-label="Close sign in"
           onClick={() => navigate(-1)}
-          className="absolute top-4 right-4 z-50 h-8 w-8 rounded-full bg-muted flex items-center justify-center hover:bg-muted/80 transition-colors"
+          className="absolute top-4 right-4 z-50 h-11 w-11 rounded-full bg-muted flex items-center justify-center hover:bg-muted/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
-          <X className="h-4 w-4" />
+          <X className="h-5 w-5" aria-hidden="true" />
         </button>
       )}
 
@@ -166,7 +177,7 @@ const Login = ({ isModal = false }: { isModal?: boolean }) => {
 
         {/* Right Form Panel */}
         <div className="w-full md:w-[55%] lg:w-1/2 xl:w-[480px] xl:min-w-[480px] flex flex-col">
-          <div className="flex-1 flex items-center justify-center px-5 sm:px-8 md:px-6 lg:px-10 py-10 md:py-6 lg:py-8 bg-white dark:bg-background">
+          <div className="flex-1 flex items-center justify-center px-5 sm:px-8 md:px-6 lg:px-10 py-10 md:py-6 lg:py-8 bg-card dark:bg-background">
             <div className="w-full max-w-[400px] mx-auto">
               {/* Logo */}
               <div className="flex justify-center mb-6 md:mb-8 lg:mb-10">
@@ -175,10 +186,10 @@ const Login = ({ isModal = false }: { isModal?: boolean }) => {
 
               {/* Heading */}
               <div className="mb-8 text-center">
-                <h1 className="text-2xl sm:text-[28px] font-heading font-bold text-gray-900 dark:text-white tracking-tight">
+                <h1 className="text-2xl sm:text-[28px] font-heading font-bold text-foreground tracking-tight">
                   Welcome back
                 </h1>
-                <p className="text-gray-500 dark:text-gray-400 text-sm mt-2">
+                <p className="text-muted-foreground text-sm mt-2">
                   Sign in to continue to your creative space.
                 </p>
               </div>
@@ -189,7 +200,7 @@ const Login = ({ isModal = false }: { isModal?: boolean }) => {
                 onClick={handleGoogleSignIn}
                 disabled={loading || isSubmitting}
                 data-testid="login-google-button"
-                className="w-full flex items-center justify-center gap-3 h-12 px-4 rounded-xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-gray-700 dark:text-gray-300 font-medium text-sm hover:bg-gray-50 dark:hover:bg-zinc-800 hover:border-gray-300 dark:hover:border-zinc-700 hover:shadow-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed group"
+                className="w-full flex items-center justify-center gap-3 h-12 px-4 rounded-xl border border-border bg-card text-foreground font-medium text-sm hover:bg-accent hover:text-accent-foreground transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 <svg className="h-5 w-5 flex-shrink-0" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -203,112 +214,123 @@ const Login = ({ isModal = false }: { isModal?: boolean }) => {
               {/* Divider */}
               <div className="relative my-7">
                 <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t border-gray-200 dark:border-zinc-800" />
+                  <span className="w-full border-t border-border" />
                 </div>
                 <div className="relative flex justify-center">
-                  <span className="bg-white dark:bg-background px-4 text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wider">or</span>
+                  <span className="bg-card dark:bg-background px-4 text-xs text-muted-foreground uppercase tracking-wider">or</span>
                 </div>
               </div>
 
               {/* Email Form */}
               <form onSubmit={handleSubmit} className="space-y-5" data-testid="login-form">
                 <div className="space-y-1.5">
-                  <Label htmlFor="login-email" className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
+                  <Label htmlFor="login-email" className="text-footnote font-semibold text-foreground">
                     Email address
                   </Label>
                   <div className={cn(
                     "relative rounded-xl border transition-all duration-200",
                     focusedField === 'email' 
-                      ? "border-violet-500 ring-2 ring-violet-500/20 shadow-sm" 
-                      : "border-gray-200 dark:border-zinc-800 hover:border-gray-300 dark:hover:border-zinc-700"
+                      ? "border-primary ring-2 ring-ring/25 shadow-token-xs" 
+                      : "border-border hover:border-muted-foreground/40"
                   )}>
                     <Input
                       id="login-email"
                       type="email"
+                      autoComplete="email"
                       placeholder="name@example.com"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => { setEmail(e.target.value); if (formError) setFormError(null); }}
                       onFocus={() => setFocusedField('email')}
                       onBlur={() => setFocusedField(null)}
                       required
                       data-testid="login-email-input"
-                      className="h-12 text-[15px] border-0 rounded-xl bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 px-4 placeholder:text-gray-400"
+                      className="h-12 text-subhead border-0 rounded-xl bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 px-4 placeholder:text-muted-foreground/70"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="login-password" className="text-[13px] font-medium text-gray-700 dark:text-gray-300">
+                    <Label htmlFor="login-password" className="text-footnote font-semibold text-foreground">
                       Password
                     </Label>
                   </div>
                   <div className={cn(
                     "relative rounded-xl border transition-all duration-200",
                     focusedField === 'password' 
-                      ? "border-violet-500 ring-2 ring-violet-500/20 shadow-sm" 
-                      : "border-gray-200 dark:border-zinc-800 hover:border-gray-300 dark:hover:border-zinc-700"
+                      ? "border-primary ring-2 ring-ring/25 shadow-token-xs" 
+                      : "border-border hover:border-muted-foreground/40"
                   )}>
                     <Input
                       id="login-password"
                       type={showPassword ? "text" : "password"}
-                      placeholder="Enter your password"
+                      autoComplete="current-password"
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
+                      onChange={(e) => { setPassword(e.target.value); if (formError) setFormError(null); }}
                       onFocus={() => setFocusedField('password')}
                       onBlur={() => setFocusedField(null)}
                       required
                       data-testid="login-password-input"
-                      className="h-12 text-[15px] border-0 rounded-xl bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 px-4 pr-12 placeholder:text-gray-400"
+                      className="h-12 text-subhead border-0 rounded-xl bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 px-4 pr-12 placeholder:text-muted-foreground/70"
                     />
                     <button
                       type="button"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                       data-testid="login-password-toggle"
-                      className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-350 transition-colors"
+                      className="absolute inset-y-0 right-0 w-11 flex items-center justify-center rounded-r-xl text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       onClick={() => setShowPassword(!showPassword)}
                     >
                       {showPassword ? (
-                        <EyeOff className="h-[18px] w-[18px]" aria-hidden="true" />
+                        <EyeOff className="h-5 w-5" aria-hidden="true" />
                       ) : (
-                        <Eye className="h-[18px] w-[18px]" aria-hidden="true" />
+                        <Eye className="h-5 w-5" aria-hidden="true" />
                       )}
                     </button>
                   </div>
                   <div className="flex justify-end">
                     <Link
                       to="/forgot-password"
-                      className="text-xs font-medium text-violet-600 hover:text-violet-700 transition-colors"
+                      className="inline-flex min-h-[44px] items-center text-xs font-medium text-primary hover:text-primary/80 transition-colors"
                     >
                       Forgot password?
                     </Link>
                   </div>
                 </div>
 
+                {/* Sits with the fields it is about, not in a toast that fades. */}
+                <div aria-live="polite">
+                  {formError ? (
+                    <p
+                      role="alert"
+                      data-testid="login-error"
+                      className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
+                    >
+                      {formError}
+                    </p>
+                  ) : null}
+                </div>
+
                 <Button
                   type="submit"
                   data-testid="login-submit-button"
-                  className="w-full h-12 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white font-medium text-[15px] shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40 transition-all duration-300 group"
+                  className="w-full h-12 rounded-xl bg-brand-gradient hover:bg-brand-gradient-hover text-primary-foreground font-medium text-subhead shadow-token-brand transition-[background-color,border-color,color,fill,stroke] duration-200 group"
                   disabled={loading}
                   loading={isSubmitting}
+                  loadingText="Signing in…"
                 >
-                  {isSubmitting ? (
-                    "Signing in..."
-                  ) : (
-                    <span className="flex items-center gap-2">
-                      Sign In
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  )}
+                  <span className="flex items-center gap-2">
+                    Sign in
+                    <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  </span>
                 </Button>
               </form>
 
               {/* Sign up link */}
-              <div className="text-center mt-8 text-sm text-gray-500 dark:text-gray-400">
+              <div className="text-center mt-8 text-sm text-muted-foreground">
                 Don't have an account?{" "}
                 <Link
                   to="/signup"
-                  className="font-semibold text-violet-600 hover:text-violet-700 transition-colors"
+                  className="font-semibold text-primary hover:text-primary/80 transition-colors"
                 >
                   Create one free
                 </Link>
@@ -317,11 +339,11 @@ const Login = ({ isModal = false }: { isModal?: boolean }) => {
           </div>
 
           {/* Minimal footer inside the form panel */}
-          <div className="px-6 py-4 text-center text-xs text-gray-400 dark:text-gray-500 bg-white dark:bg-background border-t border-gray-100 dark:border-zinc-900">
+          <div className="px-6 py-4 text-center text-xs text-muted-foreground bg-card dark:bg-background border-t border-border">
             By signing in, you agree to our{" "}
-            <Link to="/terms-of-service" className="text-gray-500 dark:text-gray-400 hover:text-violet-600 underline">Terms</Link>
+            <Link to="/terms-of-service" className="text-muted-foreground hover:text-primary underline">Terms of Service</Link>
             {" "}and{" "}
-            <Link to="/privacy-policy" className="text-gray-500 dark:text-gray-400 hover:text-violet-600 underline">Privacy Policy</Link>
+            <Link to="/privacy-policy" className="text-muted-foreground hover:text-primary underline">Privacy Policy</Link>
           </div>
         </div>
       </div>

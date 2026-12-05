@@ -152,37 +152,51 @@ const RecoveryOptions = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Phone className="h-4 w-4" />
-            Recovery Phone Number
+            <Phone className="h-4 w-4" aria-hidden />
+            Recovery phone number
           </CardTitle>
           <CardDescription>
             Add a phone number for account recovery. We'll use this if you lose access to your email.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex gap-2">
-            <Input
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="+1 (555) 123-4567"
-              className="flex-1"
-            />
-            <Button
-              onClick={savePhone}
-              disabled={phone === savedPhone}
-              loading={savingPhone}
-              size="sm"
-            >
-              Save
-            </Button>
-          </div>
-          {savedPhone && (
-            <p className="text-sm text-green-600 flex items-center gap-1">
-              <CheckCircle className="h-4 w-4" />
-              Recovery phone configured
+          <div className="space-y-1.5">
+            <Label htmlFor="recovery-phone" className="text-sm font-semibold text-foreground">
+              Phone number
+            </Label>
+            <div className="flex items-start gap-2">
+              <Input
+                id="recovery-phone"
+                type="tel"
+                autoComplete="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+91 98765 43210"
+                aria-describedby="recovery-phone-hint"
+                className="flex-1"
+              />
+              <Button
+                onClick={savePhone}
+                disabled={phone === savedPhone}
+                loading={savingPhone}
+                loadingText="Saving…"
+                className="min-h-[44px] shrink-0"
+              >
+                Save phone number
+              </Button>
+            </div>
+            <p id="recovery-phone-hint" className="text-xs text-muted-foreground">
+              {savedPhone
+                ? "A recovery phone is saved. Clear the box and save to remove it."
+                : "Include the country code. Leave empty to use email recovery only."}
             </p>
-          )}
+          </div>
+          {savedPhone ? (
+            <p className="text-sm text-primary flex items-center gap-1.5">
+              <CheckCircle className="h-4 w-4" aria-hidden="true" />
+              Recovery phone is set up
+            </p>
+          ) : null}
         </CardContent>
       </Card>
 
@@ -190,8 +204,8 @@ const RecoveryOptions = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Key className="h-4 w-4" />
-            Backup Recovery Codes
+            <Key className="h-4 w-4" aria-hidden />
+            Backup recovery codes
           </CardTitle>
           <CardDescription>
             Generate one-time use codes for account recovery. Each code can only be used once.
@@ -202,25 +216,25 @@ const RecoveryOptions = () => {
             <>
               <div className="bg-muted p-4 rounded-lg">
                 <p className="text-sm font-medium text-destructive mb-3">
-                  Save these codes now! They won't be shown again.
+                  Save these codes now — they are not shown again.
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   {recoveryCodes.map((code, index) => (
                     <div
                       key={index}
-                      className="flex items-center justify-between bg-background p-2 rounded font-mono text-sm"
+                      className="flex items-center justify-between bg-background p-2 rounded font-mono text-sm tabular-nums"
                     >
                       <span>{code}</span>
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-6 w-6"
+                        className="h-11 w-11"
                         aria-label="Copy recovery code" onClick={() => copyCode(code, index)}
                       >
                         {copiedIndex === index ? (
-                          <CheckCircle className="h-3 w-3 text-green-500" />
+                          <CheckCircle className="h-3 w-3 text-primary" aria-hidden="true" />
                         ) : (
-                          <Copy className="h-3 w-3" />
+                          <Copy className="h-3 w-3" aria-hidden="true" />
                         )}
                       </Button>
                     </div>
@@ -229,35 +243,44 @@ const RecoveryOptions = () => {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="mt-3 w-full"
+                  className="mt-3 w-full min-h-[44px]"
                   onClick={copyAllCodes}
                 >
-                  <Copy className="h-4 w-4 mr-2" />
-                  Copy All Codes
+                  <Copy className="h-4 w-4 mr-2" aria-hidden="true" />
+                  Copy all codes
                 </Button>
               </div>
-              <Button
-                variant="outline"
-                onClick={generateNewCodes}
-                disabled={loading}
-              >
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Generate New Codes (Invalidates Old Ones)
-              </Button>
+              <div className="space-y-1.5">
+                <Button
+                  variant="outline"
+                  className="min-h-[44px]"
+                  onClick={generateNewCodes}
+                  loading={loading}
+                  loadingText="Generating codes…"
+                >
+                  <RefreshCw className="h-4 w-4 mr-2" aria-hidden="true" />
+                  Generate new codes
+                </Button>
+                <p className="text-xs text-muted-foreground">
+                  Generating a new set makes the codes above stop working.
+                </p>
+              </div>
             </>
           ) : (
             <>
               {hasRecoveryCodes && (
-                <p className="text-sm text-green-600 flex items-center gap-1">
-                  <CheckCircle className="h-4 w-4" />
-                  Recovery codes are configured
+                <p className="text-sm text-primary flex items-center gap-1.5">
+                  <CheckCircle className="h-4 w-4" aria-hidden="true" />
+                  Recovery codes are set up
                 </p>
               )}
               <Button
+                className="min-h-[44px]"
                 onClick={generateNewCodes}
                 loading={loading}
+                loadingText="Generating codes…"
               >
-                {hasRecoveryCodes ? 'Regenerate Codes' : 'Generate Recovery Codes'}
+                {hasRecoveryCodes ? 'Regenerate recovery codes' : 'Generate recovery codes'}
               </Button>
               {hasRecoveryCodes && (
                 <p className="text-xs text-muted-foreground">

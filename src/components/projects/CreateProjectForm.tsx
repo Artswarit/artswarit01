@@ -65,6 +65,12 @@ export function CreateProjectForm({ artistId, initialTitle, initialBudget, onSuc
   const { userCurrency, userCurrencySymbol, exchangeRates } = useCurrency();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [submitting, setSubmitting] = useState(false);
+  // Peak-end rule: the flow ends on a success screen naming what was created,
+  // not on a toast that fades over the page the person started from.
+  const [created, setCreated] = useState<{ id: string; title: string; milestones: number; total: number; sentToArtist: boolean } | null>(null);
+  // Progressive disclosure: the optional milestone fields (description,
+  // deliverables, due date) open in place, one named row per milestone.
+  const [openDetails, setOpenDetails] = useState<Record<string, boolean>>({});
 
   // A request that starts from a specific artist service arrives pre-filled, so the
   // generic "create project" draft must not overwrite it.
@@ -345,17 +351,18 @@ export function CreateProjectForm({ artistId, initialTitle, initialBudget, onSuc
           metadata: { project_id: project.id, client_id: user!.id },
         });
         if (notifError) console.error('Failed to notify artist', notifError);
-        toast.success('Request sent! The artist will review it shortly.');
-      } else {
-        // Do NOT notify artist yet; wait for explicit client confirmation
-        toast.success('Project created. Assign an artist and click Confirm to send.');
       }
 
       // Clear draft
       localStorage.removeItem('create_project_draft');
 
-      
-      onSuccess?.(project.id);
+      setCreated({
+        id: project.id,
+        title: title.trim(),
+        milestones: milestones.length,
+        total: budget,
+        sentToArtist: Boolean(artistId),
+      });
     } catch (error: any) {
       toast.error(error.message || 'Failed to create project');
       console.error(error);
@@ -364,6 +371,38 @@ export function CreateProjectForm({ artistId, initialTitle, initialBudget, onSuc
     }
   };
 
+  if (created) {
+    return (
+      <Card className="border-none shadow-2xl bg-background/50 backdrop-blur-xl rounded-[2.5rem] overflow-hidden ring-1 ring-black/5">
+        <CardContent className="px-6 sm:px-10 py-12 space-y-8 text-center">
+          <div className="mx-auto w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+            <Check className="h-8 w-8" />
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-2xl font-semibold tracking-tight">
+              {created.sentToArtist ? 'Request sent' : 'Project created'}
+            </h2>
+            <p className="text-base text-muted-foreground max-w-md mx-auto leading-relaxed">
+              “{created.title}” is set up with {created.milestones} milestone{created.milestones === 1 ? '' : 's'} totalling{' '}
+              {userCurrencySymbol}{created.total.toLocaleString()}.{' '}
+              {created.sentToArtist
+                ? 'The artist has been notified and will reply with an accept or a decline.'
+                : 'Next: assign an artist, then confirm to send the request.'}
+            </p>
+          </div>
+          <div className="flex justify-center">
+            <Button
+              className="h-14 px-8 rounded-2xl font-semibold"
+              onClick={() => onSuccess?.(created.id)}
+            >
+              {created.sentToArtist ? 'View project' : 'Assign an artist'}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card className="border-none shadow-2xl bg-background/50 backdrop-blur-xl rounded-[2.5rem] overflow-hidden ring-1 ring-black/5">
       <CardHeader className="pb-8 pt-10 px-6 sm:px-10">
@@ -371,7 +410,7 @@ export function CreateProjectForm({ artistId, initialTitle, initialBudget, onSuc
           <div className="p-3 rounded-2xl bg-primary/10 text-primary">
             <Plus className="h-6 w-6" />
           </div>
-          <CardTitle className="text-3xl font-semibold tracking-tight">Create New Project</CardTitle>
+          <CardTitle className="text-3xl font-semibold tracking-tight">Create a project</CardTitle>
         </div>
         <CardDescription className="text-base font-medium text-muted-foreground/80 pl-1">
           Define your project details and break it down into milestones
@@ -382,30 +421,30 @@ export function CreateProjectForm({ artistId, initialTitle, initialBudget, onSuc
         <div className="space-y-6">
           <div className="flex items-center gap-3">
             <div className="w-8 h-1 bg-primary/20 rounded-full" />
-            <h3 className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground/60">Project Overview</h3>
+            <h3 className="text-caption2 font-black uppercase tracking-[0.08em] text-muted-foreground/60">Project overview</h3>
           </div>
           
           <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-2.5">
-              <Label htmlFor="title" className="text-sm font-bold ml-1">Project Title *</Label>
+              <Label htmlFor="title" className="text-sm font-bold ml-1">Project title *</Label>
               <Input
                 id="title"
                 placeholder="e.g., Logo Design for Company X"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="h-14 rounded-2xl bg-card/50 border-border/40 focus:ring-primary/20 transition-all text-base"
+                className="h-14 rounded-2xl bg-card/50 border-border/40 focus:ring-primary/20 transition-[box-shadow] text-base"
               />
             </div>
 
             <div className="space-y-2.5">
-              <Label htmlFor="budget" className="text-sm font-bold ml-1">Total Budget ({userCurrency === 'INR' ? 'INR' : 'USD'}) *</Label>
+              <Label htmlFor="budget" className="text-sm font-bold ml-1">Total budget ({userCurrency === 'INR' ? 'INR' : 'USD'}) *</Label>
               <div className="relative group">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground font-bold group-focus-within:text-primary transition-colors">{userCurrencySymbol}</span>
                 <Input
                   id="budget"
                   type="number"
                   min="0"
-                  className="pl-10 h-14 rounded-2xl bg-card/50 border-border/40 focus:ring-primary/20 transition-all text-base"
+                  className="pl-10 h-14 rounded-2xl bg-card/50 border-border/40 focus:ring-primary/20 transition-[box-shadow] text-base"
                   placeholder={`e.g., ${userCurrency === 'INR' ? '50000' : '1000'}`}
                   value={budget || ''}
                   onChange={(e) => setBudget(Number(e.target.value))}
@@ -428,12 +467,12 @@ export function CreateProjectForm({ artistId, initialTitle, initialBudget, onSuc
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={4}
-              className="rounded-2xl bg-card/50 border-border/40 focus:ring-primary/20 transition-all text-base p-4 resize-none"
+              className="rounded-2xl bg-card/50 border-border/40 focus:ring-primary/20 transition-[box-shadow] text-base p-4 resize-none"
             />
           </div>
 
           <div className="space-y-2.5">
-            <Label htmlFor="deadline" className="text-sm font-bold ml-1">Project Deadline</Label>
+            <Label htmlFor="deadline" className="text-sm font-bold ml-1">Project deadline</Label>
             <div className="relative group">
               <Input
                 id="deadline"
@@ -441,16 +480,16 @@ export function CreateProjectForm({ artistId, initialTitle, initialBudget, onSuc
                 value={deadline}
                 onChange={(e) => setDeadline(e.target.value)}
                 min={new Date().toISOString().split('T')[0]}
-                className="h-14 rounded-2xl bg-card/50 border-border/40 focus:ring-primary/20 transition-all text-base appearance-none px-4"
+                className="h-14 rounded-2xl bg-card/50 border-border/40 focus:ring-primary/20 transition-[box-shadow] text-base appearance-none px-4"
               />
             </div>
           </div>
 
           {/* Reference Files */}
           <div className="space-y-4">
-            <Label className="text-sm font-bold ml-1">Reference Files (Optional)</Label>
+            <Label htmlFor="reference-files" className="text-sm font-bold ml-1">Reference files (optional)</Label>
             <div
-              className="group border-2 border-dashed rounded-[2rem] p-8 text-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all duration-300 relative overflow-hidden"
+              className="group border-2 border-dashed rounded-[2rem] p-8 text-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-[background-color,border-color,color,fill,stroke] duration-300 relative overflow-hidden"
               onClick={() => fileInputRef.current?.click()}
             >
               <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -464,9 +503,10 @@ export function CreateProjectForm({ artistId, initialTitle, initialBudget, onSuc
             </div>
             <input
               ref={fileInputRef}
+              id="reference-files"
               type="file"
               multiple
-              className="hidden"
+              className="sr-only"
               onChange={handleFileSelect}
               accept="image/*,.pdf,.doc,.docx,.zip"
             />
@@ -477,7 +517,7 @@ export function CreateProjectForm({ artistId, initialTitle, initialBudget, onSuc
                   const pct = refProgress[index];
                   const showProgress = submitting && typeof pct === 'number';
                   return (
-                    <div key={index} className="flex flex-col gap-1.5 p-3 bg-card/60 backdrop-blur-sm rounded-2xl border border-border/40 group/file hover:shadow-md transition-all min-w-[200px]">
+                    <div key={index} className="flex flex-col gap-1.5 p-3 bg-card/60 backdrop-blur-sm rounded-2xl border border-border/40 group/file hover:shadow-md transition-[box-shadow] min-w-[200px]">
                       <div className="flex items-center gap-3">
                         <div className="p-2 rounded-lg bg-primary/10 text-primary">
                           <FileText className="h-4 w-4" />
@@ -515,16 +555,16 @@ export function CreateProjectForm({ artistId, initialTitle, initialBudget, onSuc
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-8 h-1 bg-amber-500/20 rounded-full" />
-              <h3 className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground/60">Milestones</h3>
+              <h3 className="text-caption2 font-black uppercase tracking-[0.08em] text-muted-foreground/60">Milestones</h3>
             </div>
-            <Button 
-              variant="outline" 
-              size="sm" 
+            <Button
+              variant="outline"
+              size="sm"
               onClick={addMilestone}
-              className="h-11 px-4 rounded-xl border-primary/20 text-primary font-bold hover:bg-primary hover:text-primary-foreground transition-all shadow-sm"
+              className="h-11 px-4 rounded-xl border-primary/20 text-primary font-bold hover:bg-primary hover:text-primary-foreground transition-[background-color,border-color,color,fill,stroke] shadow-sm"
             >
               <Plus className="h-4 w-4 mr-2" />
-              Add Phase
+              Add milestone
             </Button>
           </div>
 
@@ -565,10 +605,21 @@ export function CreateProjectForm({ artistId, initialTitle, initialBudget, onSuc
                         <div
                           ref={provided.innerRef}
                           {...provided.draggableProps}
-                          className="group border border-border/40 rounded-[2rem] p-6 bg-card/40 backdrop-blur-sm hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 relative overflow-hidden"
+                          className="group border border-border/40 rounded-[2rem] p-6 bg-card/40 backdrop-blur-sm hover:shadow-xl hover:shadow-primary/5 transition-[box-shadow] duration-300 relative"
                         >
-                          <div className="absolute top-0 left-0 w-1.5 h-full bg-primary/10 group-hover:bg-primary transition-colors" />
-                          
+                          {/* Uniform connectedness: one rail runs through every
+                              milestone, filled up to the last one that is
+                              fully filled in, so the sequence reads as a single
+                              line rather than a stack of unrelated cards. */}
+                          <div
+                            aria-hidden="true"
+                            className={cn(
+                              "absolute left-0 w-1.5 transition-colors",
+                              index === 0 ? "top-0 h-full" : "-top-4 h-[calc(100%+1rem)]",
+                              milestone.title.trim() && milestone.amount > 0 ? "bg-primary" : "bg-primary/10"
+                            )}
+                          />
+
                           <div className="flex flex-col sm:flex-row items-start gap-6">
                             <div {...provided.dragHandleProps} className="hidden sm:flex mt-1 cursor-grab active:cursor-grabbing p-2 rounded-lg bg-muted/30 text-muted-foreground hover:text-primary transition-colors">
                               <GripVertical className="h-5 w-5" />
@@ -581,7 +632,7 @@ export function CreateProjectForm({ artistId, initialTitle, initialBudget, onSuc
                                     {index + 1}
                                   </span>
                                   <span className="text-sm font-medium uppercase tracking-[0.07em] text-muted-foreground">
-                                    Milestone Phase
+                                    Milestone {index + 1} of {milestones.length}
                                   </span>
                                 </div>
                                 {milestones.length > 1 && (
@@ -624,43 +675,69 @@ export function CreateProjectForm({ artistId, initialTitle, initialBudget, onSuc
                                 </div>
                               </div>
 
-                              <div className="space-y-2.5">
-                                <Label htmlFor={`milestone-description-${index}`} className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Description</Label>
-                                <Textarea
-                                  id={`milestone-description-${index}`}
-                                  placeholder="Describe what will be delivered in this milestone..."
-                                  value={milestone.description}
-                                  onChange={(e) => updateMilestone(index, 'description', e.target.value)}
-                                  rows={2}
-                                  className="rounded-xl bg-card/50 border-border/40 focus:ring-primary/20 text-sm p-4 resize-none"
-                                />
-                              </div>
+                              {/* Progressive disclosure: most requests only need
+                                  a title and an amount, so the rest opens in
+                                  place behind one named row. */}
+                              {(() => {
+                                const hasDetails = Boolean(milestone.description || milestone.deliverables || milestone.due_date);
+                                const isOpen = openDetails[milestone.id] ?? hasDetails;
+                                return (
+                                  <div className="space-y-6">
+                                    <button
+                                      type="button"
+                                      aria-expanded={isOpen}
+                                      aria-controls={`milestone-details-${index}`}
+                                      onClick={() => setOpenDetails((prev) => ({ ...prev, [milestone.id]: !isOpen }))}
+                                      className="flex min-h-[44px] w-full items-center gap-2 rounded-xl px-1 text-left text-sm font-bold text-primary hover:underline"
+                                    >
+                                      <Plus className={cn("h-4 w-4 transition-transform", isOpen && "rotate-45")} />
+                                      {isOpen ? 'Hide description, deliverables and due date' : 'Add description, deliverables and due date'}
+                                    </button>
 
-                              <div className="grid gap-6 md:grid-cols-2">
-                                <div className="space-y-2.5">
-                                  <Label htmlFor={`milestone-deliverables-${index}`} className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Deliverables</Label>
-                                  <Input
-                                    id={`milestone-deliverables-${index}`}
-                                    placeholder="e.g., 3 logo concepts"
-                                    value={milestone.deliverables}
-                                    onChange={(e) => updateMilestone(index, 'deliverables', e.target.value)}
-                                    className="h-12 rounded-xl bg-card/50 border-border/40 focus:ring-primary/20 text-sm font-medium"
-                                  />
-                                </div>
-                                <div className="space-y-2.5">
-                                  <Label htmlFor={`milestone-due-date-${index}`} className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Due Date</Label>
-                                  <div className="relative">
-                                    <Input
-                                      id={`milestone-due-date-${index}`}
-                                      type="date"
-                                      value={milestone.due_date}
-                                      onChange={(e) => updateMilestone(index, 'due_date', e.target.value)}
-                                      min={new Date().toISOString().split('T')[0]}
-                                      className="h-12 rounded-xl bg-card/50 border-border/40 focus:ring-primary/20 text-sm appearance-none px-4"
-                                    />
+                                    {isOpen && (
+                                      <div id={`milestone-details-${index}`} className="space-y-6">
+                                        <div className="space-y-2.5">
+                                          <Label htmlFor={`milestone-description-${index}`} className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Description</Label>
+                                          <Textarea
+                                            id={`milestone-description-${index}`}
+                                            placeholder="e.g., Three rough concepts in black and white"
+                                            value={milestone.description}
+                                            onChange={(e) => updateMilestone(index, 'description', e.target.value)}
+                                            rows={2}
+                                            className="rounded-xl bg-card/50 border-border/40 focus:ring-primary/20 text-sm p-4 resize-none"
+                                          />
+                                        </div>
+
+                                        <div className="grid gap-6 md:grid-cols-2">
+                                          <div className="space-y-2.5">
+                                            <Label htmlFor={`milestone-deliverables-${index}`} className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Deliverables</Label>
+                                            <Input
+                                              id={`milestone-deliverables-${index}`}
+                                              placeholder="e.g., 3 logo concepts"
+                                              value={milestone.deliverables}
+                                              onChange={(e) => updateMilestone(index, 'deliverables', e.target.value)}
+                                              className="h-12 rounded-xl bg-card/50 border-border/40 focus:ring-primary/20 text-sm font-medium"
+                                            />
+                                          </div>
+                                          <div className="space-y-2.5">
+                                            <Label htmlFor={`milestone-due-date-${index}`} className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Due date</Label>
+                                            <div className="relative">
+                                              <Input
+                                                id={`milestone-due-date-${index}`}
+                                                type="date"
+                                                value={milestone.due_date}
+                                                onChange={(e) => updateMilestone(index, 'due_date', e.target.value)}
+                                                min={new Date().toISOString().split('T')[0]}
+                                                className="h-12 rounded-xl bg-card/50 border-border/40 focus:ring-primary/20 text-sm appearance-none px-4"
+                                              />
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    )}
                                   </div>
-                                </div>
-                              </div>
+                                );
+                              })()}
                             </div>
                           </div>
                         </div>
@@ -675,23 +752,27 @@ export function CreateProjectForm({ artistId, initialTitle, initialBudget, onSuc
         </div>
 
         {/* Actions */}
-        <div className="flex flex-col sm:flex-row gap-4 pt-8 border-t border-border/40">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4 pt-8 border-t border-border/40">
           {onCancel && (
-            <Button 
-              variant="outline" 
-              onClick={() => { localStorage.removeItem('create_project_draft'); onCancel?.(); }}
-              className="h-14 sm:h-12 px-8 rounded-2xl font-bold uppercase tracking-wide text-xs border-border/60 hover:bg-muted transition-all"
+            /* Leaving keeps the draft (Zeigarnik): reopening the form lands
+               back where the person stopped. It also sits at the opposite end
+               of the footer from the action that sends the request. */
+            <Button
+              variant="ghost"
+              onClick={() => onCancel?.()}
+              className="h-14 sm:h-12 px-8 rounded-2xl font-bold text-sm text-muted-foreground hover:bg-muted transition-[background-color,border-color,color,fill,stroke] sm:mr-auto"
             >
-              Cancel
+              Save and close
             </Button>
           )}
           <Button
-            className="flex-1 h-14 sm:h-12 px-4 sm:px-8 rounded-2xl font-semibold uppercase tracking-wide text-[10px] sm:text-xs shadow-xl shadow-primary/20 hover:shadow-primary/30 transition-all duration-300 active:scale-[0.98]"
+            className="w-full sm:w-auto sm:min-w-[260px] h-14 sm:h-12 px-4 sm:px-8 rounded-2xl font-semibold text-sm shadow-xl shadow-primary/20 hover:shadow-primary/30 transition-[transform,box-shadow] duration-300 active:scale-[0.98]"
             onClick={handleSubmit}
             disabled={!budgetMatches || !title.trim() || budget <= 0}
             loading={submitting}
+            loadingText="Sending request…"
           >
-            {submitting ? 'Creating Project...' : 'Launch Project Request'}
+            {artistId ? 'Send request to artist' : 'Create project'}
           </Button>
         </div>
       </CardContent>

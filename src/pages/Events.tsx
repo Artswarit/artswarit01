@@ -89,15 +89,15 @@ const Events = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 dark:from-background dark:via-background/50 dark:to-background">
+    <div className="min-h-screen bg-background">
       <Navbar />
       
       <main className="container mx-auto px-4 py-8 pt-24">
-        <div className="space-y-8">
+        <div className="space-y-12">
           {/* Header */}
           <div className="text-center">
-            <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">Art Events & Exhibitions</h1>
-            <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+            <h1 className="text-4xl font-bold text-foreground mb-4">Art events and exhibitions</h1>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
               Discover art events, exhibitions, workshops, and galleries near you
             </p>
           </div>
@@ -107,9 +107,10 @@ const Events = () => {
             <CardContent className="p-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 h-4 w-4" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
                   <Input
-                    placeholder="Search events, locations, organizers..."
+                    placeholder="Search events, locations, organisers…"
+                    aria-label="Search events"
                     value={searchTerm}
                     onChange={(e) => handleSearch(e.target.value)}
                     className="pl-10"
@@ -119,16 +120,16 @@ const Events = () => {
                 <select
                   value={selectedType}
                   onChange={(e) => handleTypeFilter(e.target.value)}
-                  className="border border-gray-300 dark:border-zinc-800 rounded-md px-3 py-2 bg-white dark:bg-zinc-900 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  aria-label="Event type" className="h-11 rounded-md border border-input bg-background px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 >
                   {eventTypes.map(type => (
                     <option key={type} value={type}>{type}</option>
                   ))}
                 </select>
                 
-                <Button className="flex items-center gap-2">
+                <Button variant="outline" className="flex items-center gap-2 h-11">
                   <Filter className="h-4 w-4" />
-                  More Filters
+                  More filters
                 </Button>
               </div>
             </CardContent>
@@ -136,11 +137,11 @@ const Events = () => {
 
           {/* Featured Event */}
           {filteredEvents.length > 0 && (
-            <Card className="bg-gradient-to-r from-purple-600 to-blue-600 text-white">
+            <Card className="bg-brand-gradient text-white border-none">
               <CardContent className="p-0">
                 <div className="grid grid-cols-1 lg:grid-cols-2 min-h-[300px]">
                   <div className="p-8 flex flex-col justify-center">
-                    <Badge className="w-fit mb-4 bg-white/20 text-white">Featured Event</Badge>
+                    <Badge className="w-fit mb-4 bg-white/20 text-white">Featured event</Badge>
                     <h2 className="text-3xl font-bold mb-4">{filteredEvents[0].title}</h2>
                     <p className="text-white/90 mb-6">{filteredEvents[0].description}</p>
                     
@@ -159,8 +160,8 @@ const Events = () => {
                       </div>
                     </div>
                     
-                    <Button className="w-fit bg-white text-purple-600 hover:bg-gray-100">
-                      Get Tickets • {filteredEvents[0].price}
+                    <Button variant="secondary" className="w-fit h-11 px-6">
+                      Get tickets · {filteredEvents[0].price}
                     </Button>
                   </div>
                   
@@ -170,7 +171,7 @@ const Events = () => {
                       alt={filteredEvents[0].title}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute top-4 right-4 bg-white/20 backdrop-blur-sm rounded-lg px-3 py-1 flex items-center gap-1">
+                    <div className="absolute top-4 right-4 bg-black/60 backdrop-blur-sm rounded-lg px-3 py-1 flex items-center gap-1">
                       <Star className="h-4 w-4 fill-current text-yellow-400" />
                       <span className="text-white font-medium">{filteredEvents[0].rating}</span>
                     </div>
@@ -183,13 +184,13 @@ const Events = () => {
           {/* Events Grid */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold">Upcoming Events</h2>
-              <span className="text-sm text-gray-600 dark:text-gray-400">{filteredEvents.length} events found</span>
+              <h2 className="text-2xl font-bold">Upcoming events</h2>
+              <span className="text-sm text-muted-foreground"><span className="tabular-nums">{filteredEvents.length}</span> events found</span>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredEvents.slice(1).map((event) => (
-                <Card key={event.id} className="hover:shadow-lg transition-shadow">
+                <Card key={event.id} className="hover:shadow-token-md transition-shadow">
                   <div className="relative">
                     <img loading="lazy" decoding="async" 
                       src={event.image} 
@@ -205,41 +206,60 @@ const Events = () => {
                   
                   <CardContent className="p-4">
                     <h3 className="font-semibold text-lg mb-2">{event.title}</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{event.description}</p>
+                    <p className="text-sm text-muted-foreground mb-3">{event.description}</p>
                     
                     <div className="space-y-2 mb-4">
-                      <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Calendar className="h-3 w-3" />
                         <span>{event.date}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Clock className="h-3 w-3" />
                         <span>{event.time}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <MapPin className="h-3 w-3" />
                         <span>{event.location}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Users className="h-3 w-3" />
                         <span>{event.attendees} attending</span>
                       </div>
                     </div>
                     
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-purple-600">{event.price}</span>
-                      <Button size="sm">Get Tickets</Button>
+                      <span className="font-semibold text-primary tabular-nums">{event.price}</span>
+                      <Button size="sm">Get tickets</Button>
                     </div>
                   </CardContent>
                 </Card>
               ))}
             </div>
+
+            {filteredEvents.length === 0 && (
+              <div className="text-center py-16 rounded-2xl border border-dashed border-border">
+                <h3 className="text-lg font-bold text-foreground">
+                  {searchTerm
+                    ? `No events match “${searchTerm}”`
+                    : `No ${selectedType.toLowerCase()} events coming up`}
+                </h3>
+                <p className="text-sm text-muted-foreground mt-2 max-w-sm mx-auto">
+                  Clear the search and the type filter to see every upcoming event.
+                </p>
+                <Button
+                  className="mt-6 h-11 px-8"
+                  onClick={() => { setSearchTerm(''); setSelectedType('All'); setFilteredEvents(events); }}
+                >
+                  Clear filters
+                </Button>
+              </div>
+            )}
           </div>
 
           {/* Event Categories */}
           <Card>
             <CardHeader>
-              <CardTitle>Browse by Category</CardTitle>
+              <CardTitle>Browse by category</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -259,13 +279,13 @@ const Events = () => {
           </Card>
 
           {/* Create Event CTA */}
-          <Card className="bg-gray-50 dark:bg-zinc-900/50">
+          <Card className="bg-muted/40">
             <CardContent className="p-8 text-center">
-              <h3 className="text-2xl font-bold mb-4">Host Your Own Event</h3>
-              <p className="text-gray-600 dark:text-gray-400 mb-6 max-w-2xl mx-auto">
+              <h3 className="text-2xl font-bold mb-4">Host your own event</h3>
+              <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
                 Whether it's an exhibition, workshop, or art fair, our platform helps you reach the right audience and manage your event.
               </p>
-              <Button size="lg">Create Event</Button>
+              <Button size="lg">Create event</Button>
             </CardContent>
           </Card>
         </div>

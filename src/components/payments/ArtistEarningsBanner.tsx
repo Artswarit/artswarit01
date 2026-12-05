@@ -75,21 +75,21 @@ export function ArtistEarningsBanner({ milestoneAmount, milestoneStatus, artistI
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-green-100 rounded-lg">
-                <DollarSign className="h-5 w-5 text-green-600" />
+                <DollarSign className="h-5 w-5 text-success" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-semibold text-green-700">You'll receive</span>
-                  <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 text-yellow-900">
+                  <span className="font-semibold text-success">You'll receive</span>
+                  <Badge className="bg-pro-gradient text-pro-foreground">
                     <Crown className="h-3 w-3 mr-1" />
                     Pro
                   </Badge>
                 </div>
                 <span className="text-2xl font-bold text-green-800">{formatCurrency(milestoneAmount)}</span>
-                <span className="text-sm text-green-600 ml-2">100% of payment</span>
+                <span className="text-sm text-success ml-2">100% of payment</span>
               </div>
             </div>
-            <div className="flex items-center gap-2 text-green-600">
+            <div className="flex items-center gap-2 text-success">
               <Sparkles className="h-5 w-5" />
               <span className="text-sm font-medium">0% platform fee</span>
             </div>
@@ -102,20 +102,20 @@ export function ArtistEarningsBanner({ milestoneAmount, milestoneStatus, artistI
   // Starter Artist view - with upgrade prompt
   return (
     <>
-      <Card className="bg-gradient-to-r from-yellow-50 to-orange-50 border-yellow-200">
+      <Card className="bg-pro-muted border-pro-from/40">
         <CardContent className="py-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-yellow-100 rounded-lg">
-                <DollarSign className="h-5 w-5 text-yellow-600" />
+              <div className="p-2 bg-pro-muted rounded-lg">
+                <DollarSign className="h-5 w-5 text-pro-text" />
               </div>
               <div>
-                <span className="text-sm text-yellow-700 block">When client pays, you'll receive</span>
+                <span className="text-sm text-pro-text block">When client pays, you'll receive</span>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-bold text-yellow-800">{formatCurrency(earnings.artistPayout)}</span>
-                  <span className="text-sm text-yellow-600 line-through">{formatCurrency(milestoneAmount)}</span>
+                  <span className="text-2xl font-bold text-pro-text">{formatCurrency(earnings.artistPayout)}</span>
+                  <span className="text-sm text-pro-text line-through">{formatCurrency(milestoneAmount)}</span>
                 </div>
-                <span className="text-xs text-yellow-600">
+                <span className="text-xs text-pro-text">
                   After {PLANS.starter.platformFee * 100}% platform fee ({formatCurrency(earnings.platformFee)})
                 </span>
               </div>
@@ -125,12 +125,12 @@ export function ArtistEarningsBanner({ milestoneAmount, milestoneStatus, artistI
               <Button
                 size="sm"
                 onClick={() => setUpgradePromptOpen(true)}
-                className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-medium"
+                className="bg-pro-gradient bg-pro-gradient-hover text-pro-foreground font-medium"
               >
                 <Crown className="h-4 w-4 mr-1" />
                 Upgrade to keep 100%
               </Button>
-              <span className="text-xs text-yellow-600 flex items-center gap-1">
+              <span className="text-xs text-pro-text flex items-center gap-1">
                 <TrendingUp className="h-3 w-3" />
                 Save {formatCurrency(savings)} on this payment
               </span>

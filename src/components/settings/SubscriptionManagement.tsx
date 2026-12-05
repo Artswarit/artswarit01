@@ -4,6 +4,8 @@ import { usePremiumSubscription } from "@/hooks/usePremiumSubscription";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import LogoLoader from "@/components/ui/LogoLoader";
+import { EmptyState } from "@/components/shared";
+import { Crown } from "lucide-react";
 
 export default function SubscriptionManagement() {
   const { user } = useAuth();
@@ -14,7 +16,7 @@ export default function SubscriptionManagement() {
     // For Razorpay subscriptions, direct to Razorpay dashboard or contact support
     // Razorpay doesn't have a customer self-service portal like Stripe
     toast({ 
-      title: "Manage Subscription", 
+      title: "Manage your subscription", 
       description: "To manage or cancel your subscription, please contact support@artswarit.com or visit your Razorpay payment history." 
     });
     // Open Razorpay support or dashboard (you can customize this URL)
@@ -28,20 +30,37 @@ export default function SubscriptionManagement() {
   );
 
   if (!isActive) return (
-    <div className="bg-yellow-50 border border-yellow-200 px-4 py-6 rounded-md text-center">
-      <span className="block mb-2 font-bold text-yellow-700">No active premium subscription</span>
-      <span className="text-gray-600 text-sm">Upgrade to enjoy premium benefits.</span>
+    <div className="rounded-lg border border-border bg-muted/40 px-4 py-6">
+      <EmptyState
+        icon={Crown}
+        size="sm"
+        title="No premium subscription yet"
+        description="Premium lifts your listing limits and puts your work in front of more clients. Open the Premium tab to see the plans."
+      />
     </div>
   );
 
   return (
-    <div className="bg-yellow-50 border border-yellow-200 px-4 py-6 rounded-md text-center">
-      <span className="block mb-2 font-bold text-yellow-700">Your Premium Subscription</span>
-      <span className="block my-1 text-gray-800 text-sm capitalize">Plan: {subscriptionTier}</span>
-      <span className="block my-1 text-gray-700 text-xs">Renewal: {renewAt ? new Date(renewAt).toLocaleDateString() : "Lifetime"}</span>
-      <Button className="mt-4 bg-gradient-to-r from-yellow-400 to-orange-500 font-semibold text-white" onClick={handleManage}>
-        Manage/Cancel Subscription
+    <div className="rounded-lg border border-border bg-card px-4 py-6 text-center">
+      <p className="mb-2 font-bold text-foreground">Your premium subscription</p>
+      <dl className="space-y-1">
+        <div className="flex items-baseline justify-center gap-1.5">
+          <dt className="text-sm text-muted-foreground">Plan</dt>
+          <dd className="text-sm font-medium capitalize text-foreground">{subscriptionTier}</dd>
+        </div>
+        <div className="flex items-baseline justify-center gap-1.5">
+          <dt className="text-xs text-muted-foreground">Renews</dt>
+          <dd className="text-xs font-medium tabular-nums text-foreground">
+            {renewAt ? new Date(renewAt).toLocaleDateString() : "Never — lifetime plan"}
+          </dd>
+        </div>
+      </dl>
+      <Button className="mt-6 min-h-[44px]" variant="outline" onClick={handleManage}>
+        Manage or cancel subscription
       </Button>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Opens your Razorpay payment history in a new tab.
+      </p>
     </div>
   );
 }

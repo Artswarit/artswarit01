@@ -21,20 +21,20 @@ import { useToast } from '@/hooks/use-toast';
 // duplicate import removed
 
 const STATUS_CONFIG: Record<AvailabilityStatus, { label: string; color: string; icon: React.ReactNode }> = {
-  available: { 
-    label: 'Available', 
-    color: 'bg-green-500', 
-    icon: <CheckCircle className="h-4 w-4 text-green-500" /> 
+  available: {
+    label: 'Available',
+    color: 'bg-success',
+    icon: <CheckCircle className="h-4 w-4 text-success" />
   },
-  busy: { 
-    label: 'Busy', 
-    color: 'bg-amber-500', 
-    icon: <Clock className="h-4 w-4 text-amber-500" /> 
+  busy: {
+    label: 'Busy',
+    color: 'bg-warning',
+    icon: <Clock className="h-4 w-4 text-warning" />
   },
-  vacation: { 
-    label: 'Vacation', 
-    color: 'bg-red-500', 
-    icon: <XCircle className="h-4 w-4 text-red-500" /> 
+  vacation: {
+    label: 'Vacation',
+    color: 'bg-destructive',
+    icon: <XCircle className="h-4 w-4 text-destructive" />
   },
 };
 
@@ -209,7 +209,7 @@ const AvailabilityCalendar = () => {
 
   if (loading) {
     return (
-      <Card className="border-border/50 shadow-sm overflow-hidden">
+      <Card className="border-border/50 overflow-hidden">
         <CardContent className="flex flex-col items-center justify-center py-12 gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-primary/60" />
           <p className="text-xs sm:text-sm text-muted-foreground animate-pulse">Loading calendar...</p>
@@ -219,13 +219,13 @@ const AvailabilityCalendar = () => {
   }
 
   return (
-    <Card id="availability-calendar" className="border-border/40 shadow-sm overflow-hidden bg-card/50 backdrop-blur-sm rounded-2xl sm:rounded-3xl transition-all duration-300 hover:shadow-md">
+    <Card id="availability-calendar" className="border-border/40 overflow-hidden bg-card/50 backdrop-blur-sm rounded-2xl sm:rounded-3xl">
       <CardHeader className="pb-4 sm:pb-8 bg-muted/30 border-b border-border/40">
         <CardTitle className="flex items-center gap-3 text-fluid-base sm:text-2xl font-black tracking-tight text-foreground">
           <div className="p-2 sm:p-2.5 bg-primary/10 rounded-xl">
             <CalendarIcon className="h-4 w-4 sm:h-6 sm:w-6 text-primary" />
           </div>
-          Availability Calendar
+          Availability calendar
         </CardTitle>
         <CardDescription className="text-xs sm:text-base font-medium text-muted-foreground/80 mt-1 sm:mt-2">
           Manage your schedule and keep clients updated on your availability.
@@ -233,13 +233,13 @@ const AvailabilityCalendar = () => {
       </CardHeader>
       <CardContent className="space-y-5 sm:space-y-8 pt-5 sm:pt-8 p-4 sm:p-8">
         {/* Vacation Mode Toggle */}
-        <div className="flex items-center justify-between p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-border/40 bg-card/40 hover:bg-card/60 transition-all duration-300 group shadow-sm hover:shadow-md">
+        <div className="flex items-center justify-between p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-border/40 bg-card/40 hover:bg-card/60 transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-300 group shadow-sm hover:shadow-md">
           <div className="flex items-center gap-3 sm:gap-5">
-            <div className={`p-2.5 sm:p-4 rounded-2xl transition-all duration-500 ${isOnVacation ? 'bg-red-500/10 dark:bg-red-500/20 shadow-[0_0_15px_rgba(239,68,68,0.1)]' : 'bg-muted group-hover:bg-muted/80'}`}>
-              <Plane className={`h-5 w-5 sm:h-7 sm:w-7 transition-transform duration-500 ${isOnVacation ? 'text-red-500 scale-110 rotate-12' : 'text-muted-foreground group-hover:scale-110'}`} />
+            <div className={`p-2.5 sm:p-4 rounded-2xl transition-all duration-500 ${isOnVacation ? 'bg-destructive/10' : 'bg-muted group-hover:bg-muted/80'}`}>
+              <Plane className={`h-5 w-5 sm:h-7 sm:w-7 transition-transform duration-500 ${isOnVacation ? 'text-destructive scale-110 rotate-12' : 'text-muted-foreground group-hover:scale-110'}`} />
             </div>
             <div className="min-w-0">
-              <Label htmlFor="vacation-mode" className="text-sm sm:text-xl font-black cursor-pointer tracking-tight group-hover:text-primary transition-colors">Vacation Mode</Label>
+              <Label htmlFor="vacation-mode" className="text-sm sm:text-xl font-black cursor-pointer tracking-tight group-hover:text-primary transition-colors">Vacation mode</Label>
               <p className="text-[10px] sm:text-sm font-bold text-muted-foreground/60 uppercase tracking-widest mt-0.5">
                 {isOnVacation 
                   ? "Currently away" 
@@ -252,7 +252,7 @@ const AvailabilityCalendar = () => {
             checked={isOnVacation}
             onCheckedChange={handleToggleVacation}
             disabled={updating || !isOwner}
-            className="data-[state=checked]:bg-red-500 scale-110 sm:scale-125 transition-transform"
+            className="data-[state=checked]:bg-destructive scale-110 sm:scale-125 transition-transform"
           />
         </div>
 
@@ -271,7 +271,10 @@ const AvailabilityCalendar = () => {
         {/* Calendar */}
         {/* Inline selection (mandatory) */}
         <div className="grid grid-cols-1 gap-3 mb-4">
-          <div className="flex items-center justify-around border rounded-lg p-3" role="radiogroup" aria-label="Select status">
+          <Label id="availability-status-label" className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-muted-foreground">
+            Status to apply
+          </Label>
+          <div className="flex items-center justify-around border rounded-lg p-3" role="radiogroup" aria-labelledby="availability-status-label">
             <button
               type="button"
               role="radio"
@@ -321,11 +324,11 @@ const AvailabilityCalendar = () => {
           </div>
         </div>
 
-        <div className="flex justify-center p-2 sm:p-6 bg-background/40 backdrop-blur-md rounded-2xl sm:rounded-3xl border border-border/40 shadow-inner group transition-all duration-500 hover:border-primary/20">
+        <div className="flex justify-center p-2 sm:p-6 bg-background/40 backdrop-blur-md rounded-2xl sm:rounded-3xl border border-border/40 shadow-inner group transition-[background-color,border-color,color,fill,stroke] duration-500 hover:border-primary/20">
           <div className="w-full">
             <div className="flex items-center justify-between">
               <Label className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-muted-foreground">
-                {selectedStatusOption === 'vacation' ? 'Select Start and End' : 'Select Start (End optional)'}
+                {selectedStatusOption === 'vacation' ? 'Select start and end dates' : 'Select start date (end optional)'}
               </Label>
               <Button
                 type="button"
@@ -341,7 +344,7 @@ const AvailabilityCalendar = () => {
                   toast({ title: "Cleared", description: "Date selection has been reset." });
                 }}
               >
-                Clear
+                Clear dates
               </Button>
             </div>
             <Calendar
@@ -354,7 +357,7 @@ const AvailabilityCalendar = () => {
               showOutsideDays={false}
               className="rounded-xl p-0 sm:p-2 transition-all duration-300"
             />
-            <p className="mt-2 text-[10px] sm:text-xs text-muted-foreground" aria-live="polite">
+            <p className="mt-2 text-[10px] sm:text-xs text-muted-foreground tabular-nums" aria-live="polite">
               {pendingStart && !pendingEnd && 'Choose end date to complete range'}
               {pendingStart && pendingEnd && format(pendingStart, 'MMM d, yyyy') + ' - ' + format(pendingEnd, 'MMM d, yyyy')}
             </p>
@@ -373,7 +376,7 @@ const AvailabilityCalendar = () => {
                 toast({ title: "Cleared", description: "Pending dates and calendar selection cleared." });
               }}
             >
-              Clear pending
+              Clear pending dates
             </Button>
           )}
         </div>

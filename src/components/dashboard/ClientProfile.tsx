@@ -291,19 +291,19 @@ const ClientProfile = () => {
 
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight">Complete Your Profile</h2>
+          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight">Complete your profile</h2>
           <p className="text-muted-foreground text-sm">Fill in your profile to start discovering and working with artists</p>
         </div>
         <Button onClick={saveProfile} loading={saving} className="w-full sm:w-auto">
           {!saving && <Save className="h-4 w-4 mr-2" />}
-          Save Profile
+          Save profile
         </Button>
       </div>
 
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {/* Profile Section */}
-        <Card className="transition-all duration-300 hover:shadow-md">
+        <Card className="transition-[box-shadow] duration-300 hover:shadow-md">
           <CardHeader className="pb-3 sm:pb-4">
             <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
               <User className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -343,14 +343,14 @@ const ClientProfile = () => {
 
             <div className="space-y-3">
               <div>
-                <Label htmlFor="fullName" className="text-xs sm:text-sm">Display Name <span className="text-destructive">*</span></Label>
+                <Label htmlFor="fullName" className="text-xs sm:text-sm">Display name <span className="text-destructive">*</span></Label>
                 <Input
                   id="fullName"
                   name="fullName"
                   value={formData.fullName}
                   onChange={handleInputChange}
                   className="mt-1 text-sm"
-                  placeholder="Your name"
+                  placeholder="e.g., Alex Rivera"
                 />
               </div>
               
@@ -373,7 +373,7 @@ const ClientProfile = () => {
               <div>
                 <Label htmlFor="website" className="text-xs sm:text-sm flex items-center gap-2">
                   <Globe className="w-3 h-3" />
-                  Website (Optional)
+                  Website (optional)
                 </Label>
                 <Input
                   id="website"
@@ -389,7 +389,7 @@ const ClientProfile = () => {
         </Card>
 
         {/* Location Section */}
-        <Card className="transition-all duration-300 hover:shadow-md">
+        <Card className="transition-[box-shadow] duration-300 hover:shadow-md">
           <CardHeader className="pb-3 sm:pb-4">
             <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
               <MapPin className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -406,7 +406,7 @@ const ClientProfile = () => {
                 disabled={loadingCountries}
               >
                 <SelectTrigger className="mt-1 text-sm">
-                  <SelectValue placeholder={loadingCountries ? "Loading countries..." : "Select your country"} />
+                  <SelectValue placeholder={loadingCountries ? "Loading countries…" : "Select your country"} />
                 </SelectTrigger>
                 <SelectContent 
                   className="z-[200] bg-background border shadow-lg max-h-[300px]"
@@ -426,14 +426,14 @@ const ClientProfile = () => {
             </div>
 
             <div>
-              <Label htmlFor="city" className="text-xs sm:text-sm">City (Optional)</Label>
+              <Label htmlFor="city" className="text-xs sm:text-sm">City (optional)</Label>
               <Input
                 id="city"
                 name="city"
                 value={formData.city}
                 onChange={handleInputChange}
                 className="mt-1 text-sm"
-                placeholder="Your city"
+                placeholder="e.g., Pune"
               />
             </div>
 

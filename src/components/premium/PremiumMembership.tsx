@@ -90,17 +90,17 @@ const PremiumMembership = () => {
       <div className="text-center space-y-4">
         <div className="flex items-center justify-center gap-3">
           <div className="relative">
-            <Crown className="h-8 w-8 text-yellow-500" />
-            <Sparkles className="h-4 w-4 text-yellow-400 absolute -top-1 -right-1 animate-pulse" />
+            <Crown className="h-8 w-8 text-pro-from" />
+            <Sparkles className="h-4 w-4 text-pro-from absolute -top-1 -right-1 animate-pulse" />
           </div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-yellow-600 to-orange-600 bg-clip-text text-transparent text-center">
+          <h1 className="text-3xl font-bold text-pro-gradient text-center">
             {isProArtist ? 'Pro Artist' : 'Choose Your Plan'}
           </h1>
         </div>
         
         {isProArtist && <div className="inline-flex items-center gap-2 bg-green-50 border border-green-200 rounded-full px-4 py-2">
-            <CheckCircle className="h-5 w-5 text-green-600" />
-            <span className="text-green-700 font-semibold">Pro Active</span>
+            <CheckCircle className="h-5 w-5 text-success" />
+            <span className="text-success font-semibold">Pro Active</span>
           </div>}
 
         {/* Emotional Copy */}
@@ -110,13 +110,13 @@ const PremiumMembership = () => {
       {isProArtist ? <div className="space-y-8">
           {/* Pro Status Card */}
           <Card className="relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-yellow-50 via-orange-50 to-amber-50 opacity-60"></div>
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-yellow-200/30 to-transparent rounded-full -translate-y-16 translate-x-16"></div>
+            <div className="absolute inset-0 bg-pro-muted opacity-60"></div>
+            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-pro-from/30 to-transparent rounded-full -translate-y-16 translate-x-16"></div>
             
             <CardHeader className="relative z-10">
               <CardTitle className="flex items-center gap-3 text-xl">
-                <div className="p-2 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-lg">
-                  <Crown className="h-6 w-6 text-white" />
+                <div className="p-2 bg-pro-gradient rounded-lg">
+                  <Crown className="h-6 w-6 text-pro-foreground" />
                 </div>
                 <div>
                   <h2 className="text-gray-800">Pro Artist</h2>
@@ -130,7 +130,7 @@ const PremiumMembership = () => {
             <CardContent className="relative z-10">
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {proFeatures.map((feature, index) => <div key={index} className="text-center p-4 bg-white/60 backdrop-blur-sm rounded-lg border border-white/40">
-                    <feature.icon className="h-6 w-6 text-yellow-500 mx-auto mb-2" />
+                    <feature.icon className="h-6 w-6 text-pro-from mx-auto mb-2" />
                     <div className="text-sm font-medium text-gray-800">{feature.label}</div>
                     <div className="text-xs text-muted-foreground">{feature.description}</div>
                   </div>)}
@@ -138,11 +138,11 @@ const PremiumMembership = () => {
 
               {/* Savings Highlight */}
               <div className="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg">
-                <div className="flex items-center gap-2 text-green-700">
+                <div className="flex items-center gap-2 text-success">
                   <CheckCircle className="h-5 w-5" />
                   <span className="font-medium">You're keeping 100% of your earnings</span>
                 </div>
-                <p className="text-sm text-green-600 mt-1">
+                <p className="text-sm text-success mt-1">
                   As a Pro Artist, you don't pay any platform fees. Every rupee from your milestones goes directly to you!
                 </p>
               </div>

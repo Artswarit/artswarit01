@@ -64,7 +64,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       {description ? (
         <p
           className={cn(
-            "text-muted-foreground max-w-sm leading-relaxed font-medium opacity-80",
+            "text-muted-foreground max-w-sm leading-relaxed font-normal text-pretty",
             s.desc,
             action && "mb-6",
           )}

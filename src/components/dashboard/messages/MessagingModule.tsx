@@ -66,7 +66,13 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [showBlockConfirm, setShowBlockConfirm] = useState(false);
   const messagesViewportRef = useRef<HTMLDivElement | null>(null);
+  const composerRef = useRef<HTMLTextAreaElement | null>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Smooth anchoring is motion; people who asked for less get the jump cut.
+  const prefersReducedMotion = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
   // Get active conversation details
   const activeConversation = conversations.find(c => c.id === activeConversationId);
@@ -103,19 +109,31 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
     const viewport = messagesViewportRef.current;
     if (!viewport || messages.length === 0) return;
     if (isAtBottomRef.current) {
-      viewport.scrollTo({ top: viewport.scrollHeight, behavior: 'smooth' });
+      viewport.scrollTo({
+        top: viewport.scrollHeight,
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      });
     }
   }, [messages]);
 
-  // Always jump to bottom when switching conversations
+  // Always jump to bottom when switching conversations. Two frames rather than
+  // a 50ms timer: the thread is already laid out on the second frame, so the
+  // user never sees the top of the thread flash past before it jumps.
   useEffect(() => {
-    const viewport = messagesViewportRef.current;
-    if (!viewport || !activeConversationId) return;
+    if (!activeConversationId) return;
     isAtBottomRef.current = true;
-    // Small delay to let the messages render first
-    setTimeout(() => {
-      viewport.scrollTo({ top: viewport.scrollHeight, behavior: 'auto' });
-    }, 50);
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        const viewport = messagesViewportRef.current;
+        if (!viewport) return;
+        viewport.scrollTop = viewport.scrollHeight;
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
   }, [activeConversationId]);
 
   // Handle mobile view toggling
@@ -339,7 +357,7 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-[calc(100dvh-10rem)] min-h-[420px] bg-white dark:bg-card rounded-2xl sm:rounded-3xl shadow-xl border border-muted/20">
+      <div className="flex items-center justify-center h-[calc(100dvh-10rem)] min-h-[420px] bg-card rounded-2xl sm:rounded-3xl shadow-token-md border border-border/60">
         <div className="flex flex-col items-center gap-4">
           <Loader2 className="h-10 w-10 animate-spin text-primary" />
           <p className="text-xs sm:text-sm font-medium text-muted-foreground">Loading your messages...</p>
@@ -351,32 +369,32 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
   return (
     <>
       <div className={cn(
-        "flex flex-col bg-white dark:bg-card overflow-hidden animate-fade-in relative mx-auto w-full overscroll-contain",
+        "flex flex-col bg-card overflow-hidden animate-fade-in relative mx-auto w-full overscroll-contain",
         activeConversationId
           ? "fixed inset-0 z-[170] h-[100dvh] max-w-none rounded-none border-0 shadow-none pt-[var(--safe-top)] pb-[var(--safe-bottom)]"
-          : "h-[calc(100dvh-10rem)] sm:h-[calc(100dvh-12rem)] min-h-[460px] max-h-[900px] rounded-2xl sm:rounded-[2.5rem] shadow-2xl border border-muted/20 max-w-[1400px]"
+          : "h-[calc(100dvh-10rem)] sm:h-[calc(100dvh-12rem)] min-h-[460px] max-h-[900px] rounded-2xl sm:rounded-[2.5rem] shadow-token-lg border border-border/60 max-w-[1400px]"
       )}>
       <div className="flex flex-1 overflow-hidden relative">
 
         {/* Conversations Sidebar */}
         <aside className={cn(
-          "w-full lg:w-96 border-r border-muted/20 flex flex-col bg-slate-50/30 dark:bg-card/30 transition-all duration-500 ease-in-out z-20",
+          "w-full lg:w-96 border-r border-muted/20 flex flex-col bg-muted/20 dark:bg-card/30 z-20",
           !showConversationList && "hidden lg:flex"
         )}>
           <div className="p-4 sm:p-7 space-y-4 sm:space-y-6">
             <div className="flex items-center justify-between px-1">
+              {/* The "options" button beside this heading did nothing; a control
+                  with no outcome is one more thing to read and skip. */}
               <h2 className="text-2xl sm:text-3xl font-black text-brand-gradient tracking-tighter">Messages</h2>
-              <Button variant="ghost" size="icon" className="rounded-2xl h-12 w-12 sm:h-14 sm:w-14 hover:bg-primary/10 hover:text-primary transition-all duration-300 min-h-[48px]" aria-label="Conversation options">
-                <MoreVertical className="h-5 w-5 sm:h-6 sm:w-6" />
-              </Button>
             </div>
             <div className="relative group px-1">
-              <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground/40 group-focus-within:text-primary transition-all duration-300" />
+              <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors duration-200 ease-[var(--ease-apple)]" aria-hidden="true" />
               <Input
-                placeholder="Search conversations..."
+                aria-label="Search conversations"
+                placeholder="Search conversations…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-12 bg-white/80 dark:bg-background/40 border-muted/20 focus:border-primary/40 focus:ring-4 focus:ring-primary/5 rounded-[1.25rem] h-12 sm:h-14 text-base transition-all shadow-sm group-focus-within:shadow-xl group-focus-within:shadow-primary/5 min-h-[48px]"
+                className="pl-12 bg-card/80 dark:bg-background/40 border-muted/20 focus:border-primary/40 focus:ring-4 focus:ring-primary/5 rounded-[1.25rem] h-12 sm:h-14 text-base shadow-token-xs min-h-[48px]"
               />
             </div>
           </div>
@@ -384,67 +402,113 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
           <ScrollArea className="flex-1 px-3 sm:px-4">
             <div className="pb-8 space-y-3">
               {filteredConversations.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-24 px-8 text-center space-y-6 animate-in fade-in zoom-in-95 duration-500">
-                  <div className="p-7 rounded-[2rem] bg-primary/5 ring-12 ring-primary/[0.02]">
-                    <MessageSquare className="h-10 w-10 text-primary/20" />
+                // One state per cause: a search that matched nothing clears the
+                // search; a genuinely empty inbox offers the first step.
+                <div className="flex flex-col items-center justify-center py-20 px-6 text-center animate-in fade-in duration-200 ease-[var(--ease-apple)]" role="status">
+                  <div className="p-7 rounded-[2rem] bg-primary/5 mb-6">
+                    <MessageSquare className="h-10 w-10 text-primary/40" aria-hidden="true" />
                   </div>
-                  <div className="space-y-2">
-                    <p className="text-base text-muted-foreground font-black tracking-tight">No conversations found</p>
-                    <p className="text-xs text-muted-foreground/60 font-medium">Try searching for a different name or project</p>
-                  </div>
+                  {searchQuery ? (
+                    <>
+                      <p className="text-base font-bold tracking-tight text-foreground">No conversations match “{searchQuery}”</p>
+                      <p className="mt-2 text-sm leading-[1.5] text-muted-foreground max-w-[26ch]">
+                        Search looks at names and project titles only.
+                      </p>
+                      <Button variant="outline" className="mt-6 h-11 rounded-full px-6" onClick={() => setSearchQuery("")}>
+                        Clear search
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-base font-bold tracking-tight text-foreground">No conversations yet</p>
+                      <p className="mt-2 text-sm leading-[1.5] text-muted-foreground max-w-[30ch]">
+                        {emptyStateText}
+                      </p>
+                      {isClient && (
+                        <Button asChild className="mt-6 h-11 rounded-full px-6">
+                          <Link to="/explore-artists">Explore artists</Link>
+                        </Button>
+                      )}
+                    </>
+                  )}
                 </div>
               ) : (
                 filteredConversations.map((conv, index) => (
                   <div
                     key={conv.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-current={activeConversationId === conv.id}
+                    data-no-press-scale
                     className={cn(
-                      "group relative p-4 sm:p-5 rounded-[1.75rem] cursor-pointer transition-all duration-500 animate-fade-in border-2 border-transparent min-h-[80px] sm:min-h-[100px]",
-                      activeConversationId === conv.id 
-                        ? "bg-white dark:bg-background shadow-2xl shadow-primary/10 border-primary/10 translate-x-1" 
-                        : "hover:bg-white/90 dark:hover:bg-background/60 hover:translate-x-1"
+                      // A wide row changes background rather than moving itself:
+                      // an element that slides under the cursor loses its hover.
+                      "group relative p-4 sm:p-5 rounded-[1.75rem] cursor-pointer border-2 border-transparent min-h-[80px] sm:min-h-[100px] animate-fade-in",
+                      "transition-[background-color,border-color,box-shadow] duration-200 ease-[var(--ease-apple)]",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                      activeConversationId === conv.id
+                        ? "bg-card dark:bg-background shadow-token-md border-primary/20"
+                        : "hover:bg-card/90 dark:hover:bg-background/60"
                     )}
-                    style={{ animationDelay: `${index * 50}ms` }}
+                    style={{ animationDelay: `${Math.min(index, 5) * 50}ms` }}
                     onClick={() => setActiveConversationId(conv.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setActiveConversationId(conv.id);
+                      }
+                    }}
                   >
-                    <div className="flex gap-4 sm:gap-5 items-center">
+                    {/* 12/16px inside the row; rows sit 12px apart plus 2x 16–20px
+                        of padding, so the gap between rows clears 2x the gaps
+                        inside one. */}
+                    <div className="flex gap-3 sm:gap-4 items-center">
                       <div className="relative shrink-0">
-                        <Avatar className="h-12 w-12 sm:h-16 sm:w-16 rounded-[1.25rem] shadow-lg border-2 border-white dark:border-muted/20 transition-all duration-500 group-hover:scale-105 group-hover:rotate-2">
-                          <AvatarImage src={conv.otherUser?.avatar} />
-                          <AvatarFallback className="bg-primary/5 text-primary text-base font-black">
+                        <Avatar className="h-12 w-12 sm:h-16 sm:w-16 rounded-[1.25rem] shadow-token-sm border-2 border-background">
+                          <AvatarImage src={conv.otherUser?.avatar} alt="" />
+                          <AvatarFallback className="bg-primary/5 text-primary text-base font-semibold">
                             {conv.otherUser?.name?.charAt(0)}
                           </AvatarFallback>
                         </Avatar>
                         {conv.otherUser?.isOnline && (
-                          <div className="absolute -bottom-1 -right-1 h-4 w-4 sm:h-5 sm:w-5 bg-emerald-500 border-4 border-white dark:border-card rounded-full shadow-lg ring-4 ring-emerald-500/20" />
+                          <span
+                            className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 sm:h-4 sm:w-4 bg-emerald-500 border-2 border-background rounded-full"
+                            aria-label="Online"
+                          />
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between mb-1 sm:mb-1.5">
+                        {/* Name and time are two sizes of bare text on one line:
+                            baseline-aligned, not centred on each other. */}
+                        <div className="flex items-baseline justify-between gap-3 mb-1">
                           <h3 className={cn(
-                            "text-sm sm:text-lg font-black truncate transition-colors leading-none tracking-tight",
-                            activeConversationId === conv.id ? "text-primary" : "group-hover:text-primary"
+                            "text-sm sm:text-base font-semibold truncate leading-[1.4] tracking-tight transition-colors duration-200 ease-[var(--ease-apple)]",
+                            activeConversationId === conv.id ? "text-primary" : "text-foreground"
                           )}>
                             {conv.otherUser?.name || 'Unknown'}
                           </h3>
                           {conv.lastMessageTime && (
-                            <span className="text-[9px] sm:text-xs text-muted-foreground/50 font-black whitespace-nowrap ml-2 sm:ml-3 uppercase tracking-widest">
+                            <span className="text-caption2 sm:text-xs text-muted-foreground whitespace-nowrap shrink-0 tabular-nums">
                               {formatMessageTime(conv.lastMessageTime)}
                             </span>
                           )}
                         </div>
-                        <div className="flex items-center justify-between gap-3 sm:gap-4">
-                          <p className="text-xs sm:text-sm text-muted-foreground/70 truncate leading-relaxed font-semibold">
-                            {conv.lastMessage || "Start a conversation..."}
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="text-xs sm:text-sm text-muted-foreground truncate leading-[1.45] font-normal">
+                            {conv.lastMessage || "Start a conversation…"}
                           </p>
                           {conv.unreadCount > 0 && (
-                            <Badge className="bg-primary text-primary-foreground text-[9px] sm:text-xs h-5 sm:h-7 min-w-[20px] sm:min-w-[28px] px-1.5 sm:px-2 rounded-full border-none shadow-xl shadow-primary/30 flex items-center justify-center font-black">
-                              {conv.unreadCount}
+                            <Badge
+                              aria-label={`${conv.unreadCount} unread`}
+                              className="bg-destructive text-destructive-foreground text-caption2 h-5 min-w-[20px] px-1.5 rounded-full border-none shadow-none flex items-center justify-center font-semibold tabular-nums shrink-0"
+                            >
+                              {conv.unreadCount > 99 ? '99+' : conv.unreadCount}
                             </Badge>
                           )}
                         </div>
                         {conv.projectTitle && (
-                          <div className="mt-2 sm:mt-3">
-                            <Badge variant="outline" className="text-[8px] sm:text-[10px] py-0.5 sm:py-1 px-2 sm:px-3 font-black border-primary/10 bg-primary/5 text-primary/60 uppercase tracking-widest rounded-xl transition-all group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary">
+                          <div className="mt-2">
+                            <Badge variant="outline" className="text-caption2 py-0.5 px-2 font-medium border-primary/20 bg-primary/5 text-primary rounded-md normal-case tracking-normal">
                               {conv.projectTitle}
                             </Badge>
                           </div>
@@ -460,59 +524,69 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
 
         {/* Chat Main Area */}
         <main className={cn(
-          "flex-1 flex flex-col bg-white dark:bg-card transition-all duration-500 ease-in-out relative z-10",
+          "flex-1 flex flex-col bg-card relative z-10",
           showConversationList && !activeConversationId && "hidden lg:flex"
         )}>
           {activeConversation ? (
             <>
-              {/* Chat Header */}
-              <header className="px-3 py-2.5 sm:px-6 sm:py-4 border-b border-muted/20 flex items-center justify-between bg-white/90 dark:bg-card/90 backdrop-blur-xl z-10 shrink-0">
-                <div className="flex items-center gap-3 sm:gap-5 min-w-0">
+              {/* Chat Header — a floating glass card rather than a full-bleed
+                  bar with a hairline under it. It reads as the thread's own
+                  title block, and it is the one place in the pane allowed to
+                  sit above the messages. */}
+              <div className="z-10 shrink-0 p-2 sm:p-3">
+              <header className="liquid-glass flex items-center justify-between gap-2 rounded-3xl px-2 py-2 sm:px-3">
+                <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                   <Button
                     variant="ghost"
                     size="icon"
                     aria-label="Back to conversations"
-                    className="rounded-full h-10 w-10 hover:bg-primary/10 text-primary transition-all shrink-0"
+                    className="rounded-full h-11 w-11 hover:bg-primary/10 text-primary shrink-0"
                     onClick={() => setActiveConversationId(null)}
                   >
                     <ArrowLeft className="h-5 w-5" aria-hidden="true" />
                   </Button>
-                  <div className="relative group cursor-pointer" onClick={handleViewProfile}>
-                    <Avatar className="h-10 w-10 sm:h-12 sm:w-12 rounded-2xl shadow-lg transition-transform group-hover:scale-105 duration-300">
-                      <AvatarImage src={activeConversation.otherUser?.avatar} />
-                      <AvatarFallback className="bg-primary/5 text-primary text-sm font-black">
+                  <button
+                    type="button"
+                    data-no-press-scale
+                    aria-label={`View ${activeConversation.otherUser?.name ?? "profile"}`}
+                    className="relative shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={handleViewProfile}
+                  >
+                    <Avatar className="h-11 w-11 sm:h-12 sm:w-12 rounded-full shadow-token-xs">
+                      <AvatarImage src={activeConversation.otherUser?.avatar} alt="" />
+                      <AvatarFallback className="bg-primary/5 text-primary text-sm font-semibold">
                         {activeConversation.otherUser?.name?.charAt(0)}
                       </AvatarFallback>
                     </Avatar>
                     {activeConversation.otherUser?.isOnline && (
-                      <div className="absolute -bottom-0.5 -right-0.5 h-4 w-4 bg-emerald-500 border-2 border-white dark:border-card rounded-full shadow-lg ring-2 ring-emerald-500/20" />
+                      <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 bg-emerald-500 border-2 border-background rounded-full" aria-hidden="true" />
                     )}
-                  </div>
+                  </button>
                   <div className="min-w-0">
-                    <h3 className="font-black text-sm sm:text-lg truncate leading-tight mb-0.5 group cursor-pointer hover:text-primary transition-colors min-h-[20px] flex items-center" onClick={handleViewProfile}>
+                    <h3
+                      className="font-semibold text-sm sm:text-base truncate leading-[1.4] cursor-pointer hover:text-primary transition-colors duration-200 ease-[var(--ease-apple)]"
+                      onClick={handleViewProfile}
+                    >
                       {activeConversation.otherUser?.name}
                     </h3>
-                    <div className="flex items-center gap-3">
+                    {/* Status and project sit on one baseline under the name. */}
+                    <div className="flex items-baseline gap-2.5 leading-[1.4]">
                       <span className={cn(
-                        "flex items-center gap-1.5 text-[10px] sm:text-xs font-black transition-colors uppercase tracking-widest min-h-[20px]",
-                        activeConversation.otherUser?.isOnline ? "text-emerald-500" : "text-muted-foreground/60"
+                        "flex items-baseline gap-1.5 text-xs font-medium",
+                        activeConversation.otherUser?.isOnline ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"
                       )}>
-                        {activeConversation.otherUser?.isOnline ? (
-                          <>
-                            <span className="h-2 w-2 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.5)]" />
-                            Online
-                          </>
-                        ) : (
-                          <>
-                            <span className="h-2 w-2 bg-muted-foreground/30 rounded-full" />
-                            Offline
-                          </>
-                        )}
+                        {/* A looping pulse on an always-visible dot is a moving
+                            target; the colour already says "online". */}
+                        <span className={cn(
+                          "h-2 w-2 rounded-full self-center",
+                          activeConversation.otherUser?.isOnline ? "bg-emerald-500" : "bg-muted-foreground/40"
+                        )} aria-hidden="true" />
+                        {activeConversation.otherUser?.isOnline ? "Online" : "Offline"}
                       </span>
                       {activeConversation.projectTitle && (
                         <>
-                          <span className="h-1.5 w-1.5 bg-muted rounded-full" />
-                          <span className="text-[10px] sm:text-xs text-muted-foreground/80 font-black truncate uppercase tracking-widest min-h-[20px] flex items-center">
+                          <span className="h-1 w-1 bg-muted-foreground/40 rounded-full self-center shrink-0" aria-hidden="true" />
+                          <span className="text-xs text-muted-foreground truncate">
                             {activeConversation.projectTitle}
                           </span>
                         </>
@@ -521,25 +595,27 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 sm:gap-4">
-                  <div className={cn(
-                    "flex items-center transition-all duration-500 ease-in-out overflow-hidden",
-                    isSearchingMessages ? "w-32 sm:w-64 opacity-100" : "w-0 opacity-0"
-                  )}>
-                    <Input
-                      placeholder="Find in chat..."
-                      value={messageSearchQuery}
-                      onChange={(e) => setMessageSearchQuery(e.target.value)}
-                      className="h-12 sm:h-11 text-sm bg-muted/30 border-none focus-visible:ring-4 focus-visible:ring-primary/10 rounded-xl min-h-[48px]"
-                      autoFocus
-                    />
-                  </div>
+                  {/* Rendered only while open: a zero-width input left mounted
+                      is an invisible stop on the keyboard path. */}
+                  {isSearchingMessages && (
+                    <div className="flex items-center w-32 sm:w-64 animate-in fade-in slide-in-from-right-2 duration-200 ease-[var(--ease-apple)]">
+                      <Input
+                        aria-label="Find in this conversation"
+                        placeholder="Find in chat…"
+                        value={messageSearchQuery}
+                        onChange={(e) => setMessageSearchQuery(e.target.value)}
+                        className="h-11 text-sm bg-muted/30 border-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl"
+                        autoFocus
+                      />
+                    </div>
+                  )}
                   <Button
                     variant="ghost"
                     size="icon"
                     aria-label={isSearchingMessages ? "Close message search" : "Search messages"}
                     aria-expanded={isSearchingMessages}
                     className={cn(
-                      "rounded-xl h-12 w-12 sm:h-12 sm:w-12 transition-all duration-300 min-h-[48px]",
+                      "rounded-full h-11 w-11 transition-colors duration-200 ease-[var(--ease-apple)]",
                       isSearchingMessages ? "text-primary bg-primary/10 shadow-inner" : "text-muted-foreground hover:text-primary hover:bg-primary/5"
                     )}
                     onClick={() => {
@@ -547,22 +623,23 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
                       if (isSearchingMessages) setMessageSearchQuery("");
                     }}
                   >
-                    {isSearchingMessages ? <X className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" /> : <Search className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />}
+                    {isSearchingMessages ? <X className="h-5 w-5" aria-hidden="true" /> : <Search className="h-5 w-5" aria-hidden="true" />}
                   </Button>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="rounded-xl h-12 w-12 sm:h-12 sm:w-12 text-muted-foreground hover:text-primary hover:bg-primary/5 transition-all min-h-[48px]" aria-label="Conversation options">
-                        <MoreVertical className="h-5 w-5 sm:h-6 sm:w-6" />
+                      <Button variant="ghost" size="icon" className="rounded-full h-11 w-11 text-muted-foreground hover:text-primary hover:bg-primary/5 transition-colors duration-200 ease-[var(--ease-apple)]" aria-label="Conversation options">
+                        <MoreVertical className="h-5 w-5" aria-hidden="true" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56 sm:w-64 rounded-2xl p-2.5 shadow-2xl border-primary/5 animate-in fade-in zoom-in-95 duration-200">
-                      <DropdownMenuItem className="gap-4 cursor-pointer text-sm rounded-xl py-3" onSelect={handleViewProfile}>
-                        <div className="p-2 bg-primary/10 text-primary rounded-xl"><User className="h-4 w-4 sm:h-5 sm:w-5" /></div>
-                        <span className="font-black">View Profile</span>
+                    {/* Menu items: 12px top/bottom, 24px at the sides. */}
+                    <DropdownMenuContent align="end" className="w-56 sm:w-64 rounded-2xl p-2 shadow-token-lg border-border/60">
+                      <DropdownMenuItem className="gap-3 cursor-pointer text-sm rounded-xl py-3 px-3 min-h-[44px]" onSelect={handleViewProfile}>
+                        <div className="p-2 bg-primary/10 text-primary rounded-md"><User className="h-4 w-4" aria-hidden="true" /></div>
+                        <span className="font-medium">View profile</span>
                       </DropdownMenuItem>
-                      <DropdownMenuSeparator className="my-2.5" />
+                      <DropdownMenuSeparator className="my-1.5" />
                       <DropdownMenuItem 
-                        className="gap-4 cursor-pointer text-sm text-destructive focus:text-destructive rounded-xl py-3" 
+                        className="gap-3 cursor-pointer text-sm text-destructive focus:text-destructive rounded-xl py-3 px-3 min-h-[44px]"
                         onSelect={(e) => {
                           e.preventDefault();
                           setTimeout(() => {
@@ -570,42 +647,55 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
                           }, 100);
                         }}
                       >
-                        <div className="p-2 bg-destructive/10 text-destructive rounded-xl"><Trash2 className="h-4 w-4 sm:h-5 sm:w-5" /></div>
-                        <span className="font-black">Clear History</span>
+                        <div className="p-2 bg-destructive/10 text-destructive rounded-md"><Trash2 className="h-4 w-4" aria-hidden="true" /></div>
+                        <span className="font-medium">Clear history</span>
                       </DropdownMenuItem>
-                      <DropdownMenuItem className="gap-4 cursor-pointer text-sm text-destructive focus:text-destructive rounded-xl py-3" onSelect={(e) => {
+                      <DropdownMenuItem className="gap-3 cursor-pointer text-sm text-destructive focus:text-destructive rounded-xl py-3 px-3 min-h-[44px]" onSelect={(e) => {
                         e.preventDefault();
                         handleBlockUser();
                       }}>
-                        <div className="p-2 bg-destructive/10 text-destructive rounded-xl"><Ban className="h-4 w-4 sm:h-5 sm:w-5" /></div>
-                        <span className="font-black">Block User</span>
+                        <div className="p-2 bg-destructive/10 text-destructive rounded-md"><Ban className="h-4 w-4" aria-hidden="true" /></div>
+                        <span className="font-medium">Block user</span>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
               </header>
-              
+              </div>
+
               <ScrollArea
-                className="flex-1 bg-slate-50/30 dark:bg-background/20"
+                className="flex-1 bg-muted/30 dark:bg-background/30"
                 viewportRef={messagesViewportRef}
               >
-                <div className="p-4 sm:p-8 space-y-0.5">
+                {/* No `space-y` here: it outranks each row's own mt-* and
+                    flattens the grouping gap to a single value. */}
+                <div className="p-4 sm:p-8">
                   {filteredMessages.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-24 space-y-6 sm:space-y-8 text-center">
-                      <div className="relative">
-                        <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full" />
-                        <div className="relative p-7 sm:p-10 rounded-[2.5rem] bg-white dark:bg-card shadow-2xl border border-primary/5">
-                          <MessageSquare className="h-10 w-10 sm:h-16 sm:w-16 text-primary/40" />
-                        </div>
+                    <div className="flex flex-col items-center justify-center py-24 text-center" role="status">
+                      <div className="p-7 sm:p-10 rounded-[2.5rem] bg-card shadow-token-md border border-border/60 mb-8">
+                        <MessageSquare className="h-10 w-10 sm:h-16 sm:w-16 text-primary/40" aria-hidden="true" />
                       </div>
-                      <div className="space-y-3 px-8">
-                        <p className="font-black text-xl sm:text-3xl tracking-tight">
-                          No messages found
-                        </p>
-                        <p className="text-sm sm:text-base text-muted-foreground/70 max-w-[240px] sm:max-w-md mx-auto leading-relaxed font-bold">
-                          {messageSearchQuery ? "Try searching for something else." : "Start a conversation by sending a message below to discuss your project."}
-                        </p>
-                      </div>
+                      {messageSearchQuery ? (
+                        <>
+                          <p className="font-bold text-xl sm:text-2xl tracking-tight">No messages match “{messageSearchQuery}”</p>
+                          <p className="mt-2 text-sm sm:text-base text-muted-foreground max-w-[34ch] mx-auto leading-[1.5]">
+                            Only this conversation is searched, and only its message text.
+                          </p>
+                          <Button variant="outline" className="mt-6 h-11 rounded-full px-6" onClick={() => setMessageSearchQuery("")}>
+                            Clear search
+                          </Button>
+                        </>
+                      ) : (
+                        <>
+                          <p className="font-bold text-xl sm:text-2xl tracking-tight">No messages yet</p>
+                          <p className="mt-2 text-sm sm:text-base text-muted-foreground max-w-[34ch] mx-auto leading-[1.5]">
+                            Say hello to {activeConversation?.otherUser?.name ?? "them"} and talk through the project.
+                          </p>
+                          <Button className="mt-6 h-11 rounded-full px-6" onClick={() => composerRef.current?.focus()}>
+                            Write the first message
+                          </Button>
+                        </>
+                      )}
                     </div>
                   ) : (
                     <>
@@ -616,7 +706,7 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
                             size="sm"
                             onClick={handleLoadOlder}
                             loading={loadingOlderMessages}
-                            className="rounded-full px-4 h-8 text-xs font-semibold text-muted-foreground hover:text-primary hover:bg-primary/5 transition-all"
+                            className="rounded-full px-5 h-8 text-xs font-medium text-muted-foreground hover:text-primary hover:bg-primary/5 transition-colors duration-200 ease-[var(--ease-apple)]"
                           >
                             {loadingOlderMessages ? 'Loading…' : 'Load older messages'}
                           </Button>
@@ -635,13 +725,16 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
                         return (
                           <React.Fragment key={msg.id}>
                             {showDay && (
-                              <div className="flex justify-center py-2">
-                                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 bg-muted/40 px-3 py-1 rounded-full">
+                              <div className="flex justify-center py-3">
+                                {/* Chip padding 2x at the sides. */}
+                                <span className="liquid-glass text-caption1 font-semibold leading-[1.4] text-muted-foreground py-1.5 px-5 rounded-full">
                                   {msg.timestamp?.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}
                                 </span>
                               </div>
                             )}
-                            <div className={cn("flex group", isOwn ? "justify-end" : "justify-start", prevSame ? "mt-0.5" : "mt-2")}>
+                            {/* 2px inside one person's run, 12px between runs:
+                                the gap between groups clears 2x the gap inside. */}
+                            <div className={cn("flex group", isOwn ? "justify-end" : "justify-start", prevSame ? "mt-0.5" : "mt-3")}>
                               <div className={cn("flex flex-col max-w-[80%] sm:max-w-[68%]", isOwn ? "items-end" : "items-start")}>
                                 <MessageBubble
                                   message={{
@@ -651,6 +744,7 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
                                   isOwn={isOwn}
                                   nextSame={nextSame}
                                   prevSame={prevSame}
+                                  animateIn={idx === filteredMessages.length - 1}
                                   avatarUrl={activeConversation?.otherUser?.avatar}
                                   senderName={activeConversation?.otherUser?.name}
                                 >
@@ -659,21 +753,29 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
                                   )}
                                 </MessageBubble>
                                 {!nextSame && (
+                                  // Text beside an icon centres on the icon.
                                   <div className="flex items-center gap-1.5 mt-1 px-1">
-                                    <span className="text-[10px] text-muted-foreground/60">
+                                    <span className="text-caption2 leading-[1.4] text-muted-foreground tabular-nums">
                                       {formatMessageTime(msg.timestamp)}
                                     </span>
                                     {isOwn && (
-                                      <span className={cn(
-                                        "transition-colors",
-                                        msg.status === 'read' ? "text-primary" :
-                                        msg.status === 'failed' ? "text-destructive" : "text-muted-foreground/40",
-                                        msg.status === 'sending' ? "animate-pulse" : ""
-                                      )}>
-                                        {msg.status === 'read' ? <CheckCheck className="h-3 w-3" /> :
-                                         msg.status === 'delivered' ? <CheckCheck className="h-3 w-3" /> :
-                                         msg.status === 'failed' ? <X className="h-3 w-3" /> :
-                                         <Check className="h-3 w-3" />}
+                                      <span
+                                        className={cn(
+                                          "transition-colors duration-200 ease-[var(--ease-apple)]",
+                                          msg.status === 'read' ? "text-primary" :
+                                          msg.status === 'failed' ? "text-destructive" : "text-muted-foreground",
+                                          msg.status === 'sending' ? "animate-pulse" : ""
+                                        )}
+                                        aria-label={
+                                          msg.status === 'read' ? "Read" :
+                                          msg.status === 'delivered' ? "Delivered" :
+                                          msg.status === 'failed' ? "Not sent" : "Sent"
+                                        }
+                                      >
+                                        {msg.status === 'read' ? <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" /> :
+                                         msg.status === 'delivered' ? <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" /> :
+                                         msg.status === 'failed' ? <X className="h-3.5 w-3.5" aria-hidden="true" /> :
+                                         <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                                       </span>
                                     )}
                                   </div>
@@ -685,11 +787,20 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
                       })}
 
                       {activeConversationId && Array.from(typingUsers).some(key => key.startsWith(`${activeConversationId}:`)) && (
-                        <div className="flex justify-start mt-2">
-                          <div className="bg-white dark:bg-card border border-muted/30 rounded-[20px] px-4 py-2.5 flex items-center gap-1 bubble-in">
-                            <span className="typing-dot" />
-                            <span className="typing-dot" />
-                            <span className="typing-dot" />
+                        <div className="flex justify-start mt-3" role="status" aria-live="polite">
+                          {/* Same shape and inset as a received bubble, so the
+                              reply lands where the dots were. 200ms on
+                              --ease-apple; reduced motion stills it. */}
+                          <div
+                            className="bg-card shadow-token-md rounded-[26px] px-5 py-3 flex items-center gap-1 bubble-in ml-[42px]"
+                            style={{ animationDuration: '200ms' }}
+                          >
+                            <span className="typing-dot" aria-hidden="true" />
+                            <span className="typing-dot" aria-hidden="true" />
+                            <span className="typing-dot" aria-hidden="true" />
+                            <span className="sr-only">
+                              {activeConversation?.otherUser?.name ?? "They"} is typing
+                            </span>
                           </div>
                         </div>
                       )}
@@ -701,7 +812,7 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
               </ScrollArea>
 
               {/* Message Input Area */}
-              <div className="px-3 sm:px-6 py-2 sm:py-3 pb-[calc(0.75rem+var(--safe-bottom))] bg-white/95 dark:bg-card/95 border-t border-muted/20 backdrop-blur-xl shrink-0">
+              <div className="px-2 sm:px-3 py-2 sm:py-3 pb-[calc(0.75rem+var(--safe-bottom))] shrink-0">
                 {pendingAttachments.length > 0 && (
                   <div className="flex flex-wrap gap-2 mb-2 animate-in slide-in-from-bottom-2 duration-300">
                     {pendingAttachments.map((attachment, index) => (
@@ -715,19 +826,23 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
                 )}
                 <div className="flex items-end gap-2">
                   <div className="flex-1 relative">
-                    <div className="absolute left-1.5 bottom-1.5 z-10">
-                      <AttachmentInput 
+                    <label htmlFor="chat-composer" className="sr-only">Message</label>
+                    <div className="absolute left-1 bottom-1 z-10">
+                      <AttachmentInput
                         onAttach={handleAttach}
                         disabled={loading}
                       />
                     </div>
                     <textarea
+                      id="chat-composer"
+                      ref={composerRef}
+                      aria-label="Message"
                       rows={1}
                       value={messageInput}
                       onChange={(e) => {
                         setMessageInput(e.target.value);
                         e.target.style.height = 'auto';
-                        e.target.style.height = Math.min(e.target.scrollHeight, 104) + 'px';
+                        e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px';
                         
                         // Typing indicator
                         if (activeConversationId) {
@@ -748,34 +863,40 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
                           handleSendMessage();
                         }
                       }}
-                      placeholder="Message"
-                      className="w-full bg-muted/40 dark:bg-background/40 border border-border/40 focus:border-primary/40 focus:ring-2 focus:ring-primary/20 rounded-[20px] py-2.5 pl-11 pr-4 text-[15px] leading-snug resize-none transition-all scrollbar-hide min-h-[40px] max-h-[104px]"
+                      placeholder="Write a message…"
+                      // Pill, glass, no hairline. The composer is the only
+                      // interactive surface on this row, so the shape alone
+                      // has to say "type here" — a border would re-draw the
+                      // bar the header no longer has.
+                      className="liquid-glass w-full focus-visible:outline-none focus:ring-2 focus:ring-ring rounded-[26px] py-3.5 pl-[52px] pr-5 text-subhead leading-[1.4] resize-none scrollbar-hide min-h-[52px] max-h-[120px]"
                     />
                   </div>
                   <Button
                     onClick={handleSendMessage}
                     disabled={!messageInput.trim() && pendingAttachments.length === 0}
-                    loading={loading}
                     size="icon"
-                    className="h-10 w-10 rounded-full bg-primary hover:bg-primary/90 shadow-md shadow-primary/20 transition-all shrink-0 active:scale-90 disabled:opacity-40 disabled:scale-90"
+                    className="h-[52px] w-[52px] rounded-full bg-primary hover:bg-primary/90 shadow-token-brand transition-colors duration-200 ease-[var(--ease-apple)] shrink-0 disabled:opacity-40"
                    aria-label="Send message">
-                    {!loading && <Send className="h-4 w-4" />}
+                    <Send className="h-5 w-5" aria-hidden="true" />
                   </Button>
                 </div>
               </div>
 
             </>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center p-8 sm:p-12 text-center bg-slate-50/20 dark:bg-background/10">
-              <div className="relative mb-8 group">
-                <div className="absolute inset-0 bg-primary/15 blur-3xl rounded-full group-hover:bg-primary/20 transition-all duration-500" />
-                <div className="relative bg-white dark:bg-card p-8 sm:p-12 rounded-[3rem] shadow-2xl border border-primary/5 transition-transform duration-500 group-hover:scale-110">
-                  <MessageSquare className="h-16 w-16 sm:h-24 sm:w-24 text-primary shadow-primary/20" />
+            <div className="flex-1 flex flex-col items-center justify-center p-8 sm:p-12 text-center bg-muted/10 dark:bg-background/10">
+              <div className="relative mb-8">
+                <div className="relative bg-card p-8 sm:p-12 rounded-[3rem] shadow-token-md border border-border/60">
+                  <MessageSquare className="h-16 w-16 sm:h-24 sm:w-24 text-primary" aria-hidden="true" />
                 </div>
               </div>
-              <h2 className="text-2xl sm:text-4xl font-black mb-3 tracking-tight">Your Inbox</h2>
-              <p className="text-xs sm:text-base text-muted-foreground/70 max-w-[240px] sm:max-w-md mx-auto leading-relaxed font-medium">
-                {emptyStateText}
+              {/* Heading sits far from what came before and close to the line
+                  it introduces. */}
+              <h2 className="text-2xl sm:text-4xl font-black mb-2 tracking-tight">
+                {conversations.length === 0 ? "No conversations yet" : "Pick a conversation"}
+              </h2>
+              <p className="text-sm sm:text-base text-muted-foreground max-w-[38ch] mx-auto leading-[1.5]">
+                {conversations.length === 0 ? emptyStateText : "Choose someone on the left to read and reply to the thread."}
               </p>
               {/* Only shown when the inbox is genuinely empty -- the same panel
                   also covers "you have conversations but haven't picked one
@@ -784,8 +905,8 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
                   "start a conversation with an artist" with no way to actually
                   do that from here. */}
               {isClient && conversations.length === 0 && (
-                <Button asChild className="mt-6 rounded-full font-black text-xs uppercase tracking-widest h-11 px-6">
-                  <Link to="/explore-artists">Explore Artists</Link>
+                <Button asChild className="mt-6 rounded-full h-11 px-6">
+                  <Link to="/explore-artists">Explore artists</Link>
                 </Button>
               )}
             </div>
@@ -795,46 +916,51 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
     </div>
 
     <AlertDialog open={showClearConfirm} onOpenChange={setShowClearConfirm}>
-      <AlertDialogContent className="w-[92vw] max-w-md rounded-[2.5rem] border-none shadow-2xl backdrop-blur-xl bg-background/95 p-8">
+      <AlertDialogContent className="w-[92vw] max-w-md rounded-[2.5rem] border border-border/60 shadow-token-lg backdrop-blur-xl bg-background/95 p-8">
         <AlertDialogHeader className="space-y-4">
-          <div className="mx-auto w-16 h-16 rounded-full bg-red-500/10 flex items-center justify-center mb-2">
-            <Trash2 className="h-8 w-8 text-red-500" />
+          <div className="mx-auto w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mb-2">
+            <Trash2 className="h-8 w-8 text-destructive" aria-hidden="true" />
           </div>
-          <AlertDialogTitle className="text-2xl font-black text-center uppercase tracking-tight">Clear Chat History?</AlertDialogTitle>
-          <AlertDialogDescription className="text-center text-muted-foreground text-base font-medium leading-relaxed">
-            Are you sure you want to clear this chat? This will hide all previous messages for you.
+          <AlertDialogTitle className="text-2xl font-bold text-center tracking-tight">Clear chat history?</AlertDialogTitle>
+          <AlertDialogDescription className="text-center text-muted-foreground text-base leading-[1.5]">
+            This hides every message in this conversation for you. {activeConversation?.otherUser?.name ?? "The other person"} keeps their copy, and it can’t be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="flex flex-col sm:flex-row gap-3 mt-8">
-          <AlertDialogCancel className="h-14 flex-1 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] border-border/50 hover:bg-muted transition-all">Cancel</AlertDialogCancel>
-          <AlertDialogAction 
+          {/* 14px label in a 48px button is half its height; 10px in 56px was a
+              quarter. The confirm here IS the destructive action, so Cancel
+              sits beside it and takes focus. */}
+          <AlertDialogCancel autoFocus className="h-12 flex-1 rounded-2xl text-sm font-medium border-border/50 hover:bg-muted">Cancel</AlertDialogCancel>
+          <AlertDialogAction
             onClick={executeClearChat}
-            className="h-14 flex-1 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] bg-red-600 text-white hover:bg-red-700 shadow-xl shadow-red-500/20 transition-all border-none"
+            className="h-12 flex-1 rounded-2xl text-sm font-semibold bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-token-sm border-none"
           >
-            Clear History
+            Clear history
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
 
     <AlertDialog open={showBlockConfirm} onOpenChange={setShowBlockConfirm}>
-      <AlertDialogContent className="w-[92vw] max-w-md rounded-[2.5rem] border-none shadow-2xl backdrop-blur-xl bg-background/95 p-8">
+      <AlertDialogContent className="w-[92vw] max-w-md rounded-[2.5rem] border border-border/60 shadow-token-lg backdrop-blur-xl bg-background/95 p-8">
         <AlertDialogHeader className="space-y-4">
-          <div className="mx-auto w-16 h-16 rounded-full bg-amber-500/10 flex items-center justify-center mb-2">
-            <Ban className="h-8 w-8 text-amber-500" />
+          {/* One look for every destructive action: amber here and red next
+              door read as two different kinds of danger. */}
+          <div className="mx-auto w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mb-2">
+            <Ban className="h-8 w-8 text-destructive" aria-hidden="true" />
           </div>
-          <AlertDialogTitle className="text-2xl font-black text-center uppercase tracking-tight">Block User?</AlertDialogTitle>
-          <AlertDialogDescription className="text-center text-muted-foreground text-base font-medium leading-relaxed">
-            Are you sure you want to block {activeConversation?.otherUser?.name}? You won't receive messages from them.
+          <AlertDialogTitle className="text-2xl font-bold text-center tracking-tight">Block {activeConversation?.otherUser?.name}?</AlertDialogTitle>
+          <AlertDialogDescription className="text-center text-muted-foreground text-base leading-[1.5]">
+            You won’t receive messages from them, and this conversation closes.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="flex flex-col sm:flex-row gap-3 mt-8">
-          <AlertDialogCancel className="h-14 flex-1 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] border-border/50 hover:bg-muted transition-all">Cancel</AlertDialogCancel>
-          <AlertDialogAction 
+          <AlertDialogCancel autoFocus className="h-12 flex-1 rounded-2xl text-sm font-medium border-border/50 hover:bg-muted">Cancel</AlertDialogCancel>
+          <AlertDialogAction
             onClick={executeBlockUser}
-            className="h-14 flex-1 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] bg-amber-600 text-white hover:bg-amber-700 shadow-xl shadow-amber-500/20 transition-all border-none"
+            className="h-12 flex-1 rounded-2xl text-sm font-semibold bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-token-sm border-none"
           >
-            Block User
+            Block user
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

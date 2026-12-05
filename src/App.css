@@ -1,46 +1,39 @@
+/* App-level layout only. Colour, type, radius, shadow and motion tokens all
+   live in src/index.css — nothing here redefines them. */
 
 #root {
   margin: 0;
   padding: 0;
-  text-align: center;
+  max-width: none;
   width: 100%;
+  /* Was `text-align: center` here and `left` in a second #root block further
+     down: a long paragraph centred by inheritance is tip 1's exact failure,
+     and two rules for one selector is a bug waiting to be resolved the wrong
+     way. One block, left-aligned. */
+  text-align: left;
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Fix for sticky navbar and scrolling behavior */
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 80px; /* Adjust based on navbar height */
+  /* Clears the fixed navbar (64px mobile / 80px desktop) plus the notch. */
+  scroll-padding-top: calc(80px + env(safe-area-inset-top, 0px));
+}
+
+/* Smooth scrolling is motion: anyone who asked for less gets an instant jump
+   to the same place. (index.css carries the same guard for animations.) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
   margin: 0;
   padding: 0;
   width: 100%;
-  overflow-x: hidden;
-  /* Add padding-top to account for fixed navbar */
-  padding-top: 64px; /* Same as navbar height */
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
-  }
-}
-
-/* Remove #root styling from App.css that might conflict */
-#root {
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  text-align: left;
-  width: 100%;
+  /* clip, not hidden — hidden would make body a scroll container and kill
+     every position: sticky on the page. See the body rule in index.css. */
+  overflow-x: clip;
+  /* Offsets the fixed navbar. */
+  padding-top: 64px;
 }

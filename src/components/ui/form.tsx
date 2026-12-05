@@ -133,7 +133,7 @@ const FormDescription = React.forwardRef<
     <p
       ref={ref}
       id={formDescriptionId}
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-sm leading-[1.45] text-muted-foreground", className)}
       {...props}
     />
   )
@@ -155,7 +155,11 @@ const FormMessage = React.forwardRef<
     <p
       ref={ref}
       id={formMessageId}
-      className={cn("text-sm font-medium text-destructive", className)}
+      // Announced the moment it appears, so a keyboard or screen-reader user
+      // learns the field failed without hunting for it.
+      role="alert"
+      aria-live="polite"
+      className={cn("text-sm leading-[1.45] font-medium text-destructive", className)}
       {...props}
     >
       {body}

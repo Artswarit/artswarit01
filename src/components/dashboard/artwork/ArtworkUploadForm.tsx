@@ -29,9 +29,9 @@ const contentTypes = [
 ];
 
 const visibilityOptions = [
-  { id: "public", label: "Public - Visible to everyone" },
-  { id: "private", label: "Private - Only visible to you" },
-  { id: "followers", label: "Followers Only - Visible to your followers" },
+  { id: "public", label: "Public — visible to everyone" },
+  { id: "private", label: "Private — only visible to you" },
+  { id: "followers", label: "Followers only — visible to your followers" },
 ];
 
 const categories = [
@@ -147,8 +147,8 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
     // Validation
     if (!title.trim()) {
       toast({
-        title: "Error",
-        description: "Please enter a title for your artwork.",
+        title: "Title is required",
+        description: "Give your artwork a title so clients can find it.",
         variant: "destructive",
       });
       setIsUploading(false);
@@ -157,8 +157,8 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
 
     if (!selectedCategory) {
       toast({
-        title: "Error",
-        description: "Please select a category for your artwork.",
+        title: "Category is required",
+        description: "Pick the category this piece belongs in.",
         variant: "destructive",
       });
       setIsUploading(false);
@@ -167,8 +167,8 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
 
     if (selectedFiles.length === 0) {
       toast({
-        title: "Error",
-        description: "Please select at least one file to upload.",
+        title: "No file selected",
+        description: "Choose at least one file to upload.",
         variant: "destructive",
       });
       setIsUploading(false);
@@ -177,8 +177,8 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
 
     if (visibilityType === "premium" && !price) {
       toast({
-        title: "Error",
-        description: "Please enter a price for your premium/exclusive content.",
+        title: "Price is required",
+        description: "Premium and exclusive work needs a price before it can go live.",
         variant: "destructive",
       });
       setIsUploading(false);
@@ -208,13 +208,13 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
 
     if (result.error) {
       toast({
-        title: "Upload Failed",
+        title: "Upload failed",
         description: result.error,
         variant: "destructive",
       });
     } else {
       toast({
-        title: "Success",
+        title: "Artwork published",
         description: "Your artwork has been uploaded successfully!",
       });
       
@@ -250,40 +250,40 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
 
         {/* Limit Reached Warning */}
         {!canUploadPortfolio && (
-          <Card className="border-orange-200/50 bg-orange-50/50 dark:bg-orange-500/5 backdrop-blur-sm rounded-3xl overflow-hidden animate-in fade-in slide-in-from-top-4 duration-500">
+          <Card className="border-warning/30 bg-warning-muted backdrop-blur-sm rounded-3xl overflow-hidden animate-in fade-in slide-in-from-top-4 duration-500">
             <CardContent className="p-4 sm:p-6">
               <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
-                <div className="p-3 rounded-2xl bg-orange-100 dark:bg-orange-500/20 text-orange-600">
+                <div className="p-3 rounded-2xl bg-warning/15 text-warning">
                   <Lock className="h-6 w-6" />
                 </div>
                 <div className="flex-1 space-y-1">
-                  <p className="font-medium text-orange-800 dark:text-orange-400 uppercase tracking-tight">Portfolio limit reached</p>
-                  <p className="text-xs sm:text-sm text-orange-600/80 font-medium leading-relaxed">
+                  <p className="font-medium text-warning uppercase tracking-tight">Portfolio limit reached</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground font-medium leading-relaxed">
                     You've uploaded {portfolioCount}/{portfolioLimit} items. Upgrade to Pro for unlimited creative freedom!
                   </p>
                 </div>
                 <Button
                   type="button"
                   onClick={handleUpgrade}
-                  className="w-full sm:w-auto h-11 px-6 rounded-xl bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 hover:from-yellow-500 hover:via-orange-600 hover:to-red-600 text-white font-medium shadow-lg shadow-orange-500/20 transition-all hover:-translate-y-0.5"
+                  className="w-full sm:w-auto h-11 px-6 rounded-xl bg-warning text-warning-foreground font-medium transition-[transform] hover:-translate-y-0.5"
                 >
                   <Crown className="h-4 w-4 mr-2" />
-                  Upgrade Now
+                  Upgrade now
                 </Button>
               </div>
             </CardContent>
           </Card>
         )}
 
-        <Card className="rounded-[2rem] border-border/40 shadow-xl shadow-black/5 overflow-hidden">
+        <Card className="rounded-[2rem] border-border/40 overflow-hidden">
           <CardHeader className="bg-muted/30 px-5 py-4 sm:px-8 sm:py-6">
             <CardTitle className="flex items-center justify-between text-lg sm:text-xl font-medium tracking-tight">
               <span className="flex items-center gap-2.5">
                 <div className="h-2 w-2 rounded-full bg-primary" />
-                Content Type
+                Content type
               </span>
               {!isProArtist && (
-                <span className="text-[9px] sm:text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/60 bg-muted px-2.5 py-1 rounded-full border border-border/40">
+                <span className="text-caption2 sm:text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/60 bg-muted px-2.5 py-1 rounded-full border border-border/40">
                   {portfolioCount}/{portfolioLimit} items
                 </span>
               )}
@@ -326,30 +326,30 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
           </CardContent>
         </Card>
 
-        <Card className="rounded-[2rem] border-border/40 shadow-xl shadow-black/5">
+        <Card className="rounded-[2rem] border-border/40">
           <CardHeader className="bg-muted/30 px-5 py-4 sm:px-8 sm:py-6">
             <CardTitle className="flex items-center gap-2.5 text-lg sm:text-xl font-medium tracking-tight">
               <div className="h-2 w-2 rounded-full bg-primary" />
-              Artwork Details
+              Artwork details
             </CardTitle>
             <CardDescription className="text-xs sm:text-sm font-medium opacity-70">Provide essential information about your artwork</CardDescription>
           </CardHeader>
           <CardContent className="p-5 sm:p-8 space-y-6 sm:space-y-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
               <div className="space-y-2.5 sm:space-y-3">
-                <Label htmlFor="title" className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/80 ml-1">Artwork Title*</Label>
+                <Label htmlFor="title" className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/80 ml-1">Artwork title*</Label>
                 <Input 
                   id="title" 
                   value={title} 
                   onChange={(e) => setTitle(e.target.value)} 
                   placeholder="e.g. Celestial Dream"
-                  className="h-12 rounded-xl bg-muted/20 border-border/40 focus:ring-primary/20 focus:border-primary transition-all font-medium text-sm sm:text-base"
+                  className="h-12 rounded-xl bg-muted/20 border-border/40 focus:ring-primary/20 focus:border-primary transition-[box-shadow,background-color,border-color,color,fill,stroke] font-medium text-sm sm:text-base"
                   required
                 />
               </div>
 
               <div className="space-y-2.5 sm:space-y-3">
-                <Label htmlFor="category" className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/80 ml-1">Primary Category*</Label>
+                <Label htmlFor="category" className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/80 ml-1">Primary category*</Label>
                 <Select value={selectedCategory} onValueChange={setSelectedCategory}>
                   <SelectTrigger id="category" className="h-12 rounded-xl bg-muted/20 border-border/40 focus:ring-primary/20 focus:border-primary font-medium text-sm sm:text-base">
                     <SelectValue placeholder="Select a category" />
@@ -366,22 +366,22 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
             </div>
             
             <div className="space-y-2.5 sm:space-y-3">
-              <Label htmlFor="description" className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/80 ml-1">Project Description</Label>
+              <Label htmlFor="description" className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/80 ml-1">Project description</Label>
               <Textarea 
                 id="description" 
                 value={description} 
                 onChange={(e) => setDescription(e.target.value)} 
                 placeholder="Describe the story, inspiration, or process behind this piece..."
-                className="min-h-[120px] rounded-2xl bg-muted/20 border-border/40 focus:ring-primary/20 focus:border-primary transition-all font-medium leading-relaxed text-sm sm:text-base"
+                className="min-h-[120px] rounded-2xl bg-muted/20 border-border/40 focus:ring-primary/20 focus:border-primary transition-[box-shadow,background-color,border-color,color,fill,stroke] font-medium leading-relaxed text-sm sm:text-base"
                 rows={4}
               />
             </div>
             
             <div className="space-y-4">
               <Label htmlFor="upload" className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/80 ml-1">
-                Upload {selectedType === "image" ? "Images" : selectedType === "audio" ? "Audio Files" : "Videos"}*
+                Upload {selectedType === "image" ? "images" : selectedType === "audio" ? "audio files" : "videos"}*
               </Label>
-              <div className="group relative border-2 border-dashed border-border/60 rounded-[2rem] p-5 sm:p-12 text-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all duration-500 ease-out overflow-hidden">
+              <div className="group relative border-2 border-dashed border-border/60 rounded-[2rem] p-5 sm:p-12 text-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-[background-color,border-color,color,fill,stroke] duration-500 ease-out overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                 
                 <Input 
@@ -412,7 +412,7 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
                       <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-primary text-primary-foreground font-medium text-[10px] sm:text-xs uppercase tracking-[0.07em] shadow-lg shadow-primary/20">
                         {selectedFiles.length} {selectedFiles.length === 1 ? 'file' : 'files'} selected
                       </div>
-                      <p className="text-[9px] sm:text-xs text-muted-foreground font-medium max-w-md mx-auto truncate px-4 italic opacity-80">
+                      <p className="text-caption2 sm:text-xs text-muted-foreground font-medium max-w-md mx-auto truncate px-4 italic opacity-80">
                         {selectedFiles.map(f => f.name).join(", ")}
                       </p>
                     </div>
@@ -425,19 +425,19 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
           </CardContent>
         </Card>
 
-        <Card className="rounded-[2rem] border-border/40 shadow-xl shadow-black/5">
+        <Card className="rounded-[2rem] border-border/40">
           <CardHeader className="bg-muted/30 px-5 py-4 sm:px-8 sm:py-6">
             <CardTitle className="flex items-center gap-2.5 text-lg sm:text-xl font-medium tracking-tight">
               <div className="h-2 w-2 rounded-full bg-primary" />
-              Visibility & Monetization
+              Visibility and monetization
             </CardTitle>
             <CardDescription className="text-xs sm:text-sm font-medium opacity-70">Define access rights and pricing strategy</CardDescription>
           </CardHeader>
           <CardContent className="p-5 sm:p-8 space-y-6 sm:space-y-8">
             <div className="space-y-3 sm:space-y-4">
-              <Label className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/80 ml-1">Discovery Visibility</Label>
+              <Label htmlFor="visibility" className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/80 ml-1">Discovery visibility</Label>
               <Select value={visibility} onValueChange={setVisibility}>
-                <SelectTrigger className="h-12 rounded-xl bg-muted/20 border-border/40 focus:ring-primary/20 focus:border-primary font-medium text-sm sm:text-base">
+                <SelectTrigger id="visibility" className="h-12 rounded-xl bg-muted/20 border-border/40 focus:ring-primary/20 focus:border-primary font-medium text-sm sm:text-base">
                   <SelectValue placeholder="Select visibility" />
                 </SelectTrigger>
                 <SelectContent className="rounded-2xl border-border/40 shadow-2xl">
@@ -449,8 +449,8 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
             </div>
 
             <div className="space-y-3 sm:space-y-4">
-              <Label className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/80 ml-1">Access Tier & Pricing</Label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+              <Label className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/80 ml-1" id="access-tier-label">Access tier and pricing</Label>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4" role="radiogroup" aria-labelledby="access-tier-label">
                 {[
                   { id: "free", label: "Free", desc: "Open to the world" },
                   { id: "premium", label: "Premium", desc: "One-time purchase" },
@@ -470,7 +470,7 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
                       "text-sm sm:text-base font-medium uppercase tracking-tight mb-0.5 sm:mb-1 transition-colors",
                       visibilityType === tier.id ? "text-primary" : "text-foreground"
                     )}>{tier.label}</p>
-                    <p className="text-[10px] sm:text-[11px] text-muted-foreground font-medium opacity-70 leading-tight">{tier.desc}</p>
+                    <p className="text-[10px] sm:text-caption2 text-muted-foreground font-medium opacity-70 leading-tight">{tier.desc}</p>
                     {visibilityType === tier.id && (
                       <div className="absolute top-3 right-3 h-1.5 w-1.5 rounded-full bg-primary" />
                     )}
@@ -481,7 +481,7 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
 
             {(visibilityType === "premium" || visibilityType === "exclusive") && (
               <div className="space-y-3 sm:space-y-4 p-5 sm:p-6 rounded-[2rem] bg-primary/5 border border-primary/10 animate-in zoom-in-95 duration-500">
-                <Label htmlFor="price" className="text-[10px] font-medium uppercase tracking-[0.07em] text-primary/80 ml-1">Set Your Price ({userCurrency})*</Label>
+                <Label htmlFor="price" className="text-[10px] font-medium uppercase tracking-[0.07em] text-primary/80 ml-1">Set your price ({userCurrency})*</Label>
                 <div className="relative group">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-primary font-medium text-base sm:text-lg">{userCurrencySymbol}</span>
                   <Input 
@@ -492,7 +492,7 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
                     type="number"
                     min="0"
                     step="0.01"
-                    className="h-12 sm:h-14 pl-10 sm:pl-12 rounded-xl bg-background border-primary/20 focus:ring-primary/20 focus:border-primary transition-all font-medium text-base sm:text-lg"
+                    className="h-12 sm:h-14 pl-10 sm:pl-12 rounded-xl bg-background border-primary/20 focus:ring-primary/20 focus:border-primary transition-[box-shadow,background-color,border-color,color,fill,stroke] font-medium text-base sm:text-lg tabular-nums"
                   />
                 </div>
                 <div className="flex items-start gap-2 text-[10px] sm:text-xs text-muted-foreground/60 font-medium leading-relaxed italic">
@@ -506,9 +506,9 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
               </div>
             )}
 
-            <div className="flex items-center justify-between p-4 sm:p-6 rounded-2xl border border-border/40 bg-muted/10 group hover:border-primary/20 transition-all duration-300">
+            <div className="flex items-center justify-between p-4 sm:p-6 rounded-2xl border border-border/40 bg-muted/10 group hover:border-primary/20 transition-[background-color,border-color,color,fill,stroke] duration-300">
               <div className="space-y-0.5 sm:space-y-1">
-                <Label htmlFor="schedule" className="font-medium text-xs sm:text-sm uppercase tracking-tight group-hover:text-primary transition-colors cursor-pointer">Schedule Release</Label>
+                <Label htmlFor="schedule" className="font-medium text-xs sm:text-sm uppercase tracking-tight group-hover:text-primary transition-colors cursor-pointer">Schedule release</Label>
                 <p className="text-[10px] sm:text-xs text-muted-foreground font-medium opacity-60">Set a future date for this content to go live</p>
               </div>
               <Switch id="schedule" checked={scheduleRelease} onCheckedChange={setScheduleRelease} className="data-[state=checked]:bg-primary" />
@@ -516,10 +516,10 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
 
             {scheduleRelease && (
               <div className="space-y-2.5 sm:space-y-3 animate-in fade-in slide-in-from-top-4 duration-500">
-                <Label className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/80 ml-1">Launch Date</Label>
+                <Label className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/80 ml-1">Launch date</Label>
                 <Popover>
                   <PopoverTrigger asChild>
-                    <Button variant="outline" className="h-12 w-full justify-start text-left font-medium rounded-xl border-border/40 bg-muted/20 hover:bg-muted/30 transition-all text-sm sm:text-base">
+                    <Button variant="outline" className="h-12 w-full justify-start text-left font-medium rounded-xl border-border/40 bg-muted/20 hover:bg-muted/30 transition-[transform,background-color,border-color,color,fill,stroke] text-sm sm:text-base">
                       <CalendarIcon className="mr-3 h-4 w-4 text-primary" />
                       {releaseDate ? format(releaseDate, "PPP") : <span className="opacity-50">Pick a future date</span>}
                     </Button>
@@ -541,26 +541,19 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
         </Card>
 
         <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 pt-4 px-2 sm:px-0">
+          {/* Shared Button loading state (DESIGN_TOKENS §8) instead of a local spinner. */}
           <Button 
             type="submit" 
-            disabled={isUploading}
-            className="w-full sm:flex-1 h-12 sm:h-14 rounded-2xl font-medium text-sm sm:text-base uppercase tracking-[0.07em] shadow-xl shadow-primary/20 transition-all hover:shadow-2xl hover:-translate-y-1 active:scale-95 disabled:opacity-50 disabled:hover:translate-y-0"
+            loading={isUploading}
+            loadingText={
+              uploadProgress !== null && uploadProgress < 100
+                ? `Uploading ${uploadProgress}%`
+                : 'Publishing…'
+            }
+            className="w-full sm:flex-1 h-12 sm:h-14 rounded-2xl font-medium text-sm sm:text-base uppercase tracking-[0.07em] tabular-nums shadow-xl shadow-primary/20 transition-[transform,opacity,box-shadow,background-color,border-color,color,fill,stroke] hover:shadow-2xl hover:-translate-y-1 active:scale-95 disabled:opacity-50 disabled:hover:translate-y-0"
           >
-            {isUploading ? (
-              <div className="flex items-center gap-3">
-                <div className="h-4 w-4 sm:h-5 sm:w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                <span className="tabular-nums">
-                  {uploadProgress !== null && uploadProgress < 100
-                    ? `Uploading ${uploadProgress}%`
-                    : 'Processing...'}
-                </span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <span>Publish Artwork</span>
-                <Plus className="h-5 w-5" />
-              </div>
-            )}
+            <Plus className="h-5 w-5 mr-2" />
+            Publish artwork
           </Button>
           
           <Button 
@@ -568,7 +561,7 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
             variant="ghost" 
             onClick={onCancel}
             disabled={isUploading}
-            className="w-full sm:w-auto h-12 sm:h-14 px-10 rounded-2xl font-medium text-[10px] sm:text-xs uppercase tracking-[0.07em] text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all"
+            className="w-full sm:w-auto h-12 sm:h-14 px-10 rounded-2xl font-medium text-[10px] sm:text-xs uppercase tracking-[0.07em] text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-[background-color,border-color,color,fill,stroke]"
           >
             Cancel
           </Button>
@@ -579,9 +572,9 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
       <AlertDialog open={showAiConfirm} onOpenChange={setShowAiConfirm}>
         <AlertDialogContent className="rounded-3xl border-border/40 shadow-2xl max-w-[90vw] sm:max-w-lg">
           <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2 text-amber-600">
+            <AlertDialogTitle className="flex items-center gap-2 text-warning">
               <AlertTriangle className="h-5 w-5" />
-              AI Content Detected
+              AI content detected
             </AlertDialogTitle>
             <AlertDialogDescription className="text-sm font-medium leading-relaxed">
               Some files have been flagged as potential AI-generated content. While allowed, this may affect content visibility and discovery in certain regions.
@@ -590,8 +583,8 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-col sm:flex-row gap-2">
-            <AlertDialogCancel className="h-12 rounded-xl font-bold border-border/40 hover:bg-muted/50 transition-all">
-              Cancel Upload
+            <AlertDialogCancel className="h-12 rounded-xl font-bold border-border/40 hover:bg-muted/50 transition-[background-color,border-color,color,fill,stroke]">
+              Cancel upload
             </AlertDialogCancel>
             <AlertDialogAction 
               onClick={() => {
@@ -603,9 +596,9 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
                   if (form) form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
                 }, 100);
               }}
-              className="h-12 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-lg shadow-amber-600/20 transition-all"
+              className="h-12 rounded-xl bg-warning text-warning-foreground font-bold transition-[background-color,border-color,color,fill,stroke] hover:bg-warning/90"
             >
-              Proceed Anyway
+              Upload anyway
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

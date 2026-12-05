@@ -39,7 +39,7 @@ const CharCounter = ({ value, className }: { value: string; className?: string }
     <span
       aria-live="polite"
       className={cn(
-        'text-[11px] tabular-nums',
+        'text-caption2 tabular-nums',
         remaining <= 0 ? 'text-destructive' : remaining <= 20 ? 'text-warning' : 'text-muted-foreground',
         className,
       )}
@@ -59,7 +59,7 @@ const MiniProfileCard = ({ name, avatarUrl, userId }: { name: string; avatarUrl:
       </Avatar>
       <div className="min-w-0">
         <p className="font-semibold text-sm text-foreground group-hover:text-primary transition-colors truncate">{name}</p>
-        <p className="text-[11px] text-muted-foreground">View profile</p>
+        <p className="text-caption2 text-muted-foreground">View profile</p>
       </div>
     </Link>
   </div>
@@ -317,7 +317,7 @@ const CommentItem = ({
       <div className="flex gap-3">
         {/* Avatar - clickable to profile */}
         <Link to={`/artist/${userId}`} className="shrink-0 cursor-pointer">
-          <Avatar className="h-9 w-9 hover:ring-2 hover:ring-primary/30 transition-all">
+          <Avatar className="h-9 w-9 hover:ring-2 hover:ring-primary/30 transition-[box-shadow]">
             <AvatarImage src={feedback.profiles?.avatar_url ?? undefined} />
             <AvatarFallback className="text-xs bg-muted">
               {userName.charAt(0)?.toUpperCase()}
@@ -349,13 +349,13 @@ const CommentItem = ({
                 <button
                   onClick={handleSaveEdit}
                   disabled={!editText.trim() || savingEdit}
-                  className="text-[11px] font-semibold text-primary disabled:opacity-40"
+                  className="text-caption2 font-semibold text-primary disabled:opacity-40"
                 >
                   {savingEdit ? 'Saving…' : 'Save'}
                 </button>
                 <button
                   onClick={() => { setIsEditing(false); setEditText(feedback.content); }}
-                  className="text-[11px] text-muted-foreground hover:text-foreground"
+                  className="text-caption2 text-muted-foreground hover:text-foreground"
                 >
                   Cancel
                 </button>
@@ -372,11 +372,11 @@ const CommentItem = ({
           )}
           {!isEditing && (
             <div className="flex items-center gap-4 mt-1.5">
-              <span className="text-[11px] text-muted-foreground">{timeAgo}</span>
+              <span className="text-caption2 text-muted-foreground">{timeAgo}</span>
               {user && (
                 <button
                   onClick={() => handleStartReply()}
-                  className="text-[11px] font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                  className="text-caption2 font-semibold text-muted-foreground hover:text-foreground transition-colors"
                 >
                   Reply
                 </button>
@@ -385,13 +385,13 @@ const CommentItem = ({
                 <>
                   <button
                     onClick={() => { setIsEditing(true); setEditText(feedback.content); }}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                    className="inline-flex items-center gap-1 text-caption2 font-semibold text-muted-foreground hover:text-foreground transition-colors"
                   >
                     <Pencil className="h-3 w-3" aria-hidden="true" /> Edit
                   </button>
                   <button
                     onClick={() => setConfirmDelete(true)}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground hover:text-destructive transition-colors"
+                    className="inline-flex items-center gap-1 text-caption2 font-semibold text-muted-foreground hover:text-destructive transition-colors"
                   >
                     <Trash2 className="h-3 w-3" aria-hidden="true" /> Delete
                   </button>
@@ -399,17 +399,17 @@ const CommentItem = ({
               )}
               {isOwnComment && confirmDelete && (
                 <>
-                  <span className="text-[11px] text-muted-foreground">Delete this comment?</span>
+                  <span className="text-caption2 text-muted-foreground">Delete this comment?</span>
                   <button
                     onClick={handleDelete}
                     disabled={deleting}
-                    className="text-[11px] font-semibold text-destructive disabled:opacity-40"
+                    className="text-caption2 font-semibold text-destructive disabled:opacity-40"
                   >
                     {deleting ? 'Deleting…' : 'Yes, delete'}
                   </button>
                   <button
                     onClick={() => setConfirmDelete(false)}
-                    className="text-[11px] text-muted-foreground hover:text-foreground"
+                    className="text-caption2 text-muted-foreground hover:text-foreground"
                   >
                     Cancel
                   </button>
@@ -442,7 +442,7 @@ const CommentItem = ({
               </button>
               <button
                 onClick={() => { setShowReplyInput(false); setReplyText(''); }}
-                className="text-[11px] text-muted-foreground hover:text-foreground"
+                className="text-caption2 text-muted-foreground hover:text-foreground"
               >
                 Cancel
               </button>
@@ -453,7 +453,7 @@ const CommentItem = ({
           {replyCount > 0 && (
             <button
               onClick={toggleReplies}
-              className="flex items-center gap-1 mt-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center gap-1 mt-2 text-caption2 font-semibold text-muted-foreground hover:text-foreground transition-colors"
             >
               <div className="w-6 h-px bg-muted-foreground/40" />
               {showReplies ? (
@@ -477,7 +477,7 @@ const CommentItem = ({
                   return (
                     <div key={reply.id} className="flex gap-2.5 pl-3">
                       <Link to={`/artist/${reply.user_id}`} className="shrink-0 cursor-pointer">
-                        <Avatar className="h-7 w-7 hover:ring-2 hover:ring-primary/30 transition-all">
+                        <Avatar className="h-7 w-7 hover:ring-2 hover:ring-primary/30 transition-[box-shadow]">
                           <AvatarImage src={reply.profiles?.avatar_url ?? undefined} />
                           <AvatarFallback className="text-[10px] bg-muted">
                             {replyName.charAt(0)?.toUpperCase()}
@@ -494,7 +494,7 @@ const CommentItem = ({
                                 onChange={(e) => setReplyEditText(e.target.value)}
                                 aria-label="Edit reply"
                                 autoFocus
-                                className="flex-1 text-[13px] bg-muted/50 rounded-full px-3 py-1.5 outline-none focus:ring-1 focus:ring-primary/30 border border-border/40"
+                                className="flex-1 text-footnote bg-muted/50 rounded-full px-3 py-1.5 outline-none focus:ring-1 focus:ring-primary/30 border border-border/40"
                                 onKeyDown={(e) => {
                                   if (e.key === 'Enter') handleSaveReplyEdit(reply.id);
                                   if (e.key === 'Escape') setEditingReplyId(null);
@@ -521,8 +521,8 @@ const CommentItem = ({
                           </div>
                         ) : (
                           <>
-                            <div className="text-[13px] leading-snug">
-                              <UsernameLink name={replyName} avatarUrl={reply.profiles?.avatar_url ?? null} userId={reply.user_id} className="mr-1 text-[13px]" />
+                            <div className="text-footnote leading-snug">
+                              <UsernameLink name={replyName} avatarUrl={reply.profiles?.avatar_url ?? null} userId={reply.user_id} className="mr-1 text-footnote" />
                               <span className="text-foreground/90">{renderContentWithMentions(reply.content, userMap)}</span>
                             </div>
                             <div className="flex flex-wrap items-center gap-3 mt-1">
@@ -579,7 +579,7 @@ const CommentItem = ({
                   );
                 })
               ) : (
-                <p className="text-[11px] text-muted-foreground pl-3">No replies yet</p>
+                <p className="text-caption2 text-muted-foreground pl-3">No replies yet</p>
               )}
             </div>
           )}

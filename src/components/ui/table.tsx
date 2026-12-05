@@ -58,7 +58,7 @@ const TableRow = React.forwardRef<
   <tr
     ref={ref}
     className={cn(
-      "border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted",
+      "border-b transition-colors duration-150 ease-apple hover:bg-muted/50 data-[state=selected]:bg-muted",
       className
     )}
     {...props}
@@ -66,14 +66,24 @@ const TableRow = React.forwardRef<
 ))
 TableRow.displayName = "TableRow"
 
+/**
+ * Tip 17 — pass `numeric` on a column of quantities people compare (amounts,
+ * counts, percentages, durations) and on its header. It right-aligns the
+ * column and turns on tabular figures so ones sit under ones and the digits
+ * stop jiggling as values change. Leave it off for numbers that are names
+ * (order IDs, phone numbers) and for text columns.
+ */
+type NumericCellProps = { numeric?: boolean }
+
 const TableHead = React.forwardRef<
   HTMLTableCellElement,
-  React.ThHTMLAttributes<HTMLTableCellElement>
->(({ className, ...props }, ref) => (
+  React.ThHTMLAttributes<HTMLTableCellElement> & NumericCellProps
+>(({ className, numeric, ...props }, ref) => (
   <th
     ref={ref}
     className={cn(
-      "h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
+      "h-12 px-4 align-middle font-semibold text-muted-foreground [&:has([role=checkbox])]:pr-0",
+      numeric ? "text-right tabular-nums" : "text-left",
       className
     )}
     {...props}
@@ -83,11 +93,15 @@ TableHead.displayName = "TableHead"
 
 const TableCell = React.forwardRef<
   HTMLTableCellElement,
-  React.TdHTMLAttributes<HTMLTableCellElement>
->(({ className, ...props }, ref) => (
+  React.TdHTMLAttributes<HTMLTableCellElement> & NumericCellProps
+>(({ className, numeric, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn("p-4 align-middle [&:has([role=checkbox])]:pr-0", className)}
+    className={cn(
+      "p-4 align-middle [&:has([role=checkbox])]:pr-0",
+      numeric && "text-right tabular-nums",
+      className
+    )}
     {...props}
   />
 ))

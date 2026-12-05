@@ -5,6 +5,7 @@ import { useAdvancedAnalytics } from "@/hooks/useAdvancedAnalytics";
 import LockedFeature from "@/components/premium/LockedFeature";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   Area,
   AreaChart,
@@ -58,7 +59,8 @@ const AdvancedAnalytics: React.FC = () => {
                   <Icon className="h-3.5 w-3.5" />
                   <span className="truncate">{meta.label}</span>
                 </div>
-                <div className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">
+                {/* Tip 18: the gap between a 12px label and its number equals the label's own size. */}
+                <div className="mt-3 text-2xl font-semibold tracking-tight tabular-nums">
                   {loading ? <Skeleton className="h-7 w-16" /> : value.toLocaleString()}
                 </div>
               </CardContent>
@@ -75,19 +77,17 @@ const AdvancedAnalytics: React.FC = () => {
           {loading ? (
             <Skeleton className="h-full w-full" />
           ) : !data?.trend?.length ? (
-            <div className="h-full flex items-center justify-center text-sm text-muted-foreground">
-              No views recorded yet.
+            <div className="h-full flex flex-col items-center justify-center gap-1 px-6 text-center">
+              <p className="text-sm font-medium text-foreground">No profile views yet</p>
+              <p className="text-sm text-muted-foreground">
+                Views are counted from the day you publish — this chart fills in as people find you.
+              </p>
             </div>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={data.trend}>
-                <defs>
-                  <linearGradient id="aaViews" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.4} />
-                    <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
+                {/* Flat fill rather than a gradient (law of Prägnanz): one hue, one strength. */}
+                <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.15} />
                 <XAxis dataKey="day" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
                 <Tooltip
@@ -103,7 +103,8 @@ const AdvancedAnalytics: React.FC = () => {
                   dataKey="views"
                   stroke="hsl(var(--primary))"
                   strokeWidth={2}
-                  fill="url(#aaViews)"
+                  fill="hsl(var(--primary))"
+                  fillOpacity={0.12}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -123,18 +124,31 @@ const AdvancedAnalytics: React.FC = () => {
               <Skeleton className="h-6 w-2/3" />
             </div>
           ) : !data?.sources?.length ? (
-            <p className="text-sm text-muted-foreground">No source data yet.</p>
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-foreground">No discovery sources yet</p>
+              <p className="text-sm text-muted-foreground">
+                Once visitors arrive, this lists where they came from — search, a profile link, or a share.
+              </p>
+            </div>
           ) : (
-            <ul className="divide-y divide-border/60">
-              {data.sources.map((s) => (
-                <li key={s.source} className="flex items-center justify-between py-3">
-                  <span className="text-sm capitalize">{s.source}</span>
-                  <span className="text-sm font-semibold tabular-nums">
-                    {s.count.toLocaleString()}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="h-auto pb-2 text-xs">Source</TableHead>
+                  <TableHead numeric className="h-auto pb-2 text-xs">Views</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {data.sources.map((s) => (
+                  <TableRow key={s.source}>
+                    <TableCell className="px-0 py-3 text-sm capitalize">{s.source}</TableCell>
+                    <TableCell numeric className="px-0 py-3 text-sm">
+                      {s.count.toLocaleString()}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           )}
         </CardContent>
       </Card>

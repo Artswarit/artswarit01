@@ -36,8 +36,8 @@ const ClientWorkHistory: React.FC<ClientWorkHistoryProps> = ({ stats }) => {
             <div className="w-10 h-10 mx-auto mb-2 rounded-full bg-primary/10 flex items-center justify-center">
               <Briefcase className="w-5 h-5 text-primary" />
             </div>
-            <p className="text-xl font-bold text-foreground">{stats.totalProjects}</p>
-            <p className="text-[10px] sm:text-xs text-muted-foreground">Total Requests</p>
+            <p className="text-xl font-bold text-foreground tabular-nums">{stats.totalProjects}</p>
+            <p className="text-[10px] sm:text-xs text-muted-foreground">Total requests</p>
           </div>
 
           {/* Completed */}
@@ -45,17 +45,17 @@ const ClientWorkHistory: React.FC<ClientWorkHistoryProps> = ({ stats }) => {
             <div className="w-10 h-10 mx-auto mb-2 rounded-full bg-green-500/10 flex items-center justify-center">
               <CheckCircle className="w-5 h-5 text-green-500" />
             </div>
-            <p className="text-xl font-bold text-green-600">{stats.completedProjects}</p>
+            <p className="text-xl font-bold text-foreground tabular-nums">{stats.completedProjects}</p>
             <p className="text-[10px] sm:text-xs text-muted-foreground">Completed</p>
           </div>
 
           {/* In Progress */}
           <div className="text-center p-3 bg-muted/30 rounded-xl">
-            <div className="w-10 h-10 mx-auto mb-2 rounded-full bg-blue-500/10 flex items-center justify-center">
-              <Clock className="w-5 h-5 text-blue-500" />
+            <div className="w-10 h-10 mx-auto mb-2 rounded-full bg-primary/10 flex items-center justify-center">
+              <Clock className="w-5 h-5 text-primary" />
             </div>
-            <p className="text-xl font-bold text-blue-600">{stats.inProgressProjects}</p>
-            <p className="text-[10px] sm:text-xs text-muted-foreground">In Progress</p>
+            <p className="text-xl font-bold text-foreground tabular-nums">{stats.inProgressProjects}</p>
+            <p className="text-[10px] sm:text-xs text-muted-foreground">In progress</p>
           </div>
 
           {/* Cancelled */}
@@ -63,7 +63,7 @@ const ClientWorkHistory: React.FC<ClientWorkHistoryProps> = ({ stats }) => {
             <div className="w-10 h-10 mx-auto mb-2 rounded-full bg-red-500/10 flex items-center justify-center">
               <XCircle className="w-5 h-5 text-red-500" />
             </div>
-            <p className="text-xl font-bold text-red-600">{stats.cancelledProjects}</p>
+            <p className="text-xl font-bold text-foreground tabular-nums">{stats.cancelledProjects}</p>
             <p className="text-[10px] sm:text-xs text-muted-foreground">Cancelled</p>
           </div>
 
@@ -72,17 +72,17 @@ const ClientWorkHistory: React.FC<ClientWorkHistoryProps> = ({ stats }) => {
             <div className="w-10 h-10 mx-auto mb-2 rounded-full bg-amber-500/10 flex items-center justify-center">
               <Timer className="w-5 h-5 text-amber-500" />
             </div>
-            <p className="text-xl font-bold text-amber-600">{stats.avgResponseTime || 'N/A'}</p>
-            <p className="text-[10px] sm:text-xs text-muted-foreground">Avg Response</p>
+            <p className="text-xl font-bold text-foreground tabular-nums">{stats.avgResponseTime || 'N/A'}</p>
+            <p className="text-[10px] sm:text-xs text-muted-foreground">Avg response</p>
           </div>
 
           {/* Completion Rate */}
           <div className="text-center p-3 bg-muted/30 rounded-xl">
-            <div className="w-10 h-10 mx-auto mb-2 rounded-full bg-purple-500/10 flex items-center justify-center">
-              <Activity className="w-5 h-5 text-purple-500" />
+            <div className="w-10 h-10 mx-auto mb-2 rounded-full bg-primary/10 flex items-center justify-center">
+              <Activity className="w-5 h-5 text-primary" />
             </div>
-            <p className="text-xl font-bold text-purple-600">{completionRate}%</p>
-            <p className="text-[10px] sm:text-xs text-muted-foreground">Completion Rate</p>
+            <p className="text-xl font-bold text-foreground tabular-nums">{completionRate}%</p>
+            <p className="text-[10px] sm:text-xs text-muted-foreground">Completion rate</p>
           </div>
         </div>
       </CardContent>

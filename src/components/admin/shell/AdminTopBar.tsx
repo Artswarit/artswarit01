@@ -13,13 +13,13 @@ export default function AdminTopBar() {
   const allOk = (health || []).every((h) => h.status === "operational");
   const anyDown = (health || []).some((h) => h.status === "down");
   const label = anyDown ? "Incident detected" : allOk ? "All systems normal" : "Partial degradation";
-  const dot = anyDown ? "bg-rose-500" : allOk ? "bg-emerald-500" : "bg-amber-500";
+  const dot = anyDown ? "bg-destructive" : allOk ? "bg-success" : "bg-warning";
 
   const initials = (profile?.full_name || user?.email || "A")
     .split(" ").map((s) => s[0]).slice(0, 2).join("").toUpperCase();
 
   return (
-    <header className="h-16 border-b bg-background/85 backdrop-blur-md sticky top-0 z-30 flex items-center gap-3 px-4">
+ <header className="h-16 liquid-glass sticky top-0 z-30 flex items-center gap-3 px-4">
       <SidebarTrigger className="md:hidden" />
 
       <div className="flex-1 max-w-xl relative hidden sm:block">
@@ -41,7 +41,7 @@ export default function AdminTopBar() {
         </button>
         <button className="h-9 w-9 rounded-full hover:bg-muted flex items-center justify-center text-muted-foreground relative" aria-label="Notifications">
           <Bell className="h-4 w-4" />
-          <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-rose-500" />
+          <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-destructive" />
         </button>
         <button className="h-9 w-9 rounded-full hover:bg-muted flex items-center justify-center text-muted-foreground" aria-label="New">
           <Plus className="h-4 w-4" />

@@ -64,6 +64,7 @@ const MessageClientDialog: React.FC<MessageClientDialogProps> = ({
   const [sending, setSending] = useState(false);
   const [pendingAttachments, setPendingAttachments] = useState<Attachment[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -252,10 +253,13 @@ const MessageClientDialog: React.FC<MessageClientDialogProps> = ({
         <DialogHeader className="flex-row items-center justify-between space-y-0">
           <DialogTitle className="flex items-center gap-3">
             <Avatar className="h-10 w-10">
-              <AvatarImage src={clientAvatar} alt={clientName} />
+              <AvatarImage src={clientAvatar} alt="" />
               <AvatarFallback>{clientName?.charAt(0) || "C"}</AvatarFallback>
             </Avatar>
-            <span>Message {clientName}</span>
+            <div className="flex flex-col items-start">
+              <span className="text-base font-bold tracking-tight leading-[1.4]">{clientName}</span>
+              <span className="text-xs leading-[1.4] text-muted-foreground font-normal">Direct message</span>
+            </div>
           </DialogTitle>
           <DialogDescription className="sr-only">
             Send a message to {clientName}
@@ -265,10 +269,10 @@ const MessageClientDialog: React.FC<MessageClientDialogProps> = ({
               variant="ghost"
               size="sm"
               onClick={handleOpenFullChat}
-              className="mr-8 h-8 rounded-lg text-xs font-bold text-muted-foreground hover:text-primary"
+              className="mr-8 h-9 px-4 rounded-lg text-xs font-medium text-muted-foreground hover:text-primary"
             >
-              <MessagesSquare className="h-3.5 w-3.5 mr-1.5" />
-              Open in Messages
+              <MessagesSquare className="h-4 w-4 mr-1.5" aria-hidden="true" />
+              Open in messages
             </Button>
           )}
         </DialogHeader>
@@ -280,11 +284,17 @@ const MessageClientDialog: React.FC<MessageClientDialogProps> = ({
                 <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
               </div>
             ) : messages.length === 0 ? (
-              <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
-                Start a conversation with {clientName}
+              <div className="flex flex-col items-center justify-center h-full text-center px-6" role="status">
+                <p className="font-bold text-base tracking-tight leading-[1.4]">No messages yet</p>
+                <p className="mt-2 text-sm leading-[1.5] text-muted-foreground max-w-[34ch]">
+                  Send {clientName} a message to talk through the project.
+                </p>
+                <Button className="mt-6 h-11 rounded-full px-6" onClick={() => composerRef.current?.focus()}>
+                  Write the first message
+                </Button>
               </div>
             ) : (
-              <div className="space-y-3 py-2">
+              <div className="space-y-2 py-2">
                 {messages.map((msg) => {
                   const isOwnMessage = msg.sender_id === currentUserId;
                   return (
@@ -293,14 +303,14 @@ const MessageClientDialog: React.FC<MessageClientDialogProps> = ({
                       className={`flex ${isOwnMessage ? "justify-end" : "justify-start"}`}
                     >
                       <div
-                        className={`max-w-[80%] rounded-lg px-3 py-2 ${
+                        className={`max-w-[80%] rounded-[20px] px-4 py-2 shadow-token-xs ${
                           isOwnMessage
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted"
+                            ? "bg-primary text-primary-foreground rounded-tr-[6px]"
+                            : "bg-card text-card-foreground border border-border/60 rounded-tl-[6px]"
                         }`}
                       >
                         {msg.content && msg.content !== "Attachment" && (
-                          <p className="text-sm whitespace-pre-wrap break-words">
+                          <p className="text-subhead font-normal leading-[1.47] max-w-[52ch] whitespace-pre-wrap break-words">
                             {msg.content}
                           </p>
                         )}
@@ -309,9 +319,9 @@ const MessageClientDialog: React.FC<MessageClientDialogProps> = ({
                           isOwnMessage={isOwnMessage}
                         />
                         <p
-                          className={`text-xs mt-1 ${
+                          className={`text-caption2 leading-[1.4] mt-1 tabular-nums ${
                             isOwnMessage
-                              ? "text-primary-foreground/70"
+                              ? "text-primary-foreground"
                               : "text-muted-foreground"
                           }`}
                         >
@@ -341,24 +351,28 @@ const MessageClientDialog: React.FC<MessageClientDialogProps> = ({
 
         <div className="flex gap-2 pt-2 border-t items-end">
           <AttachmentInput onAttach={handleAttach} disabled={sending} />
+          <label htmlFor="client-dm-composer" className="sr-only">Message {clientName}</label>
           <Textarea
+            id="client-dm-composer"
+            ref={composerRef}
+            aria-label={`Message ${clientName}`}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             onKeyDown={handleKeyPress}
-            placeholder={`Write a message to ${clientName}...`}
-            className="min-h-[48px] max-h-[120px] resize-none flex-1"
+            placeholder={`Write a message to ${clientName}…`}
+            className="min-h-[44px] max-h-[120px] resize-none flex-1 text-subhead leading-[1.4]"
             disabled={sending}
           />
           <Button
             onClick={handleSend}
             disabled={sending || (!message.trim() && pendingAttachments.length === 0)}
             size="icon"
-            className="h-[48px] w-[48px] sm:h-[60px] sm:w-[60px] shrink-0 min-h-[48px] min-w-[48px]"
+            className="h-11 w-11 shrink-0 rounded-xl"
            aria-label="Send message">
             {sending ? (
-              <Loader2 className="h-5 w-5 animate-spin" />
+              <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
             ) : (
-              <Send className="h-5 w-5" />
+              <Send className="h-5 w-5" aria-hidden="true" />
             )}
           </Button>
         </div>

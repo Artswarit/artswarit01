@@ -9,7 +9,7 @@ export const TopLoadingBar = () => {
   useEffect(() => {
     setLoading(true);
     setProgress(30);
-    
+
     const timer = setTimeout(() => {
       setProgress(100);
       setTimeout(() => {
@@ -24,9 +24,20 @@ export const TopLoadingBar = () => {
   if (!loading) return null;
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-[200] h-1">
-      <div 
-        className="h-full bg-brand-gradient transition-all duration-300 ease-out"
+    // It reports progress, so it is named and measurable rather than a bare
+    // decorative strip. `motion-reduce:transition-none` keeps the state
+    // changes (the information) while dropping the travel for anyone who
+    // asked for less motion.
+    <div
+      className="fixed top-0 left-0 right-0 z-[200] h-1"
+      role="progressbar"
+      aria-label="Loading page"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={progress}
+    >
+      <div
+        className="h-full bg-brand-gradient transition-[width] duration-300 ease-apple motion-reduce:transition-none"
         style={{ width: `${progress}%` }}
       />
     </div>

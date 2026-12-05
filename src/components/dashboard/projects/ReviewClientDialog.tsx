@@ -118,7 +118,7 @@ const ReviewClientDialog: React.FC<ReviewClientDialogProps> = ({
 
   const renderStars = () => {
     return (
-      <div className="flex gap-1">
+      <div className="flex gap-1" role="radiogroup" aria-labelledby="client-review-rating-label">
         {[1, 2, 3, 4, 5].map((star) => (
           <button
             key={star}
@@ -127,7 +127,8 @@ const ReviewClientDialog: React.FC<ReviewClientDialogProps> = ({
             onMouseEnter={() => setHoverRating(star)}
             onMouseLeave={() => setHoverRating(0)}
             aria-label={`Rate ${star} star${star === 1 ? '' : 's'}`}
-            aria-pressed={star <= rating}
+            role="radio"
+            aria-checked={star === rating}
             // focus:outline-none removed the only focus indicator, so a keyboard
             // user tabbing the five stars could not tell which was focused.
             className="rounded-lg transition-transform hover:scale-110 p-1.5 sm:p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -152,7 +153,7 @@ const ReviewClientDialog: React.FC<ReviewClientDialogProps> = ({
       <DialogContent className="max-w-md w-[92vw] sm:w-full p-6 sm:p-8 rounded-[2rem] border-none shadow-2xl bg-background/95 backdrop-blur-xl overflow-hidden">
         <DialogHeader className="mb-6 space-y-2">
           <DialogTitle className="text-2xl font-black tracking-tight">
-            {existingReview ? "Edit Review" : "Review Client"}
+            {existingReview ? "Edit your review" : "Review this client"}
           </DialogTitle>
           <DialogDescription className="text-sm sm:text-base font-medium text-muted-foreground/80 leading-relaxed">
             Share your experience working with this client on "{project.title}"
@@ -174,7 +175,7 @@ const ReviewClientDialog: React.FC<ReviewClientDialogProps> = ({
 
           {/* Rating */}
           <div className="space-y-3">
-            <label className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60 ml-1">Overall Rating *</label>
+            <p id="client-review-rating-label" className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60 ml-1">Overall rating *</p>
             <div className="flex flex-col items-center gap-2 p-4 bg-muted/20 rounded-2xl border border-border/5">
               <div className="flex justify-center py-2">{renderStars()}</div>
               <p className="text-xs font-black uppercase tracking-widest text-primary/80">
@@ -190,12 +191,13 @@ const ReviewClientDialog: React.FC<ReviewClientDialogProps> = ({
 
           {/* Review Text */}
           <div className="space-y-3">
-            <label className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60 ml-1">Your Experience (Optional)</label>
+            <label htmlFor="client-review-text" className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60 ml-1">Your experience (optional)</label>
             <div className="relative">
               <Textarea
+                id="client-review-text"
                 value={reviewText}
                 onChange={(e) => setReviewText(e.target.value)}
-                placeholder="Share your experience working with this client..."
+                placeholder="e.g., Clear brief, quick replies, paid each milestone on time"
                 className="min-h-[120px] bg-muted/30 border-border/40 focus:ring-primary/20 rounded-2xl font-medium p-4 resize-none leading-relaxed placeholder:text-muted-foreground/40"
                 maxLength={500}
               />
@@ -213,17 +215,17 @@ const ReviewClientDialog: React.FC<ReviewClientDialogProps> = ({
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={isSubmitting}
-            className="h-14 flex-1 font-black text-[10px] uppercase tracking-widest rounded-2xl border-border/60 hover:bg-muted/50 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="h-14 flex-1 font-black text-[10px] uppercase tracking-widest rounded-2xl border-border/60 hover:bg-muted/50 transition-[transform,background-color,border-color,color,fill,stroke] hover:scale-[1.02] active:scale-[0.98]"
           >
             Cancel
           </Button>
           <Button
             onClick={handleSubmit}
             loading={isSubmitting}
-            className="h-14 flex-1 font-black text-[10px] uppercase tracking-widest rounded-2xl bg-primary text-primary-foreground shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
+            className="h-14 flex-1 font-black text-[10px] uppercase tracking-widest rounded-2xl bg-primary text-primary-foreground shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-[transform]"
           >
             {!isSubmitting && <Star className="h-4 w-4 mr-2" />}
-            {existingReview ? "Update Review" : "Submit Review"}
+            {existingReview ? "Save changes" : "Publish review"}
           </Button>
         </DialogFooter>
       </DialogContent>

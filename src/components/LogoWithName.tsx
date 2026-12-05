@@ -14,12 +14,14 @@ const LogoWithName = ({
   };
   return (
     <div
-      className={`flex flex-col items-center justify-center gap-0 ${className}`}
+      className={`flex select-none flex-col items-center justify-center gap-0 ${className}`}
       data-testid="logo-with-name"
     >
       <img
         src="/icons/artswarit-logo-96.png"
-        alt="Artswarit Logo"
+        alt=""
+        aria-hidden="true"
+        decoding="async"
         className={`object-contain ${sizeMap[size]}`}
       />
       <span className="font-semibold text-base sm:text-lg text-primary tracking-tight font-heading leading-none -mt-3.5 sm:-mt-4">

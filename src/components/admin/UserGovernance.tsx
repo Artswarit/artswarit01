@@ -166,6 +166,9 @@ export default function UserGovernance() {
     return result;
   }, [users, search, filterStatus, filterRole]);
 
+  const hasFilters = search.trim() !== '' || filterStatus !== 'all' || filterRole !== 'all';
+  const clearFilters = () => { setSearch(''); setFilterStatus('all'); setFilterRole('all'); };
+
   const openAction = (u: ManagedUser) => {
     setSelectedUser(u);
     setActionType('');
@@ -233,11 +236,45 @@ export default function UserGovernance() {
     } finally { setProcessing(false); }
   };
 
+  const targetCount = selectedUser ? 1 : selectedIds.size;
+  const targetName = selectedUser ? (selectedUser.full_name || selectedUser.email) : `${targetCount} users`;
+  const isDestructiveAction = actionType === 'ban' || actionType === 'reject' || actionType === 'suspend';
+
+  const ACTION_LABELS: Record<string, string> = {
+    approve: 'Approve',
+    needs_update: 'Request update from',
+    notify: 'Send message to',
+    lift: 'Restore',
+    warn: 'Warn',
+    suspend: 'Suspend',
+    reject: 'Reject',
+    ban: 'Ban',
+  };
+  const actionLabel = actionType ? `${ACTION_LABELS[actionType]} ${targetName}` : 'Choose an action';
+
+  // Name exactly what is destroyed, and whether it can be undone.
+  const destructiveCopy = actionType === 'ban'
+    ? {
+        title: `Ban ${targetName} permanently?`,
+        body: 'Access to the account, its listings and its conversations ends immediately. A ban is not reversible by undo — it has to be lifted with “Restore account” — and the reason above is written to the permanent audit log.',
+      }
+    : actionType === 'reject'
+    ? {
+        title: `Reject ${targetName}?`,
+        body: 'The account is marked rejected and the user is told their submission was not approved. They have to resubmit their profile to be reviewed again.',
+      }
+    : actionType === 'suspend'
+    ? {
+        title: `Suspend ${targetName} for ${suspendDays} days?`,
+        body: 'Any warning or suspension already on the account is cleared and replaced. The user is locked out until the suspension expires.',
+      }
+    : null;
+
   const getStatusBadge = (s: string) => {
-    if (s === 'banned') return <Badge variant="destructive" className="font-semibold text-[10px] uppercase tracking-wide">Banned</Badge>;
-    if (s === 'suspended') return <Badge variant="secondary" className="bg-orange-500/10 text-orange-600 hover:bg-orange-500/20 font-semibold text-[10px] uppercase tracking-wide">Suspended</Badge>;
-    if (s === 'warned') return <Badge variant="secondary" className="bg-amber-500/10 text-amber-600 hover:bg-amber-500/20 font-semibold text-[10px] uppercase tracking-wide">Warned</Badge>;
-    return <Badge variant="secondary" className="bg-green-500/10 text-green-600 hover:bg-green-500/20 font-semibold text-[10px] uppercase tracking-wide">Active</Badge>;
+    if (s === 'banned') return <Badge className="bg-destructive text-destructive-foreground hover:bg-destructive/90 font-semibold text-[10px] uppercase tracking-wide">Banned</Badge>;
+    if (s === 'suspended') return <Badge variant="secondary" className="bg-warning-muted text-warning-text hover:bg-warning-muted font-semibold text-[10px] uppercase tracking-wide">Suspended</Badge>;
+    if (s === 'warned') return <Badge variant="secondary" className="bg-warning-muted text-warning-text hover:bg-warning-muted font-semibold text-[10px] uppercase tracking-wide">Warned</Badge>;
+    return <Badge variant="secondary" className="bg-success-muted text-success-text hover:bg-success-muted font-semibold text-[10px] uppercase tracking-wide">Active</Badge>;
   };
 
   if (loading) {
@@ -262,61 +299,56 @@ export default function UserGovernance() {
 
   return (
     <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-500">
-      {/* UI Refresh Verification Badge - Mobile Only */}
-      <div className="sm:hidden flex justify-center py-2">
-         <Badge variant="outline" className="bg-primary/5 text-primary/60 border-primary/10 text-[9px] font-black uppercase tracking-tighter px-2 py-0.5 rounded-full">
-            Governance Core v2.2.0-Synced
-         </Badge>
-      </div>
-
-      {/* Ultra-Dense Registry Header */}
+      {/* Header */}
       <div className="flex flex-col gap-3 px-1">
         <div className="flex items-center justify-between">
            <div className="flex items-center gap-2">
               <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-                 <Users className="h-4 w-4" />
+                 <Users className="h-5 w-5" />
               </div>
               <div className="flex flex-col">
-                 <h2 className="text-sm font-black tracking-tight text-foreground/90 uppercase pr-2">Registry Control</h2>
-                 <p className="text-[9px] text-muted-foreground font-black uppercase tracking-widest -mt-0.5 opacity-60">System Protocol Active</p>
+                 <h2 className="text-sm font-black tracking-tight text-foreground/90 pr-2">User governance</h2>
+                 <p className="text-caption2 text-muted-foreground leading-[1.4]">Approve, warn, suspend or ban accounts</p>
               </div>
            </div>
-           <div className="bg-foreground text-background px-3 py-1.5 rounded-xl flex items-center gap-2 shadow-sm">
-              <span className="text-xs font-black leading-none">{users.length}</span>
-              <span className="text-[8px] font-black uppercase tracking-[0.2em] opacity-80">Users</span>
+           <div className="bg-foreground text-background px-3 py-1.5 rounded-xl flex items-baseline gap-2 shadow-sm">
+              <span className="text-sm font-black leading-none tabular-nums">{users.length}</span>
+              <span className="text-caption2 font-semibold opacity-80">users</span>
            </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-2 mt-1">
+        {/* Filters: one shared region */}
+        <div className="grid grid-cols-1 gap-2 mt-1 rounded-2xl border border-border/60 bg-muted/20 p-2">
           <div className="relative group">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/40 transition-colors group-focus-within:text-primary" />
-            <Input 
-              placeholder="Filter identity or ID..." 
-              value={search} 
-              onChange={e => setSearch(e.target.value)} 
-              className="pl-9 h-11 bg-card rounded-2xl border-muted/30 focus-visible:ring-primary/20 text-xs font-bold shadow-none" 
+            <Input
+              aria-label="Search users by name or email"
+              placeholder="Search by name or email…"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="pl-9 h-11 bg-card rounded-2xl border-muted/30 focus-visible:ring-primary/20 text-xs font-medium shadow-none"
             />
           </div>
           <div className="grid grid-cols-2 gap-2">
             <Select value={filterRole} onValueChange={setFilterRole}>
-              <SelectTrigger className="h-10 bg-card text-[10px] font-black uppercase tracking-widest rounded-2xl border-muted/30 hover:bg-muted/10 transition-all">
-                <Filter className="h-3.5 w-3.5 mr-2 text-primary/50" />
-                <SelectValue placeholder="Access" />
+              <SelectTrigger aria-label="Filter by role" className="h-11 bg-card text-xs font-semibold rounded-2xl border-muted/30 hover:bg-muted/10 transition-colors">
+                <Filter className="h-4 w-4 mr-2 text-primary/50" />
+                <SelectValue placeholder="Role" />
               </SelectTrigger>
               <SelectContent className="rounded-2xl border-muted/20">
-                <SelectItem value="all">Role: All</SelectItem>
+                <SelectItem value="all">Role: all</SelectItem>
                 <SelectItem value="artist">Artists</SelectItem>
                 <SelectItem value="client">Clients</SelectItem>
-                <SelectItem value="admin">System Admin</SelectItem>
+                <SelectItem value="admin">Admins</SelectItem>
               </SelectContent>
             </Select>
             <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger className="h-10 bg-card text-[10px] font-black uppercase tracking-widest rounded-2xl border-muted/30 hover:bg-muted/10 transition-all">
-                <ShieldAlert className="h-3.5 w-3.5 mr-2 text-primary/50" />
+              <SelectTrigger aria-label="Filter by account status" className="h-11 bg-card text-xs font-semibold rounded-2xl border-muted/30 hover:bg-muted/10 transition-colors">
+                <ShieldAlert className="h-4 w-4 mr-2 text-primary/50" />
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent className="rounded-2xl border-muted/20">
-                <SelectItem value="all">State: All</SelectItem>
+                <SelectItem value="all">Status: all</SelectItem>
                 <SelectItem value="active">Active</SelectItem>
                 <SelectItem value="warned">Warned</SelectItem>
                 <SelectItem value="suspended">Suspended</SelectItem>
@@ -339,18 +371,26 @@ export default function UserGovernance() {
                     <TableHead className="w-[50px] pl-6">
                       <Checkbox checked={selectedIds.size === filteredUsers.length && filteredUsers.length > 0} onCheckedChange={toggleSelectAll} aria-label="Select all" />
                     </TableHead>
-                    <TableHead className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">User / Identity</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">User</TableHead>
                     <TableHead className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Role</TableHead>
-                    <TableHead className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">KYC Status</TableHead>
-                    <TableHead className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">HealthStatus</TableHead>
-                    <TableHead className="text-right pr-6 text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Governance</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">KYC status</TableHead>
+                    <TableHead className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Account status</TableHead>
+                    <TableHead className="text-right pr-6 text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                 {filteredUsers.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="h-48 text-center text-muted-foreground font-medium">
-                      No users found matching this filter.
+                    <TableCell colSpan={6} className="h-48 text-center">
+                      <p className="text-sm font-semibold text-foreground">{hasFilters ? "No users match these filters" : "No users yet"}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {hasFilters
+                          ? "Try a broader role or status, or a different name or email."
+                          : "Every account that signs up appears here for review."}
+                      </p>
+                      {hasFilters ? (
+                        <Button variant="outline" size="sm" className="mt-4 min-h-11" onClick={clearFilters}>Clear filters</Button>
+                      ) : null}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -372,24 +412,24 @@ export default function UserGovernance() {
                       </TableCell>
                       <TableCell>
                         {u.is_admin ? (
-                           <Badge variant="default" className="font-black text-[9px] tracking-widest uppercase shadow-sm px-2 py-0.5">Admin</Badge>
+                           <Badge variant="default" className="font-black text-caption2 tracking-widest uppercase shadow-sm px-2 py-0.5">Admin</Badge>
                         ) : (
-                           <Badge variant="outline" className="font-bold text-[9px] tracking-widest uppercase px-2 py-0.5 lowercase capitalize">{u.role}</Badge>
+                           <Badge variant="outline" className="font-bold text-caption2 tracking-widest uppercase px-2 py-0.5 lowercase capitalize">{u.role}</Badge>
                         )}
                       </TableCell>
                       <TableCell>
                         {u.payout_kyc === 'activated' ? (
-                          <div className="flex items-center gap-1.5 text-[10px] font-bold text-green-600 uppercase tracking-tight"><CheckCircle className="h-3 w-3" /> Verified</div>
+                          <div className="flex items-center gap-1.5 text-caption2 font-bold text-success"><CheckCircle className="h-4 w-4" /> Verified</div>
                         ) : (
-                          <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase tracking-tight"><Clock className="h-3 w-3" /> Pending</div>
+                          <div className="flex items-center gap-1.5 text-caption2 font-bold text-muted-foreground"><Clock className="h-4 w-4" /> Pending</div>
                         )}
                       </TableCell>
                       <TableCell>
                         {getStatusBadge(getStatus(u))}
                       </TableCell>
                       <TableCell className="text-right pr-6">
-                        <Button variant="secondary" size="sm" onClick={() => openAction(u)} className="h-8 shadow-sm font-bold text-[11px] uppercase tracking-wider transition-all hover:bg-primary/10 hover:text-primary rounded-lg px-4">
-                          Protocol
+                        <Button variant="secondary" size="sm" onClick={() => openAction(u)} className="min-h-11 shadow-sm font-semibold text-caption2 transition-colors hover:bg-primary/10 hover:text-primary rounded-lg px-4">
+                          Manage account
                         </Button>
                       </TableCell>
                     </TableRow>
@@ -404,8 +444,16 @@ export default function UserGovernance() {
         {/* Mobile View: High Density Responsive Cards */}
         <div className="block sm:hidden space-y-3">
            {filteredUsers.length === 0 ? (
-              <Card className="p-12 text-center text-muted-foreground font-medium rounded-3xl border-dashed">
-                 No platform users found.
+              <Card className="p-10 text-center rounded-3xl border-dashed">
+                 <p className="text-sm font-semibold text-foreground">{hasFilters ? "No users match these filters" : "No users yet"}</p>
+                 <p className="mt-1 text-xs text-muted-foreground">
+                   {hasFilters
+                     ? "Try a broader role or status, or a different name or email."
+                     : "Every account that signs up appears here for review."}
+                 </p>
+                 {hasFilters ? (
+                   <Button variant="outline" size="sm" className="mt-4 min-h-11 mx-auto" onClick={clearFilters}>Clear filters</Button>
+                 ) : null}
               </Card>
            ) : (
               filteredUsers.map(u => (
@@ -436,7 +484,7 @@ export default function UserGovernance() {
                          
                          <div className="flex items-center gap-2 w-full">
                             <div className="flex-1 bg-muted/30 p-2.5 rounded-xl border border-muted/40 space-y-0.5">
-                               <p className="text-[8px] font-black uppercase tracking-[0.1em] text-muted-foreground/60">Access Role</p>
+                               <p className="text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground/60">Role</p>
                                {u.is_admin ? (
                                   <span className="text-[10px] font-black text-primary uppercase">Admin</span>
                                ) : (
@@ -444,8 +492,8 @@ export default function UserGovernance() {
                                )}
                             </div>
                             <div className="flex-1 bg-muted/30 p-2.5 rounded-xl border border-muted/40 space-y-0.5">
-                               <p className="text-[8px] font-black uppercase tracking-[0.1em] text-muted-foreground/60">KYC Status</p>
-                               <span className={cn("text-[10px] font-black uppercase", u.payout_kyc === 'activated' ? "text-green-600" : "text-amber-600")}>
+                               <p className="text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground/60">KYC status</p>
+                               <span className={cn("text-caption2 font-black uppercase", u.payout_kyc === 'activated' ? "text-success" : "text-warning")}>
                                   {u.payout_kyc === 'activated' ? "Verified" : "Pending"}
                                </span>
                             </div>
@@ -453,10 +501,10 @@ export default function UserGovernance() {
 
                          <Button 
                             variant="secondary" 
-                            className="w-full h-10 font-black text-[10px] uppercase tracking-widest rounded-xl hover:bg-primary/10 hover:text-primary transition-all border border-muted/40" 
+                            className="w-full min-h-11 font-semibold text-xs rounded-xl hover:bg-primary/10 hover:text-primary transition-colors border border-muted/40"
                             onClick={() => openAction(u)}
                          >
-                            Governance Action
+                            Manage account
                          </Button>
                       </div>
                    </div>
@@ -473,14 +521,14 @@ export default function UserGovernance() {
             <div className="flex items-center gap-3 ml-3">
               <CheckSquare className="h-5 w-5 text-primary-foreground opacity-80" />
               <div className="flex flex-col leading-none space-y-1">
-                <span className="text-sm font-bold tracking-tight">{selectedIds.size} Selected</span>
+                <span className="text-sm font-bold tracking-tight tabular-nums">{selectedIds.size} selected</span>
               </div>
             </div>
             <div className="flex items-center gap-1">
-              <Button size="sm" onClick={() => { setActionType('notify'); setDialogOpen(true); setSelectedUser(null); }} className="h-9 px-4 rounded-xl bg-background text-foreground hover:bg-muted font-bold tracking-tight border shadow-sm">
-                <Gavel className="h-4 w-4 mr-2" /> Action
+              <Button size="sm" onClick={() => { setActionType(''); setReason(''); setCustomNotifyText(''); setDialogOpen(true); setSelectedUser(null); }} className="min-h-11 px-4 rounded-xl bg-background text-foreground hover:bg-muted font-bold tracking-tight border shadow-sm">
+                <Gavel className="h-4 w-4 mr-2" /> Apply action to {selectedIds.size}
               </Button>
-              <Button variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())} className="h-9 w-9 p-0 rounded-xl text-muted hover:text-background hover:bg-background/20" title="Deselect All">
+              <Button variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())} className="min-h-11 w-11 p-0 rounded-xl text-muted hover:text-background hover:bg-background/20" aria-label="Clear selection">
                 <X className="h-4 w-4" />
               </Button>
             </div>
@@ -494,57 +542,70 @@ export default function UserGovernance() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Shield className="h-5 w-5 text-primary" />
-              Governance Protocol
+              Manage account
             </DialogTitle>
             <DialogDescription>
-              {selectedUser ? `Acting upon user: ${selectedUser.full_name || selectedUser.email}` : `Bulk intervention on ${selectedIds.size} users.`}
+              {selectedUser ? `Acting on ${selectedUser.full_name || selectedUser.email}` : `Acting on ${selectedIds.size} selected users.`}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>Administrative Action</Label>
+              <Label htmlFor="gov-action">Action</Label>
               <Select value={actionType} onValueChange={setActionType}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select action..." />
+                <SelectTrigger id="gov-action">
+                  <SelectValue placeholder="Choose an action…" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="approve"><div className="flex items-center gap-2 font-medium"><CheckCircle className="h-4 w-4 text-green-500" /> Approve Account</div></SelectItem>
-                  <SelectItem value="needs_update"><div className="flex items-center gap-2 font-medium"><AlertTriangle className="h-4 w-4 text-amber-500" /> Request Profile Update</div></SelectItem>
-                  <SelectItem value="reject"><div className="flex items-center gap-2 font-medium"><X className="h-4 w-4 text-destructive" /> Reject Account</div></SelectItem>
-                  <SelectItem value="notify"><div className="flex items-center gap-2 font-medium"><Mail className="h-4 w-4 text-primary" /> Direct System Message</div></SelectItem>
-                  <SelectItem value="warn"><div className="flex items-center gap-2 font-medium"><AlertTriangle className="h-4 w-4 text-amber-500" /> Formal Warning</div></SelectItem>
-                  <SelectItem value="suspend"><div className="flex items-center gap-2 font-medium"><Clock className="h-4 w-4 text-orange-500" /> Temporary Suspension</div></SelectItem>
-                  <SelectItem value="ban"><div className="flex items-center gap-2 font-medium"><Ban className="h-4 w-4 text-destructive" /> Permanent Ban</div></SelectItem>
-                  <SelectItem value="lift"><div className="flex items-center gap-2 font-medium"><RotateCcw className="h-4 w-4 text-green-500" /> Restore Account</div></SelectItem>
+                  <SelectItem value="approve"><div className="flex items-center gap-2 font-medium"><CheckCircle className="h-4 w-4 text-success" /> Approve account</div></SelectItem>
+                  <SelectItem value="needs_update"><div className="flex items-center gap-2 font-medium"><AlertTriangle className="h-4 w-4 text-warning" /> Request profile update</div></SelectItem>
+                  <SelectItem value="notify"><div className="flex items-center gap-2 font-medium"><Mail className="h-4 w-4 text-primary" /> Send a message</div></SelectItem>
+                  <SelectItem value="lift"><div className="flex items-center gap-2 font-medium"><RotateCcw className="h-4 w-4 text-success" /> Restore account</div></SelectItem>
+                  <SelectItem value="warn"><div className="flex items-center gap-2 font-medium"><AlertTriangle className="h-4 w-4 text-warning" /> Issue a formal warning</div></SelectItem>
+                  <SelectItem value="suspend"><div className="flex items-center gap-2 font-medium"><Clock className="h-4 w-4 text-warning" /> Suspend temporarily</div></SelectItem>
+                  <SelectItem value="reject"><div className="flex items-center gap-2 font-medium"><X className="h-4 w-4 text-destructive" /> Reject account</div></SelectItem>
+                  <SelectItem value="ban"><div className="flex items-center gap-2 font-medium"><Ban className="h-4 w-4 text-destructive" /> Ban permanently</div></SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             {actionType === 'notify' && (
               <div className="space-y-2 animate-in slide-in-from-top-2">
-                <Label>Notification Content</Label>
-                <Textarea placeholder="Type the exact message users will see..." value={customNotifyText} onChange={e => setCustomNotifyText(e.target.value)} />
+                <Label htmlFor="gov-message">Message</Label>
+                <Textarea id="gov-message" placeholder="The exact text the user will see" value={customNotifyText} onChange={e => setCustomNotifyText(e.target.value)} />
               </div>
             )}
 
             {actionType === 'suspend' && (
               <div className="space-y-2 animate-in slide-in-from-top-2">
-                <Label>Duration (Days)</Label>
-                <Input type="number" min="1" value={suspendDays} onChange={e => setSuspendDays(e.target.value)} />
+                <Label htmlFor="gov-days">Duration in days</Label>
+                <Input id="gov-days" type="number" min="1" value={suspendDays} onChange={e => setSuspendDays(e.target.value)} />
               </div>
             )}
 
             <div className="space-y-2">
-              <Label>Internal Reason (Audit Log)</Label>
-              <Textarea placeholder="Reasoning for audit compliance... (Mandatory)" value={reason} onChange={e => setReason(e.target.value)} />
+              <Label htmlFor="gov-reason">Internal reason (audit log)</Label>
+              <Textarea id="gov-reason" placeholder="Required — why this action was taken" value={reason} onChange={e => setReason(e.target.value)} />
             </div>
+
+            {destructiveCopy ? (
+              <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3">
+                <p className="text-xs font-semibold text-destructive">{destructiveCopy.title}</p>
+                <p className="mt-1 text-xs text-destructive/90 leading-[1.5]">{destructiveCopy.body}</p>
+              </div>
+            ) : null}
           </div>
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleAction} disabled={processing || !actionType || !reason.trim()} variant={actionType === 'ban' ? 'destructive' : 'default'}>
-              {processing ? 'Processing...' : 'Execute Protocol'}
+            <Button
+              onClick={handleAction}
+              loading={processing}
+              loadingText="Applying…"
+              disabled={!actionType || !reason.trim()}
+              variant={isDestructiveAction ? 'destructive' : 'default'}
+            >
+              {actionLabel}
             </Button>
           </DialogFooter>
         </DialogContent>

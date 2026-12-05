@@ -157,7 +157,7 @@ export default function SavedArtworks() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Bookmark className="h-5 w-5" />
-            Saved Artworks
+            Saved artworks
           </CardTitle>
         </CardHeader>
         <CardContent className="flex items-center justify-center py-12">
@@ -173,7 +173,7 @@ export default function SavedArtworks() {
         <div className="flex justify-between items-center">
           <CardTitle className="flex items-center gap-2">
             <Bookmark className="h-5 w-5 text-primary" />
-            Saved Artworks
+            Saved artworks
           </CardTitle>
           <Badge variant="secondary">{artworkDetails.length} saved</Badge>
         </div>
@@ -184,10 +184,10 @@ export default function SavedArtworks() {
             <Bookmark className="h-12 w-12 mx-auto text-muted-foreground/30 mb-4" />
             <h3 className="text-lg font-medium mb-2">No saved artworks yet</h3>
             <p className="text-muted-foreground text-sm mb-4">
-              Browse artworks and click the bookmark icon to save them here
+              Bookmark an artwork anywhere on Artswarit and it lands here for later.
             </p>
             <Button asChild variant="outline">
-              <Link to="/explore">Explore Artworks</Link>
+              <Link to="/explore">Browse artworks</Link>
             </Button>
           </div>
         ) : (
@@ -196,7 +196,7 @@ export default function SavedArtworks() {
             {artworkDetails.slice(0, visibleCount).map((artwork) => (
               <div
                 key={artwork.id}
-                className="group relative bg-card border rounded-lg overflow-hidden hover:shadow-lg transition-all duration-300"
+                className="group relative bg-card border rounded-lg overflow-hidden hover:shadow-lg transition-[box-shadow] duration-300"
               >
                 {/* Image */}
                 <Link to={`/artwork/${artwork.artwork_id}`} className="block">
@@ -273,7 +273,7 @@ export default function SavedArtworks() {
             <div className="flex justify-center pt-4">
               <Button
                 variant="outline"
-                className="h-11 px-10 rounded-2xl font-medium text-sm border-border/40 hover:bg-primary/5 hover:border-primary/40 text-muted-foreground hover:text-primary transition-all"
+                className="h-11 px-10 rounded-2xl font-medium text-sm border-border/40 hover:bg-primary/5 hover:border-primary/40 text-muted-foreground hover:text-primary transition-[background-color,border-color,color,fill,stroke]"
                 onClick={() => setVisibleCount(c => c + ITEMS_PER_PAGE)}
               >
                 Load More · {Math.min(ITEMS_PER_PAGE, artworkDetails.length - visibleCount)} of {artworkDetails.length - visibleCount} remaining

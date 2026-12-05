@@ -6,8 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
+import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { PlusCircle, Calendar, Clock, CheckCircle, Loader2, Inbox, X, Trophy, Eye, User, Star, Edit } from "lucide-react";
+import { PlusCircle, Calendar, Clock, CheckCircle, Loader2, Inbox, X, Trophy, Eye, User, Star, Edit, Search, SlidersHorizontal, ArrowRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { imageOrDefault, onImageError } from "@/lib/default-images";
+import { StatusPill, type StatusTone } from "@/components/dashboard/ui/StatusPill";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -61,6 +65,8 @@ const ProjectManagement = () => {
   const [clientReviews, setClientReviews] = useState<Record<string, ClientReview>>({});
   const [projectToDecline, setProjectToDecline] = useState<Project | null>(null);
   const [readyMap, setReadyMap] = useState<Record<string, boolean>>({});
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<'all' | 'accepted' | 'pending' | 'completed'>('all');
   const autoCompletingRef = useRef<Record<string, boolean>>({});
   const fetchProjects = useCallback(async () => {
     if (!user?.id) return;
@@ -350,7 +356,7 @@ const ProjectManagement = () => {
         await supabase.from('notifications').insert({
           user_id: project.client_id,
           type: 'project_progress',
-          title: 'Project Progress Updated',
+          title: 'Progress Updated',
           message: `${artistProfile?.full_name || 'The artist'} updated "${project.title}" to ${newProgress}% complete`,
           metadata: {
             project_id: project.id,
@@ -448,236 +454,287 @@ const ProjectManagement = () => {
           <Loader2 className="h-12 w-12 animate-spin text-primary/40" />
           <div className="absolute inset-0 blur-xl bg-primary/10 rounded-full animate-pulse" />
         </div>
-        <p className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground/60 animate-pulse">Loading Projects</p>
+        <p className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground/60 animate-pulse">Loading projects</p>
       </div>
     );
   }
-  return <div className="space-y-6">
-      <PageHeader
-        title="Project Management"
-        description="Manage client projects and track their progress."
-        size="sm"
-      />
+  /* One flat list behind status chips, not three tab panels. On a phone a tab
+     strip over a card grid is two scrolling contexts stacked, and the counts on
+     the chips already say what each filter holds before you tap it. */
+  const statusCounts = {
+    all: activeProjects.length + pendingProjects.length + completedProjects.length,
+    accepted: activeProjects.length,
+    pending: pendingProjects.length,
+    completed: completedProjects.length,
+  };
+  const filterOptions = ([
+    { value: 'all', label: 'All', count: statusCounts.all },
+    { value: 'accepted', label: 'Active', count: statusCounts.accepted },
+    { value: 'pending', label: 'Pending', count: statusCounts.pending },
+    { value: 'completed', label: 'Done', count: statusCounts.completed },
+  ] as const).filter(o => o.value === 'all' || o.count > 0);
+  const query = search.trim().toLowerCase();
+  const visibleProjects = projects
+    .filter(p => statusFilter === 'all'
+      ? ['accepted', 'pending', 'completed'].includes(p.status || '')
+      : p.status === statusFilter)
+    .filter(p => !query || p.title.toLowerCase().includes(query) || (p.client || '').toLowerCase().includes(query));
 
-      <Tabs defaultValue="active" className="w-full">
-        <div className="overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
-          <TabsList className="mb-6 w-full h-auto p-1 sm:p-1.5 bg-muted/30 backdrop-blur-md rounded-2xl border border-border/10 flex items-stretch gap-1 sm:gap-1.5">
-            <TabsTrigger value="active" className="flex-1 min-w-[80px] sm:min-w-[100px] py-2 sm:py-3 rounded-xl data-[state=active]:bg-background data-[state=active]:shadow-lg data-[state=active]:text-primary transition-all font-medium text-[8px] sm:text-[10px] uppercase tracking-tight sm:tracking-[0.07em] min-h-[40px] sm:min-h-[48px] px-1 sm:px-4 flex items-center justify-center">
-              <Clock className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 flex-shrink-0" />
-              <span className="truncate">Active ({activeProjects.length})</span>
-            </TabsTrigger>
-            <TabsTrigger value="pending" className="flex-1 min-w-[80px] sm:min-w-[100px] py-2 sm:py-3 rounded-xl data-[state=active]:bg-background data-[state=active]:shadow-lg data-[state=active]:text-primary transition-all font-medium text-[8px] sm:text-[10px] uppercase tracking-tight sm:tracking-[0.07em] min-h-[40px] sm:min-h-[48px] px-1 sm:px-4 flex items-center justify-center">
-              <Inbox className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 flex-shrink-0" />
-              <span className="truncate">Pending ({pendingProjects.length})</span>
-            </TabsTrigger>
-            <TabsTrigger value="completed" className="flex-1 min-w-[80px] sm:min-w-[100px] py-2 sm:py-3 rounded-xl data-[state=active]:bg-background data-[state=active]:shadow-lg data-[state=active]:text-primary transition-all font-medium text-[8px] sm:text-[10px] uppercase tracking-tight sm:tracking-[0.07em] min-h-[40px] sm:min-h-[48px] px-1 sm:px-4 flex items-center justify-center">
-              <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 flex-shrink-0" />
-              <span className="truncate">Done ({completedProjects.length})</span>
-            </TabsTrigger>
-          </TabsList>
+  /* Label and tone together. statusTone() reads the English status strings the
+     client side uses ("In Progress", "Completed"); the artist side holds the
+     raw database values, and "accepted" matches none of its patterns, so every
+     active project came out grey. */
+  const STATUS_META: Record<string, { label: string; tone: StatusTone }> = {
+    accepted: { label: 'Active', tone: 'info' },
+    pending: { label: 'Pending', tone: 'warning' },
+    completed: { label: 'Completed', tone: 'success' },
+  };
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h2 className="text-title2 font-bold tracking-tight text-foreground">All projects</h2>
+        <p className="mt-0.5 text-subhead text-muted-foreground">Track and manage your client work</p>
+      </div>
+
+      {/* Search + clear. Same pair as the client dashboard so the two sides of
+          the platform are learned once. */}
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <input
+            type="search"
+            placeholder="Search projects or clients…"
+            aria-label="Search projects"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="liquid-glass h-12 w-full rounded-full pl-11 pr-4 text-subhead placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
         </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Clear project filters"
+          onClick={() => { setStatusFilter('all'); setSearch(''); }}
+          className="liquid-glass h-12 w-12 shrink-0 rounded-2xl text-foreground"
+        >
+          <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
+        </Button>
+      </div>
 
-        <TabsContent value="active">
-          {activeProjects.length > 0 ? <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {activeProjects.map(project => <Card key={project.id} className="rounded-[2rem] border-border/40 shadow-xl shadow-black/5 bg-background/50 backdrop-blur-md overflow-hidden group hover:border-primary/20 transition-all duration-300">
-                  <CardHeader className="pb-4">
-                    <div className="flex justify-between items-start">
-                      <CardTitle className="text-xl font-medium tracking-tight group-hover:text-primary transition-colors">{project.title}</CardTitle>
-                      <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/20 rounded-full px-3 py-1 font-bold text-[10px] uppercase tracking-wider">Active</Badge>
+      {/* Status chips. The count lives on the chip so you can see what a filter
+          will give you before you commit to it. */}
+      <div role="tablist" aria-label="Filter projects by status" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide">
+        {filterOptions.map(opt => {
+          const active = opt.value === statusFilter;
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setStatusFilter(opt.value)}
+              className={cn(
+                "inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-subhead font-semibold transition-[background-color,color,box-shadow] duration-200 ease-apple",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                active ? "bg-primary text-primary-foreground liquid-glass-active" : "liquid-glass text-foreground hover:text-primary",
+              )}
+            >
+              {opt.label}
+              <span className={cn("tabular-nums", active ? "text-primary-foreground/80" : "text-muted-foreground")}>({opt.count})</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {visibleProjects.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/60 bg-muted/20 px-6 py-14 text-center">
+          <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-muted">
+            <Inbox className="h-6 w-6 text-muted-foreground/60" aria-hidden="true" />
+          </div>
+          <h3 className="text-headline text-foreground">
+            {query ? `No projects match “${search}”` : 'Nothing here yet'}
+          </h3>
+          <p className="mx-auto mt-1.5 max-w-[38ch] text-subhead leading-relaxed text-muted-foreground">
+            {query
+              ? 'Clear the search to see everything again.'
+              : 'New requests from clients land here. A complete profile and a few services make you easier to find.'}
+          </p>
+          {query ? (
+            <Button variant="outline" rounded="full" className="mt-5" onClick={() => setSearch('')}>
+              Clear search
+            </Button>
+          ) : (
+            <Button variant="outline" rounded="full" asChild className="mt-5">
+              <Link to="/artist-dashboard?tab=account">Complete your profile</Link>
+            </Button>
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {visibleProjects.map(project => {
+            const status = project.status || '';
+            const isDone = status === 'completed';
+            const isPending = status === 'pending';
+            const review = getProjectReview(project.id);
+            const busy = actionLoading === project.id;
+            return (
+              <article key={project.id} className="liquid-glass rounded-3xl p-4">
+                {/* Status, then when it is due — the order you read it in. */}
+                <div className="flex items-center gap-2">
+                  <StatusPill tone={STATUS_META[status]?.tone ?? 'neutral'} className="shrink-0">
+                    {STATUS_META[status]?.label ?? status}
+                  </StatusPill>
+                  {project.deadline && (
+                    <span className="flex min-w-0 items-center gap-1.5 text-footnote text-muted-foreground">
+                      <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span className="truncate">
+                        {isDone ? 'Delivered' : 'Due'} {new Date(project.deadline).toLocaleDateString()}
+                      </span>
+                    </span>
+                  )}
+                </div>
+
+                <div className="mt-3 flex items-center gap-3">
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    src={imageOrDefault(project.clientAvatar, 'avatar')}
+                    onError={onImageError('avatar')}
+                    alt=""
+                    className="h-11 w-11 shrink-0 rounded-full object-cover"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-headline text-foreground">{project.title}</h3>
+                    {project.client_id ? (
+                      <Link to={`/profile/${project.client_id}`} className="block truncate text-subhead text-muted-foreground transition-colors hover:text-primary">
+                        {project.client}
+                      </Link>
+                    ) : (
+                      <span className="block truncate text-subhead text-muted-foreground">{project.client}</span>
+                    )}
+                  </div>
+                  {isDone && review && (
+                    <span className="flex shrink-0 items-center gap-0.5" aria-label={`You rated this client ${review.rating} out of 5`}>
+                      {[1, 2, 3, 4, 5].map(star => (
+                        <Star
+                          key={star}
+                          className={cn("h-4 w-4", star <= review.rating ? "fill-warning text-warning" : "text-muted-foreground/25")}
+                          aria-hidden="true"
+                        />
+                      ))}
+                    </span>
+                  )}
+                </div>
+
+                {isPending && project.description && (
+                  <p className="mt-3 line-clamp-2 text-subhead leading-relaxed text-muted-foreground">{project.description}</p>
+                )}
+
+                {!isPending && (
+                  <div className="mt-4">
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <span className="text-subhead font-medium text-muted-foreground">Progress</span>
+                      <span className="text-subhead font-semibold tabular-nums text-foreground">{project.progress}%</span>
                     </div>
-                    <CardDescription className="pt-1">
-                      {project.client_id ? (
-                        <Link to={`/profile/${project.client_id}`} className="inline-flex items-center gap-2 font-bold text-xs text-primary hover:text-primary/80 transition-colors">
-                          <Avatar className="h-6 w-6 ring-2 ring-background ring-offset-1 ring-offset-primary/10">
-                            <AvatarImage src={project.clientAvatar} />
-                            <AvatarFallback className="bg-primary/5 text-primary text-[10px] font-bold">
-                              {(project.client || 'U').charAt(0)}
-                            </AvatarFallback>
-                          </Avatar>
-                          {project.client}
-                        </Link>
-                      ) : (
-                        <span className="font-bold text-xs">{project.client}</span>
-                      )}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    <div>
-                      <div className="flex justify-between text-[10px] font-medium uppercase tracking-[0.07em] mb-2.5">
-                        <span className="text-muted-foreground/60">Current Progress</span>
-                        <span className="text-primary">{project.progress}%</span>
-                      </div>
-                      <Progress value={project.progress} className="h-2 rounded-full bg-muted/30" />
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className={cn("h-full rounded-full transition-[width] duration-300 ease-apple", isDone ? "bg-success" : "bg-primary")}
+                        style={{ width: `${project.progress}%` }}
+                      />
                     </div>
-                    <div className="flex flex-wrap gap-4 pt-2">
-                      {project.deadline && <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-muted/30 border border-border/10 text-xs font-bold text-muted-foreground">
-                        <Calendar size={14} className="text-primary/60" />
-                        {new Date(project.deadline).toLocaleDateString()}
-                      </div>}
-                      <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-primary/10 border border-primary/10 text-xs font-medium text-primary">
-                        {project.payment}
-                      </div>
-                    </div>
-                  </CardContent>
-                  <CardFooter className="flex flex-wrap gap-3 p-5 sm:p-6 bg-muted/5 border-t border-border/10">
-                    <Button size="sm" variant="outline" onClick={() => handleViewDetails(project.id)} className="flex-1 sm:flex-none h-12 rounded-xl font-medium text-[10px] uppercase tracking-[0.07em] border-border/60 hover:bg-background hover:scale-[1.02] transition-all">
-                      <Eye className="h-4 w-4 mr-2" />
-                      Details
-                    </Button>
-                    <Select value={project.progress.toString()} onValueChange={value => handleUpdateProgress(project, parseInt(value))} disabled={actionLoading === project.id}>
-                      <SelectTrigger className="flex-1 sm:flex-none w-full sm:w-[150px] h-12 rounded-xl font-medium text-[10px] uppercase tracking-[0.07em] bg-background border-border/60 focus:ring-primary/20">
-                        <SelectValue placeholder="Progress" />
-                      </SelectTrigger>
-                      <SelectContent className="rounded-2xl border-border/40 shadow-2xl">
-                        {PROGRESS_OPTIONS.map(opt => <SelectItem key={opt} value={opt.toString()} className="font-bold text-xs">{opt}% Complete</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                    {readyMap[project.id] && project.status !== 'completed' && (
-                      <Button size="sm" className="flex-1 sm:flex-none bg-primary text-primary-foreground hover:bg-primary/90 h-12 rounded-xl font-medium text-[10px] uppercase tracking-[0.07em] shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all" onClick={() => handleCompleteProject(project)} disabled={actionLoading === project.id || autoCompletingRef.current[project.id]}>
-                        {actionLoading === project.id || autoCompletingRef.current[project.id] ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Trophy className="h-4 w-4 mr-2" />}
-                        Completed
+                  </div>
+                )}
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/40 pt-3">
+                  <span className="text-subhead font-semibold tabular-nums text-success-text">{project.payment}</span>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {isPending && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        rounded="full"
+                        className="text-destructive hover:bg-destructive/10"
+                        onClick={() => handleRejectProject(project)}
+                        disabled={busy}
+                      >
+                        <X className="mr-1.5 h-4 w-4" aria-hidden="true" />
+                        Decline
                       </Button>
                     )}
-                  </CardFooter>
-                </Card>)}
-            </div> : <EmptyState
-              icon={Clock}
-              title="No active projects"
-              description="Once you accept a project proposal, it will appear here for you to track and manage."
-              className="bg-muted/10 rounded-[2rem] border-2 border-dashed border-border/20 max-w-2xl mx-auto"
-            />}
-        </TabsContent>
 
-        <TabsContent value="pending">
-          {pendingProjects.length > 0 ? <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {pendingProjects.map(project => <Card key={project.id} className="rounded-[2rem] border-border/40 shadow-xl shadow-black/5 bg-background/50 backdrop-blur-md overflow-hidden group hover:border-primary/20 transition-all duration-300">
-                  <CardHeader className="pb-4">
-                    <div className="flex justify-between items-start">
-                      <CardTitle className="text-xl font-medium tracking-tight group-hover:text-primary transition-colors">{project.title}</CardTitle>
-                      <Badge className="bg-amber-500/10 text-amber-500 border-amber-500/20 rounded-full px-3 py-1 font-bold text-[10px] uppercase tracking-wider">Pending</Badge>
-                    </div>
-                    <CardDescription className="pt-1">
-                      {project.client_id ? (
-                        <Link to={`/profile/${project.client_id}`} className="inline-flex items-center gap-2 font-bold text-xs text-primary hover:text-primary/80 transition-colors">
-                          <Avatar className="h-6 w-6 ring-2 ring-background ring-offset-1 ring-offset-primary/10">
-                            <AvatarImage src={project.clientAvatar} />
-                            <AvatarFallback className="bg-primary/5 text-primary text-[10px] font-bold">
-                              {(project.client || 'U').charAt(0)}
-                            </AvatarFallback>
-                          </Avatar>
-                          {project.client}
-                        </Link>
-                      ) : (
-                        <span className="font-bold text-xs">{project.client}</span>
-                      )}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-5">
-                    <p className="text-sm font-medium text-muted-foreground/80 leading-relaxed line-clamp-2">{project.description}</p>
-                    <div className="flex flex-wrap gap-4 pt-1">
-                      {project.deadline && <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-muted/30 border border-border/10 text-xs font-bold text-muted-foreground">
-                        <Calendar size={14} className="text-primary/60" />
-                        {new Date(project.deadline).toLocaleDateString()}
-                      </div>}
-                      <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-primary/10 border border-primary/10 text-xs font-medium text-primary">
-                        {project.payment}
-                      </div>
-                    </div>
-                  </CardContent>
-                  <CardFooter className="flex flex-wrap gap-3 p-5 sm:p-6 bg-muted/5 border-t border-border/10">
-                    <Button size="sm" variant="outline" onClick={() => handleViewDetails(project.id)} className="flex-1 sm:flex-none h-12 rounded-xl font-medium text-[10px] uppercase tracking-[0.07em] border-border/60 hover:bg-background hover:scale-[1.02] transition-all">
-                      <Eye className="h-4 w-4 mr-2" />
-                      Details
-                    </Button>
-                    <Button size="sm" onClick={() => handleAcceptProject(project)} disabled={actionLoading === project.id} className="flex-1 sm:flex-none h-12 rounded-xl font-medium text-[10px] uppercase tracking-[0.07em] bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
-                      {actionLoading === project.id ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle className="h-4 w-4 mr-2" />}
-                      Accept
-                    </Button>
-                    <Button size="sm" variant="outline" className="flex-1 sm:flex-none text-destructive border-destructive/40 hover:bg-destructive hover:text-destructive-foreground h-12 rounded-xl font-medium text-[10px] uppercase tracking-[0.07em] hover:scale-[1.02] active:scale-[0.98] transition-all" onClick={() => handleRejectProject(project)} disabled={actionLoading === project.id}>
-                      {actionLoading === project.id ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <X className="h-4 w-4 mr-2" />}
-                      Decline
-                    </Button>
-                  </CardFooter>
-                </Card>)}
-            </div> : <EmptyState
-              icon={Inbox}
-              title="No pending projects"
-              description="New project requests from clients will appear here. Keep your profile complete so clients can find and trust your work."
-              className="bg-muted/10 rounded-[2rem] border-2 border-dashed border-border/20 max-w-2xl mx-auto"
-            />}
-        </TabsContent>
+                    {status === 'accepted' && (
+                      <Select
+                        value={project.progress.toString()}
+                        onValueChange={value => handleUpdateProgress(project, parseInt(value))}
+                        disabled={busy}
+                      >
+                        <SelectTrigger
+                          aria-label={`Update progress on ${project.title}`}
+                          className="h-9 w-[128px] rounded-full border-border/60 bg-background text-subhead"
+                        >
+                          <SelectValue placeholder="Progress" />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-2xl">
+                          {PROGRESS_OPTIONS.map(opt => (
+                            <SelectItem key={opt} value={opt.toString()} className="text-subhead">{opt}% done</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
 
-        <TabsContent value="completed">
-          {completedProjects.length > 0 ? <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {completedProjects.map(project => {
-            const review = getProjectReview(project.id);
-            return <Card key={project.id} className="rounded-[2rem] border-border/40 shadow-xl shadow-black/5 bg-background/50 backdrop-blur-md overflow-hidden group hover:border-primary/20 transition-all duration-300">
-                    <CardHeader className="pb-4">
-                      <div className="flex justify-between items-start">
-                        <CardTitle className="text-xl font-medium tracking-tight group-hover:text-primary transition-colors">{project.title}</CardTitle>
-                        <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 rounded-full px-3 py-1 font-bold text-[10px] uppercase tracking-wider">Completed</Badge>
-                      </div>
-                      <CardDescription className="pt-1">
-                        {project.client_id ? (
-                          <Link to={`/profile/${project.client_id}`} className="inline-flex items-center gap-2 font-bold text-xs text-primary hover:text-primary/80 transition-colors">
-                            <Avatar className="h-6 w-6 ring-2 ring-background ring-offset-1 ring-offset-primary/10">
-                              <AvatarImage src={project.clientAvatar} />
-                              <AvatarFallback className="bg-primary/5 text-primary text-[10px] font-bold">
-                                {(project.client || 'U').charAt(0)}
-                              </AvatarFallback>
-                            </Avatar>
-                            {project.client}
-                          </Link>
-                        ) : (
-                          <span className="font-bold text-xs">{project.client}</span>
-                        )}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                      <div>
-                        <div className="flex justify-between text-[10px] font-medium uppercase tracking-[0.07em] mb-2.5">
-                          <span className="text-muted-foreground/60">Project Progress</span>
-                          <span className="text-emerald-500">100%</span>
-                        </div>
-                        <Progress value={100} className="h-2 rounded-full bg-emerald-500/10" />
-                      </div>
-                      <div className="flex items-center justify-between pt-2">
-                        <div className="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/10 text-xs font-medium text-emerald-600">
-                          {project.payment}
-                        </div>
-                        {review && <div className="flex flex-col items-end gap-1.5">
-                            <span className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/40">Your Client Rating</span>
-                            <div className="flex items-center gap-0.5">
-                              {[1, 2, 3, 4, 5].map(star => <Star key={star} className={`w-3.5 h-3.5 ${star <= review.rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/20"}`} />)}
-                            </div>
-                          </div>}
-                      </div>
-                    </CardContent>
-                    <CardFooter className="flex flex-wrap gap-3 p-5 sm:p-6 bg-muted/5 border-t border-border/10">
-                      <Button size="sm" variant="outline" onClick={() => handleViewDetails(project.id)} className="flex-1 sm:flex-none h-12 rounded-xl font-medium text-[10px] uppercase tracking-[0.07em] border-border/60 hover:bg-background hover:scale-[1.02] transition-all">
-                        <Eye className="h-4 w-4 mr-2" />
-                        Details
+                    {readyMap[project.id] && !isDone && (
+                      <Button
+                        size="sm"
+                        rounded="full"
+                        onClick={() => handleCompleteProject(project)}
+                        disabled={busy || autoCompletingRef.current[project.id]}
+                      >
+                        {busy || autoCompletingRef.current[project.id]
+                          ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />
+                          : <Trophy className="mr-1.5 h-4 w-4" aria-hidden="true" />}
+                        Mark complete
                       </Button>
-                      <Button size="sm" variant={review ? "outline" : "default"} onClick={() => handleOpenReviewDialog(project)} className={`flex-1 sm:flex-none h-12 rounded-xl font-medium text-[10px] uppercase tracking-[0.07em] transition-all hover:scale-[1.02] active:scale-[0.98] ${review ? "border-border/60 hover:bg-background" : "bg-amber-500 text-white shadow-lg shadow-amber-500/20 hover:bg-amber-600"}`}>
-                        {review ? <>
-                            <Edit className="h-4 w-4 mr-2" />
-                            Edit Review
-                          </> : <>
-                            <Star className="h-4 w-4 mr-2" />
-                            Rate Client
-                          </>}
+                    )}
+
+                    {isDone && (
+                      <Button
+                        size="sm"
+                        variant={review ? "outline" : "default"}
+                        rounded="full"
+                        onClick={() => handleOpenReviewDialog(project)}
+                      >
+                        {review
+                          ? <><Edit className="mr-1.5 h-4 w-4" aria-hidden="true" />Edit review</>
+                          : <><Star className="mr-1.5 h-4 w-4" aria-hidden="true" />Rate client</>}
                       </Button>
-                    </CardFooter>
-                  </Card>;
+                    )}
+
+                    <Button size="sm" variant="outline" rounded="full" onClick={() => handleViewDetails(project.id)}>
+                      View details <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
+                    </Button>
+
+                    {isPending && (
+                      <Button
+                        size="sm"
+                        rounded="full"
+                        onClick={() => handleAcceptProject(project)}
+                        disabled={busy}
+                        loading={busy}
+                        loadingText="Accepting…"
+                      >
+                        {!busy && <CheckCircle className="mr-1.5 h-4 w-4" aria-hidden="true" />}
+                        Accept
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
           })}
-            </div> : <EmptyState
-              icon={CheckCircle}
-              title="No completed projects yet"
-              description="Completed projects will appear here along with client feedback."
-              className="bg-muted/10 rounded-[2rem] border-2 border-dashed border-border/20 max-w-2xl mx-auto"
-            />}
-        </TabsContent>
-      </Tabs>
+        </div>
+      )}
 
       {/* Project Detail Modal */}
       <ProjectDetailModal projectId={selectedProjectId} open={detailModalOpen} onOpenChange={setDetailModalOpen} />
@@ -693,6 +750,7 @@ const ProjectManagement = () => {
         destructive
         onConfirm={executeDecline}
       />
-    </div>;
+    </div>
+  );
 };
 export default ProjectManagement;

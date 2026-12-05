@@ -51,13 +51,13 @@ interface DisputeDialogProps {
 }
 
 const DISPUTE_REASONS = [
-  { value: 'quality_issues', label: 'Quality Issues' },
-  { value: 'incomplete_work', label: 'Incomplete Work' },
-  { value: 'scope_disagreement', label: 'Scope Disagreement' },
-  { value: 'communication_issues', label: 'Communication Issues' },
-  { value: 'deadline_missed', label: 'Deadline Missed' },
-  { value: 'payment_dispute', label: 'Payment Dispute' },
-  { value: 'other', label: 'Other' }
+  { value: 'quality_issues', label: 'Quality issues' },
+  { value: 'incomplete_work', label: 'Incomplete work' },
+  { value: 'scope_disagreement', label: 'Scope disagreement' },
+  { value: 'communication_issues', label: 'Communication issues' },
+  { value: 'deadline_missed', label: 'Deadline missed' },
+  { value: 'payment_dispute', label: 'Payment dispute' },
+  { value: 'other', label: 'Something else' }
 ];
 
 export function DisputeDialog({
@@ -275,10 +275,10 @@ export function DisputeDialog({
               </div>
               <div>
                 <DialogTitle className="text-2xl font-black tracking-tight text-foreground leading-none">
-                  {milestone.status === 'DISPUTED' ? 'Active Dispute' : 'Dispute Milestone'}
+                  {milestone.status === 'DISPUTED' ? 'Dispute in progress' : 'Raise a dispute'}
                 </DialogTitle>
                 <DialogDescription className="text-sm font-medium text-muted-foreground/80 mt-1.5">
-                  Phase: <span className="font-bold text-foreground">{milestone.title}</span>
+                  Milestone: <span className="font-bold text-foreground">{milestone.title}</span>
                 </DialogDescription>
               </div>
             </div>
@@ -290,7 +290,7 @@ export function DisputeDialog({
             <div className="space-y-6">
               <Alert variant="destructive" className="bg-red-500/5 border-red-500/20 rounded-3xl p-5">
                 <AlertCircle className="h-5 w-5 text-red-500" />
-                <AlertTitle className="font-bold text-red-700 dark:text-red-400">Dispute in Progress</AlertTitle>
+                <AlertTitle className="font-bold text-red-700 dark:text-red-400">Work is paused</AlertTitle>
                 <AlertDescription className="text-sm text-red-600/80 dark:text-red-400/80 leading-relaxed">
                   While a milestone is disputed, funds are held in escrow and work is paused. Our support team is notified.
                 </AlertDescription>
@@ -310,7 +310,7 @@ export function DisputeDialog({
               <div className="space-y-3">
                 <Label htmlFor="dispute-reason" className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60 ml-1">What is the issue?</Label>
                 <Select value={reason} onValueChange={setReason}>
-                  <SelectTrigger id="dispute-reason" className="h-14 rounded-2xl bg-muted/20 border-border/30 focus:border-primary/50 focus-visible:ring-primary/10 transition-all px-6 text-sm font-medium">
+                  <SelectTrigger id="dispute-reason" className="h-14 rounded-2xl bg-muted/20 border-border/30 focus:border-primary/50 focus-visible:ring-primary/10 transition-[box-shadow,background-color,border-color,color,fill,stroke] px-6 text-sm font-medium">
                     <SelectValue placeholder="Select primary reason" />
                   </SelectTrigger>
                   <SelectContent className="rounded-2xl border-border/40 shadow-2xl p-2">
@@ -322,18 +322,18 @@ export function DisputeDialog({
               </div>
 
               <div className="space-y-3">
-                <Label htmlFor="dispute-description" className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60 ml-1">Provide Detailed Evidence</Label>
+                <Label htmlFor="dispute-description" className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60 ml-1">What went wrong?</Label>
                 <Textarea
                   id="dispute-description"
-                  placeholder="Explain exactly what went wrong... provide as much detail as possible for our review team."
+                  placeholder="e.g., The delivered files are at 72dpi, but the brief asked for print resolution"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="min-h-[160px] rounded-3xl bg-muted/20 border-border/30 focus:border-primary/50 focus-visible:ring-primary/10 resize-none px-6 py-5 font-medium leading-relaxed transition-all"
+                  className="min-h-[160px] rounded-3xl bg-muted/20 border-border/30 focus:border-primary/50 focus-visible:ring-primary/10 resize-none px-6 py-5 font-medium leading-relaxed transition-[box-shadow,background-color,border-color,color,fill,stroke]"
                 />
               </div>
 
               <div className="space-y-3">
-                <Label htmlFor="dispute-evidence" className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60 ml-1">Supporting Visual Evidence</Label>
+                <Label htmlFor="dispute-evidence" className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60 ml-1">Supporting file (optional)</Label>
                 <div 
                   role="button"
                   tabIndex={0}
@@ -345,7 +345,7 @@ export function DisputeDialog({
                       fileInputRef.current?.click();
                     }
                   }}
-                  className="group cursor-pointer border-3 border-dashed border-border/40 rounded-[2rem] p-8 flex flex-col items-center justify-center gap-4 hover:border-primary/40 hover:bg-primary/5 transition-all duration-500 shadow-inner bg-muted/5"
+                  className="group cursor-pointer border-3 border-dashed border-border/40 rounded-[2rem] p-8 flex flex-col items-center justify-center gap-4 hover:border-primary/40 hover:bg-primary/5 transition-[background-color,border-color,color,fill,stroke] duration-500 shadow-inner bg-muted/5"
                 >
                   <input
                     type="file"
@@ -378,12 +378,12 @@ export function DisputeDialog({
                     </div>
                   ) : (
                     <>
-                      <div className="p-4 rounded-2xl bg-white dark:bg-card shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 border border-border/40">
+                      <div className="p-4 rounded-2xl bg-white dark:bg-card shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-[transform,background-color,border-color,color,fill,stroke] duration-500 border border-border/40">
                         <Upload className="h-6 w-6 text-primary" />
                       </div>
                       <div className="text-center">
-                        <p className="text-sm font-black text-foreground">Click to upload assets</p>
-                        <p className="text-[11px] font-bold text-muted-foreground/60 uppercase tracking-widest mt-1">PNG, JPG, PDF (Max 10MB)</p>
+                        <p className="text-sm font-black text-foreground">Click to upload a file</p>
+                        <p className="text-caption2 font-bold text-muted-foreground/60 uppercase tracking-widest mt-1">PNG, JPG, PDF (max 10MB)</p>
                       </div>
                     </>
                   )}
@@ -397,7 +397,7 @@ export function DisputeDialog({
           <Button 
             variant="ghost" 
             onClick={() => onOpenChange(false)}
-            className="rounded-2xl h-14 font-black uppercase tracking-widest text-[11px] px-8 flex-1 sm:flex-none hover:bg-muted"
+            className="rounded-2xl h-14 font-black uppercase tracking-widest text-caption2 px-8 flex-1 sm:flex-none hover:bg-muted"
           >
             Cancel
           </Button>
@@ -406,11 +406,11 @@ export function DisputeDialog({
             <Button
               onClick={handleWithdraw}
               disabled={submitting}
-              className="rounded-2xl h-14 font-black uppercase tracking-widest text-[11px] px-10 flex-1 shadow-2xl shadow-emerald-500/20 transition-all active:scale-95 bg-emerald-600 hover:bg-emerald-700 text-white border-none group"
+              className="rounded-2xl h-14 font-black uppercase tracking-widest text-caption2 px-10 flex-1 shadow-2xl shadow-emerald-500/20 transition-[transform,background-color,border-color,color,fill,stroke] active:scale-95 bg-emerald-600 hover:bg-emerald-700 text-white border-none group"
             >
-              {submitting ? 'Unlocking...' : (
+              {submitting ? 'Withdrawing…' : (
                 <span className="flex items-center gap-2">
-                  Withdraw Dispute <Sparkles className="h-4 w-4 group-hover:scale-125 transition-transform" />
+                  Withdraw dispute and resume work <Sparkles className="h-4 w-4 group-hover:scale-125 transition-transform" />
                 </span>
               )}
             </Button>
@@ -418,11 +418,11 @@ export function DisputeDialog({
             <Button
               onClick={handleSubmit}
               disabled={submitting}
-              className="rounded-2xl h-14 font-black uppercase tracking-widest text-[11px] px-10 flex-1 shadow-2xl shadow-red-500/20 transition-all active:scale-95 bg-red-600 hover:bg-red-700 text-white border-none group"
+              className="rounded-2xl h-14 font-black uppercase tracking-widest text-caption2 px-10 flex-1 shadow-2xl shadow-red-500/20 transition-[transform,background-color,border-color,color,fill,stroke] active:scale-95 bg-red-600 hover:bg-red-700 text-white border-none group"
             >
-              {submitting ? 'Reporting...' : (
+              {submitting ? 'Raising dispute…' : (
                 <span className="flex items-center gap-2">
-                  Open Case <AlertTriangle className="h-4 w-4 group-hover:scale-125 transition-transform" />
+                  Raise dispute and pause work <AlertTriangle className="h-4 w-4 group-hover:scale-125 transition-transform" />
                 </span>
               )}
             </Button>
@@ -437,18 +437,18 @@ export function DisputeDialog({
           <div className="mx-auto w-16 h-16 rounded-full bg-amber-500/10 flex items-center justify-center mb-2">
             <AlertTriangle className="h-8 w-8 text-amber-500" />
           </div>
-          <AlertDialogTitle className="text-2xl font-black text-center uppercase tracking-tight">Withdraw Dispute?</AlertDialogTitle>
+          <AlertDialogTitle className="text-2xl font-black text-center tracking-tight">Withdraw this dispute?</AlertDialogTitle>
           <AlertDialogDescription className="text-center text-muted-foreground text-base font-medium leading-relaxed">
-            Are you sure you want to withdraw this dispute? The milestone will return to its previous status.
+            “{milestone.title}” goes back to the status it had before the dispute, and work resumes.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="flex flex-col sm:flex-row gap-3 mt-8">
-          <AlertDialogCancel className="h-14 flex-1 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] border-border/50 hover:bg-muted transition-all">Cancel</AlertDialogCancel>
+          <AlertDialogCancel className="h-14 flex-1 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] border-border/50 hover:bg-muted transition-[background-color,border-color,color,fill,stroke]">Cancel</AlertDialogCancel>
           <AlertDialogAction 
             onClick={executeWithdraw}
-            className="h-14 flex-1 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] bg-emerald-600 text-white hover:bg-emerald-700 shadow-xl shadow-emerald-500/20 transition-all border-none"
+            className="h-14 flex-1 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] bg-emerald-600 text-white hover:bg-emerald-700 shadow-xl shadow-emerald-500/20 transition-[background-color,border-color,color,fill,stroke] border-none"
           >
-            Confirm Withdrawal
+            Withdraw dispute
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

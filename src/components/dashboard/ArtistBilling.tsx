@@ -56,7 +56,7 @@ export function ArtistBilling() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight">Billing & Payments</h2>
+        <h2 className="text-2xl font-semibold tracking-tight">Billing and payments</h2>
         <p className="text-muted-foreground">Manage your payment account, view payouts, and subscription billing</p>
       </div>
 
@@ -70,10 +70,10 @@ export function ArtistBilling() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Crown className="h-5 w-5" />
-                <CardTitle className="text-lg">Premium Subscription</CardTitle>
+                <CardTitle className="text-lg">Premium subscription</CardTitle>
               </div>
               {isProSubscriber && (
-                <span className="px-2 py-1 text-xs font-medium bg-gradient-to-r from-amber-500/20 to-yellow-500/20 text-amber-600 rounded-full">
+                <span className="px-2 py-1 text-xs font-medium bg-warning-muted text-warning-text rounded-full">
                   Active
                 </span>
               )}
@@ -97,16 +97,16 @@ export function ArtistBilling() {
                 </div>
                 {renewAt && (
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Next Billing</span>
-                    <span className="flex items-center gap-1">
+                    <span className="text-muted-foreground">Next billing</span>
+                    <span className="flex items-center gap-1 tabular-nums">
                       <Calendar className="h-3 w-3" />
                       {new Date(renewAt).toLocaleDateString()}
                     </span>
                   </div>
                 )}
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Platform Fee</span>
-                  <span className="text-emerald-600 font-medium">0%</span>
+                  <span className="text-muted-foreground">Platform fee</span>
+                  <span className="text-success font-medium tabular-nums">0%</span>
                 </div>
                 <Separator className="my-3" />
                 <Button
@@ -116,13 +116,13 @@ export function ArtistBilling() {
                   loading={loadingPortal}
                 >
                   {!loadingPortal && <ExternalLink className="h-4 w-4 mr-2" />}
-                  Manage Subscription
+                  Manage subscription
                 </Button>
               </div>
             ) : (
               <div className="space-y-3">
                 <div className="p-4 bg-muted rounded-lg">
-                  <h4 className="font-medium mb-2">Pro Benefits</h4>
+                  <h4 className="font-medium mb-2">Pro benefits</h4>
                   <ul className="text-sm text-muted-foreground space-y-1">
                     <li>• 0% platform fees on all payouts</li>
                     <li>• Priority in search results</li>
@@ -131,7 +131,7 @@ export function ArtistBilling() {
                   </ul>
                 </div>
                 <Button
-                  className="w-full sm:w-auto bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 h-12 sm:h-11 min-h-[48px] sm:min-h-[44px]"
+                  className="w-full sm:w-auto bg-warning text-warning-foreground hover:bg-warning/90 h-12 sm:h-11 min-h-[48px] sm:min-h-[44px]"
                   onClick={handleSubscribe}
                   loading={loadingPortal}
                 >

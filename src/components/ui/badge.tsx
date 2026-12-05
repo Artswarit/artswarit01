@@ -7,7 +7,10 @@ import { cn } from "@/lib/utils"
 const badgeVariants = cva(
   // HIG: status chips are quiet metadata, not shouting labels — caption-scale
   // type at semibold, with a tint rather than a heavy fill.
-  "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-caption1 font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 [&_svg]:size-icon-xs [&_svg]:shrink-0",
+  // Tip 2: 12px × 1.4 = 16.8 in a 29px chip = 0.58, inside the 0.4–0.6 band;
+  // at the old `py-0.5` the chip was 21px and the label filled 0.80 of it.
+  // Tip 13: 12px at the sides is exactly 2× the 6px top and bottom.
+  "inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-caption1 font-semibold leading-[1.25] transition-colors duration-200 ease-apple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&_svg]:size-icon-xs [&_svg]:shrink-0",
   {
     variants: {
       variant: {

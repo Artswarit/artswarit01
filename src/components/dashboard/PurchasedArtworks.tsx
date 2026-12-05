@@ -6,6 +6,7 @@ import ArtworkCard from "@/components/artwork/ArtworkCard";
 import GlassCard from "@/components/ui/glass-card";
 import { Loader2, ShoppingBag, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 interface PurchasedArtwork {
   id: string;
@@ -139,15 +140,18 @@ const PurchasedArtworks = () => {
         <div>
           <h2 className="text-2xl font-bold flex items-center gap-2">
             <ShoppingBag className="h-6 w-6 text-primary" />
-            My Collection
+            My collection
           </h2>
           <p className="text-muted-foreground">Artworks you've purchased and unlocked.</p>
         </div>
         
         <div className="relative w-full md:w-72">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <Input
-            placeholder="Search your collection..."
+            id="collection-search"
+            type="search"
+            aria-label="Search your collection"
+            placeholder="Search your collection…"
             className="pl-10"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -158,16 +162,24 @@ const PurchasedArtworks = () => {
       {filteredArtworks.length === 0 ? (
         <GlassCard className="p-12 text-center">
           <div className="mb-4 text-muted-foreground/40"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-10 h-10 mx-auto"><path fillRule="evenodd" d="M20.599 1.5c-.376 0-.743.111-1.055.32l-5.08 3.385a18.747 18.747 0 00-3.471 2.987 10.04 10.04 0 014.815 4.815 18.748 18.748 0 002.987-3.472l3.386-5.079A1.902 1.902 0 0020.599 1.5zm-8.3 14.025a18.76 18.76 0 001.896-1.207 8.026 8.026 0 00-4.513-4.513A18.75 18.75 0 008.475 11.7l-.278.5a5.26 5.26 0 013.601 3.602l.502-.278zM6.75 13.5A3.75 3.75 0 003 17.25a1.5 1.5 0 01-1.601 1.497.75.75 0 00-.7 1.143 5.25 5.25 0 009.8-2.62 3.75 3.75 0 00-3.75-3.75z" clipRule="evenodd"/></svg></div>
-          <h3 className="text-xl font-semibold mb-2">No artworks found</h3>
+          {/* One empty state per cause: a search that found nothing clears the
+              search, an empty collection sends people to browse. */}
+          <h3 className="text-xl font-semibold mb-2">
+            {searchQuery ? `No match for “${searchQuery}”` : 'Nothing in your collection yet'}
+          </h3>
           <p className="text-muted-foreground mb-6">
-            {searchQuery ? "No artworks match your search." : "You haven't purchased any artworks yet."}
+            {searchQuery
+              ? 'No artwork in your collection matches that search.'
+              : 'Artworks you buy are unlocked here in full quality, ready to download.'}
           </p>
-          {!searchQuery && (
-            <a href="/explore">
-              <button className="bg-primary text-primary-foreground px-6 py-2 rounded-full hover:bg-primary/90 transition-colors">
-                Explore Artworks
-              </button>
-            </a>
+          {searchQuery ? (
+            <Button variant="outline" onClick={() => setSearchQuery('')}>
+              Clear search
+            </Button>
+          ) : (
+            <Button asChild>
+              <a href="/explore">Browse artworks</a>
+            </Button>
           )}
         </GlassCard>
       ) : (

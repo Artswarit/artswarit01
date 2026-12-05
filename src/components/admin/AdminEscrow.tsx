@@ -20,6 +20,18 @@ interface EscrowRow {
 
 const HELD_STATUSES = ["WAITING_FUNDS", "ACTIVE", "REVIEW_PENDING", "REVISION_REQUESTED", "DISPUTED"];
 
+// Show names, not codes: WAITING_FUNDS reads as "Waiting for funds".
+const STATUS_LABELS: Record<string, string> = {
+  WAITING_FUNDS: "Waiting for funds",
+  ACTIVE: "Active",
+  REVIEW_PENDING: "In review",
+  REVISION_REQUESTED: "Revision requested",
+  DISPUTED: "Disputed",
+};
+
+const statusLabel = (s: string) =>
+  STATUS_LABELS[s] ?? s.toLowerCase().replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+
 export default function AdminEscrow() {
   const [rows, setRows] = useState<EscrowRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -81,17 +93,21 @@ export default function AdminEscrow() {
                     <th className="text-left font-medium px-4 py-2">Status</th>
                     <th className="text-right font-medium px-4 py-2">Amount</th>
                     <th className="text-right font-medium px-4 py-2">Funded</th>
-                    <th className="text-right font-medium px-4 py-2">Updated</th>
+                    <th className="text-left font-medium px-4 py-2">Updated</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.id} className="border-b last:border-0">
                       <td className="px-4 py-2.5 font-medium">{r.title}</td>
-                      <td className="px-4 py-2.5"><Badge variant="secondary">{r.status}</Badge></td>
-                      <td className="px-4 py-2.5 text-right tabular-nums">{Number(r.amount ?? 0).toLocaleString()}</td>
-                      <td className="px-4 py-2.5 text-right tabular-nums">{Number(r.amount_paid ?? 0).toLocaleString()}</td>
-                      <td className="px-4 py-2.5 text-right text-muted-foreground">
+                      <td className="px-4 py-2.5"><Badge variant="secondary">{statusLabel(r.status)}</Badge></td>
+                      <td className="px-4 py-2.5 text-right tabular-nums">
+                        ${Number(r.amount ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </td>
+                      <td className="px-4 py-2.5 text-right tabular-nums">
+                        ${Number(r.amount_paid ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      </td>
+                      <td className="px-4 py-2.5 text-left text-muted-foreground tabular-nums">
                         {new Date(r.updated_at).toLocaleDateString()}
                       </td>
                     </tr>

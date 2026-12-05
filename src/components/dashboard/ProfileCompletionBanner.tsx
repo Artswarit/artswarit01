@@ -1,11 +1,19 @@
-import { AlertCircle, ChevronRight, Sparkles } from "lucide-react";
-import { Progress } from "@/components/ui/progress";
+import { ChevronRight, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useProfileCompletion } from "@/hooks/useProfileCompletion";
 import { useState, useEffect } from "react";
 import ProfileCompletionWizard from "./ProfileCompletionWizard";
 
-const ProfileCompletionBanner = () => {
+interface ProfileCompletionBannerProps {
+  /**
+   * Von Restorff: only one filled accent per view. A screen that already has
+   * its own primary action (the client dashboard's "New project") passes
+   * "outline" so the two don't compete.
+   */
+  ctaVariant?: "default" | "outline";
+}
+
+const ProfileCompletionBanner = ({ ctaVariant = "default" }: ProfileCompletionBannerProps) => {
   const { isComplete, completionPercentage, missingFields, loading } = useProfileCompletion();
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
@@ -28,64 +36,66 @@ const ProfileCompletionBanner = () => {
 
   return (
     <>
-      <div className="mb-8 p-4 sm:p-6 rounded-[2rem] bg-gradient-to-br from-amber-500/10 via-orange-500/10 to-red-500/10 border-2 border-amber-500/20 shadow-xl shadow-amber-500/5 animate-in fade-in slide-in-from-top-6 duration-700 ease-out group overflow-hidden relative">
-        {/* Dismiss Button */}
-        <button 
+      <div className="relative mb-8 rounded-2xl border border-border/60 bg-card p-4 shadow-token-sm sm:p-6">
+        <button
+          type="button"
           onClick={dismissBanner}
-          className="absolute top-4 right-4 p-2 rounded-full hover:bg-black/5 text-muted-foreground/60 hover:text-foreground transition-all z-20"
-          aria-label="Dismiss banner"
+          className="absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-full text-muted-foreground transition-colors duration-200 ease-apple hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label="Dismiss profile reminder"
         >
-          <AlertCircle className="h-4 w-4" />
+          <X className="size-icon-md" />
         </button>
 
-        {/* Decorative background pulse */}
-        <div className="absolute -top-24 -right-24 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl group-hover:bg-amber-500/20 transition-colors duration-500" />
-        
-        <div className="flex flex-col md:flex-row md:items-center gap-6 relative z-10">
-          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 shadow-inner">
-            <Sparkles className="h-8 w-8 text-amber-600" />
+        <div className="relative flex flex-col gap-5 pr-10 md:flex-row md:items-center md:gap-6">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+            <Sparkles className="size-icon-xl" />
           </div>
-          
-          <div className="flex-1 space-y-3">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="font-black text-foreground text-xl sm:text-2xl tracking-tight">Get Started in 5 Minutes</h3>
-              <span className="px-2 py-0.5 rounded-lg bg-emerald-500 text-white text-[10px] font-black uppercase tracking-widest leading-none">
-                {completionPercentage}% Done
+
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-lg font-semibold leading-tight tracking-tight text-foreground sm:text-xl">
+                Finish your profile
+              </h3>
+              <span className="rounded-full bg-success/10 px-2 py-0.5 text-caption2 font-medium leading-none tabular-nums text-success">
+                {completionPercentage}% complete
               </span>
             </div>
 
-            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed font-medium max-w-2xl">
-              Verified profiles attract <span className="text-amber-600 font-bold">3x more projects</span>. Finish setting up your professional identity to get discovered.
+            {/* Gap below the heading stays small — it belongs to this text. */}
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+              Complete profiles get found and hired more often. It takes about 5 minutes.
             </p>
 
             {missingFields.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                <span className="text-[11px] font-semibold text-muted-foreground/80 uppercase tracking-wider mr-1 self-center">Missing:</span>
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                <span className="mr-1 text-xs text-muted-foreground">Still missing</span>
                 {missingFields.map((field) => (
-                  <span key={field} className="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-semibold">
+                  <span
+                    key={field}
+                    className="rounded-md bg-muted px-2 py-0.5 text-caption2 font-medium leading-none text-muted-foreground"
+                  >
                     {field}
                   </span>
                 ))}
               </div>
             )}
 
-
-            <div className="mt-4 w-full max-w-md">
-              <div className="bg-muted/30 rounded-full h-3 overflow-hidden border border-border/20 p-0.5">
-                <div 
-                  className="h-full bg-gradient-to-r from-amber-500 via-orange-600 to-red-500 rounded-full transition-all duration-1000 ease-out shadow-sm"
-                  style={{ width: `${completionPercentage}%` }}
-                />
-              </div>
+            {/* Goal gradient: progress never reads zero once they've started. */}
+            <div className="mt-4 h-1.5 w-full max-w-md overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full bg-primary transition-[width] duration-300 ease-apple"
+                style={{ width: `${Math.max(completionPercentage, 4)}%` }}
+              />
             </div>
           </div>
 
-          <Button 
+          <Button
+            variant={ctaVariant}
             onClick={() => setIsWizardOpen(true)}
-            className="shrink-0 h-14 px-8 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-lg shadow-amber-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all group"
+            className="h-12 shrink-0 rounded-xl px-6"
           >
-            Start 5-Minute Setup
-            <ChevronRight className="h-5 w-5 ml-2 transition-transform group-hover:translate-x-1" />
+            Finish profile setup
+            <ChevronRight className="ml-2 size-icon-md" />
           </Button>
         </div>
       </div>

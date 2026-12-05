@@ -243,7 +243,7 @@ const ClientPayments = () => {
 
       {/* Payment Summary - Mobile responsive grid */}
       <div className="grid grid-cols-3 gap-2 sm:gap-4 lg:gap-6">
-        <Card className="transition-all duration-300 hover:shadow-md hover:scale-[1.02]">
+        <Card className="transition-[transform,box-shadow] duration-300 hover:shadow-md hover:scale-[1.02]">
           <CardHeader className="pb-2 sm:pb-3 p-3 sm:p-6">
             <div className="flex items-center justify-between">
               <CardTitle className="text-[10px] sm:text-sm font-medium">Pending</CardTitle>
@@ -256,7 +256,7 @@ const ClientPayments = () => {
           </CardContent>
         </Card>
 
-        <Card className="transition-all duration-300 hover:shadow-md hover:scale-[1.02]">
+        <Card className="transition-[transform,box-shadow] duration-300 hover:shadow-md hover:scale-[1.02]">
           <CardHeader className="pb-2 sm:pb-3 p-3 sm:p-6">
             <div className="flex items-center justify-between">
               <CardTitle className="text-[10px] sm:text-sm font-medium">Paid</CardTitle>
@@ -269,7 +269,7 @@ const ClientPayments = () => {
           </CardContent>
         </Card>
 
-        <Card className="transition-all duration-300 hover:shadow-md hover:scale-[1.02]">
+        <Card className="transition-[transform,box-shadow] duration-300 hover:shadow-md hover:scale-[1.02]">
           <CardHeader className="pb-2 sm:pb-3 p-3 sm:p-6">
             <div className="flex items-center justify-between">
               <CardTitle className="text-[10px] sm:text-sm font-medium">Failed</CardTitle>
@@ -346,7 +346,7 @@ const ClientPayments = () => {
             {completedPayments.map((payment, index) => (
               <Card 
                 key={payment.id}
-                className="transition-all duration-300 hover:shadow-md animate-fade-in"
+                className="transition-[box-shadow] duration-300 hover:shadow-md animate-fade-in"
                 style={{ animationDelay: `${index * 50}ms` }}
               >
                 <CardContent className="p-3 sm:p-4">
@@ -404,7 +404,7 @@ const ClientPayments = () => {
           <div className="text-center py-12 bg-muted/30 rounded-lg border border-dashed">
             <CreditCard className="mx-auto h-10 w-10 text-muted-foreground/50 mb-3" />
             <h3 className="text-sm font-medium text-muted-foreground mb-1">No payment history</h3>
-            <p className="text-xs text-muted-foreground">Your completed payments will appear here</p>
+            <p className="text-xs text-muted-foreground">Each milestone you fund is listed here as soon as it clears.</p>
           </div>
         )}
       </div>
@@ -418,7 +418,7 @@ const ClientPayments = () => {
         <div className="text-center py-12 sm:py-16 bg-muted/30 rounded-lg border border-dashed">
           <CreditCard className="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-muted-foreground/50 mb-3 sm:mb-4" />
           <h3 className="text-sm sm:text-lg font-medium text-muted-foreground mb-1 sm:mb-2">No payments yet</h3>
-          <p className="text-xs sm:text-sm text-muted-foreground">Your payment history will appear here</p>
+          <p className="text-xs sm:text-sm text-muted-foreground">Milestone payments you make show up here, with a receipt for each one.</p>
         </div>
       )}
     </div>

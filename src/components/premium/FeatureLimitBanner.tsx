@@ -40,23 +40,23 @@ export function FeatureLimitBanner({ type, onUpgrade, title, description }: Feat
   // If title/description provided, use them instead of progress tracking
   if (title || description) {
     return (
-      <Card className="border border-yellow-200 bg-yellow-50">
+      <Card className="border border-pro-from/40 bg-pro-muted">
         <CardContent className="py-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 flex-1">
-              <div className="p-2 rounded-lg bg-yellow-100 text-yellow-600">
+              <div className="p-2 rounded-lg bg-warning-muted text-warning-text">
                 <Crown className="h-5 w-5" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-yellow-800">{title || "Upgrade to Pro"}</p>
-                <p className="text-xs text-yellow-700/80">{description}</p>
+                <p className="text-sm font-bold text-warning">{title || "Upgrade to Pro"}</p>
+                <p className="text-xs text-warning/90">{description}</p>
               </div>
             </div>
             
             <Button
               size="sm"
               onClick={onUpgrade}
-              className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-medium shrink-0"
+              className="bg-pro-gradient bg-pro-gradient-hover text-pro-foreground font-medium shrink-0"
             >
               <Crown className="h-4 w-4 mr-1" />
               Go Pro
@@ -74,16 +74,16 @@ export function FeatureLimitBanner({ type, onUpgrade, title, description }: Feat
   const isAtLimit = !canAdd;
 
   return (
-    <Card className={`border ${isAtLimit ? 'border-orange-300 bg-orange-50' : 'border-yellow-200 bg-yellow-50'}`}>
+    <Card className={`border ${isAtLimit ? 'border-warning/40 bg-warning-muted' : 'border-pro-from/40 bg-pro-muted'}`}>
       <CardContent className="py-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 flex-1">
-            <div className={`p-2 rounded-lg ${isAtLimit ? 'bg-orange-100 text-orange-600' : 'bg-yellow-100 text-yellow-600'}`}>
+            <div className={`p-2 rounded-lg ${isAtLimit ? 'bg-warning-muted text-warning-text' : 'bg-warning-muted text-warning-text'}`}>
               {icon}
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between mb-1">
-                <span className={`text-sm font-medium ${isAtLimit ? 'text-orange-700' : 'text-yellow-700'}`}>
+                <span className={`text-sm font-medium ${isAtLimit ? 'text-warning' : 'text-warning'}`}>
                   {isAtLimit 
                     ? `You've reached your ${label} limit`
                     : `${remaining} ${label} remaining`
@@ -95,7 +95,7 @@ export function FeatureLimitBanner({ type, onUpgrade, title, description }: Feat
               </div>
               <Progress 
                 value={progressPercentage} 
-                className={`h-2 ${isAtLimit ? '[&>div]:bg-orange-500' : '[&>div]:bg-yellow-500'}`}
+                className={`h-2 ${isAtLimit ? '[&>div]:bg-destructive' : '[&>div]:bg-warning'}`}
               />
             </div>
           </div>
@@ -103,7 +103,7 @@ export function FeatureLimitBanner({ type, onUpgrade, title, description }: Feat
           <Button
             size="sm"
             onClick={onUpgrade}
-            className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-medium shrink-0"
+            className="bg-pro-gradient bg-pro-gradient-hover text-pro-foreground font-medium shrink-0"
           >
             <Crown className="h-4 w-4 mr-1" />
             Go Pro
@@ -112,7 +112,7 @@ export function FeatureLimitBanner({ type, onUpgrade, title, description }: Feat
         </div>
         
         {isAtLimit && (
-          <p className="text-xs text-orange-600 mt-2">
+          <p className="text-xs text-warning mt-2">
             Upgrade to Pro for unlimited {label} and 0% platform fees
           </p>
         )}

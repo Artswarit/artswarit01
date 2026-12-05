@@ -32,20 +32,66 @@ img {
   --brand-to: #3B82F6;            /* tailwind blue-500 */
   --brand-from-dark: #5E35B1;     /* artswarit.purple-dark */
   --brand-to-dark: #2563EB;       /* tailwind blue-600 */
+  /* Text and icons sitting on the brand gradient. It is white in both
+     themes, because the gradient itself does not change between them —
+     `--primary-foreground` flips with the theme and is wrong here. */
+  --brand-foreground: 0 0% 100%;
   --gradient-brand: linear-gradient(135deg, var(--brand-from), var(--brand-to));
   --gradient-brand-hover: linear-gradient(135deg, var(--brand-from-dark), var(--brand-to-dark));
+
+  /* ── Pro / premium identity ──
+     The premium "gold" was a raw yellow-400 -> orange-500 gradient repeated
+     across the premium screens with no token, so its contrast failures had to
+     be fixed one call site at a time. --pro-foreground is a dark shade of the
+     fill's own hue (tip 9: never white or black on a colour). */
+  --pro-from: 45 93% 58%;
+  --pro-to: 25 95% 53%;
+  --pro-from-dark: 45 93% 50%;
+  --pro-to-dark: 25 95% 45%;
+  --pro-foreground: 45 100% 11%;
+  --pro-muted: 45 93% 95%;
+  --pro-text: 45 100% 25%;
+  --gradient-pro: linear-gradient(135deg, hsl(var(--pro-from)), hsl(var(--pro-to)));
+  --gradient-pro-hover: linear-gradient(135deg, hsl(var(--pro-from-dark)), hsl(var(--pro-to-dark)));
 
   /* ── Elevation tokens ── */
   /* Apple's HIG uses depth sparingly: elevation reads as a hairline plus a
      barely-there shadow, never a heavy drop. The lower steps are tuned for
      resting surfaces; the higher ones are reserved for genuinely floating
-     layers (dialogs, popovers, the bulk-actions bar). */
-  --shadow-xs: 0 1px 2px hsl(220 10% 10% / 0.05);
-  --shadow-sm: 0 2px 8px hsl(220 10% 10% / 0.06);
-  --shadow-md: 0 8px 24px hsl(220 10% 10% / 0.08);
-  --shadow-lg: 0 20px 60px -30px hsl(220 10% 10% / 0.3);
-  --shadow-elevated: 0 30px 80px -40px hsl(220 10% 10% / 0.4);
-  --shadow-brand: 0 10px 30px -10px hsl(var(--primary) / 0.3);
+     layers (dialogs, popovers, the bulk-actions bar).
+
+     Every step is three layers, never one big drop: a 1px ring for the edge,
+     a tight contact shadow, and a wider soft lift. No layer blurs past 28px
+     or goes over 0.16 opacity, so depth still reads as a hairline plus air
+     rather than a heavy drop. The ink is the blue-tinted near-black
+     (hsl 220 25% 12%), never pure black. */
+  --shadow-xs:
+    0 0 0 1px hsl(220 25% 12% / 0.04),
+    0 1px 2px hsl(220 25% 12% / 0.05),
+    0 2px 6px -2px hsl(220 25% 12% / 0.04);
+  --shadow-sm:
+    0 0 0 1px hsl(220 25% 12% / 0.05),
+    0 1px 2px hsl(220 25% 12% / 0.06),
+    0 6px 14px -6px hsl(220 25% 12% / 0.10);
+  --shadow-md:
+    0 0 0 1px hsl(220 25% 12% / 0.06),
+    0 2px 4px hsl(220 25% 12% / 0.06),
+    0 12px 24px -8px hsl(220 25% 12% / 0.12);
+  --shadow-lg:
+    0 0 0 1px hsl(220 25% 12% / 0.06),
+    0 2px 4px hsl(220 25% 12% / 0.07),
+    0 16px 28px -8px hsl(220 25% 12% / 0.14);
+  --shadow-elevated:
+    0 0 0 1px hsl(220 25% 12% / 0.07),
+    0 3px 6px hsl(220 25% 12% / 0.08),
+    0 20px 28px -10px hsl(220 25% 12% / 0.16);
+  /* Deliberate exception to "every layer is black": the brand shadow is the
+     one tinted elevation in the system, and it is what makes a primary CTA
+     read as branded. It keeps the three-layer structure. */
+  --shadow-brand:
+    0 0 0 1px hsl(var(--primary) / 0.14),
+    0 2px 4px hsl(var(--primary) / 0.10),
+    0 12px 24px -8px hsl(var(--primary) / 0.22);
 
   /* ── Icon scale (HIG: icons read as one family) ───────────────────────
      Apple's guidance is that icons share an optical weight and align to the
@@ -70,13 +116,22 @@ img {
   .font-black.uppercase { font-weight: 600; }
 
   .ease-apple { transition-timing-function: var(--ease-apple); }
-  .tap-scale { transition: transform 150ms var(--ease-apple); }
+  /* 120ms is the token doc's micro-press duration; 150ms was off-scale. */
+  .tap-scale { transition: transform 120ms var(--ease-apple); }
   .tap-scale:active { transform: scale(0.97); }
   .pb-safe { padding-bottom: var(--safe-bottom); }
 
   /* ── Brand gradient utilities (canonical) ── */
   .bg-brand-gradient { background-image: var(--gradient-brand); }
   .bg-brand-gradient-hover:hover { background-image: var(--gradient-brand-hover); }
+  .bg-pro-gradient { background-image: var(--gradient-pro); }
+  .bg-pro-gradient-hover:hover { background-image: var(--gradient-pro-hover); }
+  .text-pro-gradient {
+    background-image: var(--gradient-pro);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
   .text-brand-gradient {
     background-image: var(--gradient-brand);
     -webkit-background-clip: text;
@@ -86,6 +141,12 @@ img {
   .border-brand-gradient {
     border-image: var(--gradient-brand) 1;
   }
+  /* The blue end of the brand gradient as a flat text colour, for the one
+     accented word in a section heading. Not `--brand-to` (#3B82F6) directly:
+     that measures 3.68:1 on the light page background, under the 4.5:1 floor
+     for text. These are the already-measured --info-text values. */
+  .text-brand-blue { color: hsl(217 85% 40%); }
+  .dark .text-brand-blue { color: hsl(217 51% 70%); }
 
   /* ── Elevation token utilities ── */
   .shadow-token-xs { box-shadow: var(--shadow-xs); }
@@ -103,13 +164,15 @@ img {
     inset: 0;
     transform: translateX(-100%);
     background: linear-gradient(90deg, transparent, hsl(var(--foreground) / 0.06), transparent);
-    animation: shimmer 1.6s var(--ease-apple) infinite;
+    /* A loop runs at a constant rate — an eased loop shows a seam every
+       time it turns around. */
+    animation: shimmer 1.6s linear infinite;
   }
   @keyframes shimmer { 100% { transform: translateX(100%); } }
 
   /* iMessage-style bubble pop-in */
   .bubble-in {
-    animation: bubble-in 320ms var(--ease-apple) both;
+    animation: bubble-in 200ms var(--ease-apple) both;
     transform-origin: var(--bubble-origin, bottom left);
   }
   .bubble-in-right { --bubble-origin: bottom right; }
@@ -123,7 +186,7 @@ img {
   .typing-dot {
     width: 6px; height: 6px; border-radius: 9999px;
     background: hsl(var(--muted-foreground) / 0.55);
-    animation: typing-bounce 1.2s var(--ease-apple) infinite;
+    animation: typing-bounce 1.2s ease-in-out infinite;
   }
   .typing-dot:nth-child(2) { animation-delay: 0.15s; }
   .typing-dot:nth-child(3) { animation-delay: 0.3s; }
@@ -171,11 +234,17 @@ img {
     --accent: 250 70% 96%;
     --accent-foreground: 250 70% 30%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    /* `0 84.2% 60.2%` carried white text at 3.75:1 — under the 4.5:1 floor on
+       every destructive button. Same hue, darkened until white clears it
+       (5.8:1). */
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 220 20% 98%;
 
     --border: 220 20% 90%;
-    --input: 220 20% 90%;
+    /* --input is the boundary of an interactive control, which WCAG 1.4.11
+       holds to 3:1; at 220 20% 90% it measured ~1.4:1 on the card. --border
+       is left as the hairline, since a divider is decoration, not a control. */
+    --input: 220 14% 60%;
     --ring: 250 70% 60%;
 
     --radius: 0.75rem;
@@ -190,20 +259,51 @@ img {
     --info: 217 85% 55%;
     --info-foreground: 0 0% 100%;
     --info-muted: 217 85% 96%;
+    /* Text sitting ON a *-muted surface. The base token is tuned to carry
+       white at `bg-*` fill size, which leaves it far too light to read as
+       text on its own pale wash: measured 2.40:1 (warning), 3.27 (success),
+       3.83 (info). These are the same hue dropped in lightness until the
+       pair clears 4.5:1 — 5.45 / 5.46 / 6.36 — so fills, dots and borders
+       keep their colour and only the text changes. Mirrors --pro-text. */
+    --success-text: 152 60% 28%;
+    --warning-text: 34 90% 30%;
+    --info-text: 217 85% 40%;
+
+    /* ── Liquid glass ──────────────────────────────────────────────────
+       What separates "liquid glass" from the flat frosted panels in
+       .glass-effect is three things, all of them doable in CSS:
+       1. saturate() on the backdrop, so colour behind the panel blooms
+          through instead of going grey. This is the main Apple tell.
+       2. a specular rim — a bright inset hairline on the top and sides
+          and a darker one along the bottom, which reads as a lens edge
+          catching light rather than a 1px border.
+       3. a glare falling off over the top of the panel.
+       No WebGL, no shader, no dependency; it stays theme-aware and it
+       costs nothing on the main thread. */
+    --glass-blur: 24px;
+    --glass-saturate: 180%;
+    --glass-opacity: 0.62;
+    --glass-rim: 0 0% 100% / 0.65;
+    --glass-rim-low: 220 20% 20% / 0.10;
+    --glass-glare: 0 0% 100% / 0.20;
 
     /* ── Dashboard surfaces ── */
     --surface: 0 0% 100%;
     --surface-muted: 220 30% 97%;
 
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 247 83% 69%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* No channel-equal grays: `0 0% 98%` was pure gray, and the 240/217 hues
+       were a second, cooler gray family sitting beside the 220 one. All of
+       these now sit on the 220 (neutral) / 250 (brand) hues the rest of the
+       theme uses. */
+    --sidebar-background: 220 20% 98%;
+    --sidebar-foreground: 220 10% 26%;
+    --sidebar-primary: 250 70% 60%;
+    --sidebar-primary-foreground: 220 20% 98%;
+    --sidebar-accent: 220 20% 96%;
+    --sidebar-accent-foreground: 220 10% 10%;
+    --sidebar-border: 220 20% 90%;
+    --sidebar-ring: 250 70% 60%;
   }
 
   .dark {
@@ -216,8 +316,11 @@ img {
     --popover: 220 30% 12%;
     --popover-foreground: 220 20% 98%;
 
-    --primary: 250 70% 60%;
-    --primary-foreground: 0 0% 100%;
+    /* Dark-theme chroma is 70–80% of the light theme at the same hue, so the
+       brand sits on the surface instead of buzzing on top of it.
+       250 70% → 250 52% is 74%. */
+    --primary: 250 52% 62%;
+    --primary-foreground: 220 30% 10%;
 
     --secondary: 220 20% 18%;
     --secondary-foreground: 220 20% 98%;
@@ -225,28 +328,96 @@ img {
     --muted: 220 20% 18%;
     --muted-foreground: 220 20% 60%;
 
-    --accent: 250 30% 20%;
-    --accent-foreground: 250 70% 80%;
+    --accent: 250 24% 22%;
+    --accent-foreground: 250 52% 82%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    /* Same hue 0 as the light theme; 72% → 54% saturation is 75%. The old
+       `0 62.8% 30.6%` was too dark to read as a fill on a dark page, so
+       lightness rises to keep the fill visible and white text at 4.9:1 —
+       tip 16 allows lightness to move where legibility needs it; hue and the
+       chroma ratio do not. */
+    --destructive: 0 54% 52%;
+    --destructive-foreground: 220 20% 98%;
 
-    --border: 220 20% 20%;
-    --input: 220 20% 20%;
-    --ring: 250 70% 60%;
+    --border: 220 20% 22%;
+    /* Same 3:1 rule on the dark surface. */
+    --input: 220 14% 40%;
 
-    --success: 152 55% 45%;
+    /* Tip 16: the gold is tuned for a white page; at full chroma it glows on
+       a dark one. Chroma down to ~75%, hue unchanged. --pro-text lightens so
+       gold-on-dark text still clears 4.5:1; --pro-foreground stays dark
+       because it sits on the gold fill, which does not change. */
+    --pro-from: 45 70% 55%;
+    --pro-to: 25 72% 48%;
+    --pro-from-dark: 45 70% 48%;
+    --pro-to-dark: 25 72% 42%;
+    --pro-muted: 45 30% 18%;
+    --pro-text: 45 80% 72%;
+    --ring: 250 52% 62%;
+
+    /* Status scales: one hue per scale across both themes, dark chroma at
+       ~75% of light (60→46, 90→68, 85→64). */
+    --success: 152 46% 45%;
     --success-foreground: 220 30% 10%;
-    --success-muted: 152 40% 18%;
-    --warning: 34 90% 55%;
+    --success-muted: 152 46% 18%;
+    --warning: 34 68% 55%;
     --warning-foreground: 220 30% 10%;
-    --warning-muted: 34 50% 20%;
-    --info: 217 85% 62%;
+    --warning-muted: 34 68% 20%;
+    --info: 217 64% 62%;
     --info-foreground: 220 30% 10%;
-    --info-muted: 217 45% 22%;
+    --info-muted: 217 64% 22%;
+    /* Same pairs in dark, where the muted surface is a deep tint: the text
+       goes light instead. Chroma held at ~80% of the base so it reads as the
+       same hue. Measured 5.75 / 6.29 / 5.50 against their muted surfaces. */
+    --warning-text: 34 54% 70%;
+    --success-text: 152 37% 70%;
+    --info-text: 217 51% 70%;
+
+    /* On a dark backdrop the rim flips: a faint light edge on top, a real
+       shadow underneath, and much less glare — a bright glare over dark
+       chrome reads as fog, not glass. */
+    --glass-opacity: 0.55;
+    --glass-rim: 0 0% 100% / 0.16;
+    --glass-rim-low: 0 0% 0% / 0.40;
+    --glass-glare: 0 0% 100% / 0.06;
 
     --surface: 220 30% 12%;
     --surface-muted: 220 28% 15%;
+
+    /* Sidebar tokens were only ever defined on :root, so the sidebar stayed
+       light in dark mode. Same hue family (220/250) as the rest of the dark
+       scale. */
+    --sidebar-background: 220 30% 12%;
+    --sidebar-foreground: 220 20% 88%;
+    --sidebar-primary: 250 52% 66%;
+    --sidebar-primary-foreground: 220 30% 10%;
+    --sidebar-accent: 220 20% 18%;
+    --sidebar-accent-foreground: 220 20% 96%;
+    --sidebar-border: 220 20% 22%;
+    --sidebar-ring: 250 52% 62%;
+
+    /* Dark elevation: a light hairline reads the edge where a black ring
+       cannot, then two black layers carry contact and lift. */
+    --shadow-xs:
+      0 0 0 1px hsl(220 20% 98% / 0.05),
+      0 1px 2px hsl(220 40% 2% / 0.30),
+      0 2px 6px -2px hsl(220 40% 2% / 0.24);
+    --shadow-sm:
+      0 0 0 1px hsl(220 20% 98% / 0.06),
+      0 1px 2px hsl(220 40% 2% / 0.34),
+      0 6px 14px -6px hsl(220 40% 2% / 0.36);
+    --shadow-md:
+      0 0 0 1px hsl(220 20% 98% / 0.07),
+      0 2px 4px hsl(220 40% 2% / 0.38),
+      0 12px 24px -8px hsl(220 40% 2% / 0.42);
+    --shadow-lg:
+      0 0 0 1px hsl(220 20% 98% / 0.08),
+      0 2px 4px hsl(220 40% 2% / 0.42),
+      0 16px 28px -8px hsl(220 40% 2% / 0.48);
+    --shadow-elevated:
+      0 0 0 1px hsl(220 20% 98% / 0.09),
+      0 3px 6px hsl(220 40% 2% / 0.46),
+      0 20px 28px -10px hsl(220 40% 2% / 0.54);
   }
 
 }
@@ -327,7 +498,15 @@ img {
     min-height: 100vh;
     margin: 0;
     padding: 0;
-    overflow-x: hidden !important; /* Prevent horizontal scroll */
+    /* `clip`, not `hidden`. `overflow-x: hidden` makes body a scroll
+       container, and once it is one every `position: sticky` inside it
+       resolves against body — which never scrolls, because the viewport
+       scroller is html. That is why the dashboard tab bar, the account
+       sub-tabs and every other sticky row scrolled away instead of
+       sticking. `clip` suppresses the same horizontal overflow without
+       creating a scrollport. (Safari < 16 ignores it and simply does not
+       clip; nothing sticks to it, so nothing breaks.) */
+    overflow-x: clip !important;
     position: relative;
     padding-top: var(--safe-top);
     padding-bottom: var(--safe-bottom);
@@ -375,7 +554,142 @@ img {
 
   .glass-card {
     @apply bg-card/90 backdrop-blur-md border border-border/60 shadow-token-xs
-      hover:shadow-token-sm transition-all duration-300 ease-apple;
+      hover:shadow-token-sm transition-[box-shadow] duration-300 ease-apple;
+  }
+
+  /* Apple-style liquid glass. Put it on a floating surface (menu, popover,
+     sheet) — it supplies its own edge, so do not add a `border` as well. */
+  .liquid-glass {
+    isolation: isolate;
+    border: none;
+    background-color: hsl(var(--popover) / var(--glass-opacity));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    box-shadow:
+      inset 0 1px 0 0 hsl(var(--glass-rim)),
+      inset 1px 0 0 0 hsl(var(--glass-rim)),
+      inset -1px 0 0 0 hsl(var(--glass-rim)),
+      inset 0 -1px 0 0 hsl(var(--glass-rim-low)),
+      var(--shadow-lg);
+  }
+
+  /* The glare needs a positioned parent, but this must NOT be a flat
+     `position: relative` on .liquid-glass: that sits in the same @layer as
+     Tailwind's position utilities and, being defined later, beat `.sticky`
+     on every glass element that was also meant to stick. The dashboard tab
+     bar is the clearest casualty — it computed to `position: relative` with
+     `top: 64px`, which stopped it sticking AND shifted it 64px down over the
+     panel below, so it covered the Account sub-tabs, the Artists header and
+     anything else in that band, swallowing their clicks.
+
+     `:where()` keeps this at zero specificity, so any Tailwind position
+     utility on the element wins and plain glass panels still get relative. */
+  :where(.liquid-glass) {
+    position: relative;
+  }
+
+  /* The glare. Sits above the panel's own background but below its content,
+     and never takes a pointer event. */
+  .liquid-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: linear-gradient(
+      180deg,
+      hsl(var(--glass-glare)) 0%,
+      transparent 42%
+    );
+  }
+
+  /* Without backdrop-filter the panel would be a flat translucent sheet with
+     the page showing through the text, so go nearly opaque instead. */
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    .liquid-glass {
+      background-color: hsl(var(--popover) / 0.97);
+    }
+  }
+
+  /* ── Auto-hiding glass scrollbar ──────────────────────────────────
+     The track is always transparent and the thumb only fades in while
+     something is actually scrolling (`html.is-scrolling`, set by
+     useScrollbarAutoHide). A permanent grey bar down the side of a glass
+     surface was the one bit of OS chrome breaking the material.
+
+     scrollbar-gutter: stable keeps the space reserved so content does not
+     shift sideways when the thumb appears — the fix for the jump an
+     overlay scrollbar normally causes. */
+  html {
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  html.is-scrolling {
+    scrollbar-color: hsl(var(--foreground) / 0.28) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-clip: content-box;
+    background-color: transparent;
+    transition: background-color 300ms var(--ease-apple);
+  }
+  /* Both selectors are needed. The descendant form covers every nested
+     scroller; the `html.is-scrolling::` form (no space) covers the document's
+     own bar, which is painted by the html element itself and is therefore
+     NOT a descendant of it — that one selector is why the page scrollbar
+     could sit there permanently while every panel behaved. */
+  html.is-scrolling::-webkit-scrollbar-thumb,
+  html.is-scrolling ::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--foreground) / 0.28);
+  }
+  html.is-scrolling::-webkit-scrollbar-thumb:hover,
+  html.is-scrolling ::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--foreground) / 0.45);
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  /* Liquid glass for panels sitting ON a dark backdrop — the artist hero
+     over its cover photo, media overlays. It must stay dark in BOTH themes
+     because the thing behind it is a photograph, not a theme surface, so it
+     cannot use --popover like .liquid-glass does. */
+  .liquid-glass-dark {
+    position: relative;
+    isolation: isolate;
+    border: none;
+    color: hsl(0 0% 100%);
+    background-color: hsl(0 0% 100% / 0.10);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    box-shadow:
+      inset 0 1px 0 0 hsl(0 0% 100% / 0.22),
+      inset 1px 0 0 0 hsl(0 0% 100% / 0.12),
+      inset -1px 0 0 0 hsl(0 0% 100% / 0.12),
+      inset 0 -1px 0 0 hsl(0 0% 0% / 0.28);
+  }
+  .liquid-glass-dark-hover:hover {
+    background-color: hsl(0 0% 100% / 0.18);
+  }
+
+  /* The selected row in a glass menu: a solid pill that glows onto the
+     blurred surface underneath it. */
+  .liquid-glass-active {
+    box-shadow:
+      0 6px 20px -6px hsl(var(--primary) / 0.65),
+      inset 0 1px 0 0 hsl(0 0% 100% / 0.22);
   }
 
   .animation-delay-300 {
@@ -402,13 +716,17 @@ img {
     animation-delay: 4000ms;
   }
 
+  /* 200ms is the token doc's hover-lift duration. Gated to real pointers so
+     a tap on a phone can't leave the lift stuck after the finger lifts. */
   .hover-lift {
-    transition: transform 0.3s var(--ease-apple), box-shadow 0.3s var(--ease-apple);
+    transition: transform 200ms var(--ease-apple), box-shadow 200ms var(--ease-apple);
   }
 
-  .hover-lift:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-sm);
+  @media (hover: hover) and (pointer: fine) {
+    .hover-lift:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
   }
 
   /* Enhanced responsive utilities */
@@ -834,11 +1152,13 @@ html, body {
 /* ── Micro-animations: Dialog/Sheet/AlertDialog smooth open/close ── */
 [data-radix-dialog-overlay][data-state="open"],
 [data-radix-alert-dialog-overlay][data-state="open"] {
-  animation: overlay-in 200ms ease-out;
+  /* Overlay and content are two halves of one object: same duration, same
+     curve, in and out. */
+  animation: overlay-in 300ms var(--ease-apple);
 }
 [data-radix-dialog-overlay][data-state="closed"],
 [data-radix-alert-dialog-overlay][data-state="closed"] {
-  animation: overlay-out 150ms ease-in;
+  animation: overlay-out 200ms var(--ease-apple-in);
 }
 @keyframes overlay-in {
   from { opacity: 0; }
@@ -851,60 +1171,73 @@ html, body {
 
 [data-radix-dialog-content][data-state="open"],
 [data-radix-alert-dialog-content][data-state="open"] {
-  animation: dialog-in 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: dialog-in 300ms var(--ease-apple);
 }
 [data-radix-dialog-content][data-state="closed"],
 [data-radix-alert-dialog-content][data-state="closed"] {
-  animation: dialog-out 150ms ease-in;
+  animation: dialog-out 200ms var(--ease-apple-in);
 }
+/* Modals enter at 0.97, never 0 — a real object always has a shape, and a
+   modal is too big to take more than a 3% step. */
 @keyframes dialog-in {
-  from { opacity: 0; transform: translate(-50%, -48%) scale(0.96); }
+  from { opacity: 0; transform: translate(-50%, -48%) scale(0.97); }
   to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 @keyframes dialog-out {
   from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  to   { opacity: 0; transform: translate(-50%, -48%) scale(0.96); }
+  to   { opacity: 0; transform: translate(-50%, -49%) scale(0.97); }
 }
 
 /* ── Dropdown menus: slide-in from above ── */
 [data-radix-dropdown-menu-content][data-state="open"],
 [data-radix-popover-content][data-state="open"] {
-  animation: dropdown-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: dropdown-in 200ms var(--ease-apple);
+  /* Grow out of the trigger, not out of the menu's own centre. Radix
+     publishes the trigger point on the content element. */
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin, var(--radix-popover-content-transform-origin, center));
 }
 [data-radix-dropdown-menu-content][data-state="closed"],
 [data-radix-popover-content][data-state="closed"] {
-  animation: dropdown-out 120ms ease-in;
+  animation: dropdown-out 120ms var(--ease-apple-in);
 }
 @keyframes dropdown-in {
-  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  from { opacity: 0; transform: translateY(-6px) scale(0.95); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes dropdown-out {
   from { opacity: 1; transform: translateY(0) scale(1); }
-  to   { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  to   { opacity: 0; transform: translateY(-4px) scale(0.95); }
 }
 
 /* ── Select: slide-in from below ── */
 [data-radix-select-content][data-state="open"] {
-  animation: select-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: select-in 200ms var(--ease-apple);
+  transform-origin: var(--radix-select-content-transform-origin, center);
 }
 [data-radix-select-content][data-state="closed"] {
-  animation: select-out 120ms ease-in;
+  animation: select-out 120ms var(--ease-apple-in);
 }
 @keyframes select-in {
-  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  from { opacity: 0; transform: translateY(6px) scale(0.95); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes select-out {
   from { opacity: 1; transform: translateY(0) scale(1); }
-  to   { opacity: 0; transform: translateY(4px) scale(0.97); }
+  to   { opacity: 0; transform: translateY(4px) scale(0.95); }
 }
 
-/* ── Global button press tactile feedback ── */
-button:not([disabled]):active,
-[role="button"]:not([disabled]):active {
+/* ── Global button press tactile feedback ──────────────────────────────
+   The press answers on the frame the finger lands and glides back on the
+   canonical curve at the 120ms micro-press duration. 0.97 is the floor the
+   token doc sets (.tap-scale); never below 0.95.
+
+   Wide surfaces (cards, rows, list items) opt out with `data-no-press-scale`
+   or `.no-press-scale`: 3% of a 400px row is a jump, not a press, so those
+   change background instead. */
+button:not([disabled]):not([data-no-press-scale]):not(.no-press-scale):active,
+[role="button"]:not([disabled]):not([data-no-press-scale]):not(.no-press-scale):active {
   transform: scale(0.97);
-  transition: transform 80ms ease-out;
+  transition: transform 120ms var(--ease-apple);
 }
 
 /* ── Razorpay overlay must sit above ALL modals ── */
@@ -972,5 +1305,20 @@ body.razorpay-active {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* One exception: an indicator that work is still happening has to keep
+     moving, or a frozen spinner reads as a hang. Information is unchanged;
+     only decorative motion is removed. */
+  .animate-spin,
+  [data-slot="spinner"],
+  [role="progressbar"] svg {
+    animation-duration: 1s !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  /* Skeletons stop shimmering but must still read as placeholders. */
+  .skeleton-shimmer::after {
+    display: none !important;
   }
 }

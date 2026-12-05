@@ -85,8 +85,8 @@ const ArtworkManagementCard = ({
   const handleStatusChange = async (newStatus: 'public' | 'private' | 'archived') => {
     if (artwork.metadata?.admin_banned) {
       toast({
-        title: 'Content Blocked',
-        description: 'This artwork was removed by a platform administrator and cannot be restored. Reason: ' + (artwork.metadata?.ban_reason || 'Community Guidelines Violation'),
+        title: 'Content blocked',
+        description: 'This artwork was removed by a platform administrator and cannot be restored. Reason: ' + (artwork.metadata?.ban_reason || 'Community guidelines violation'),
         variant: 'destructive',
       });
       return;
@@ -101,7 +101,7 @@ const ArtworkManagementCard = ({
       if (error) throw error;
 
       toast({
-        title: 'Status Updated',
+        title: 'Status updated',
         description: `Artwork is now ${newStatus}.`
       });
 
@@ -125,7 +125,7 @@ const ArtworkManagementCard = ({
       
       if (newPinnedState && pinnedCount >= 5) {
         toast({
-          title: 'Pin Limit Reached',
+          title: 'Pin limit reached',
           description: 'You can only pin up to 5 artworks. Unpin one to pin another.',
           variant: 'destructive'
         });
@@ -145,7 +145,7 @@ const ArtworkManagementCard = ({
       if (error) throw error;
 
       toast({
-        title: newPinnedState ? 'Artwork Pinned' : 'Artwork Unpinned',
+        title: newPinnedState ? 'Artwork pinned' : 'Artwork unpinned',
         description: newPinnedState 
           ? `This artwork will appear at the top of your profile.` 
           : 'This artwork has been unpinned.'
@@ -170,7 +170,7 @@ const ArtworkManagementCard = ({
       return {
         label: 'Banned',
         icon: AlertTriangle,
-        className: 'bg-red-600/90 text-white border-red-500/50 shadow-sm shadow-red-500/20'
+        className: 'bg-destructive text-destructive-foreground border-transparent'
       };
     }
 
@@ -179,25 +179,25 @@ const ArtworkManagementCard = ({
         return {
           label: 'Public',
           icon: Globe,
-          className: 'bg-emerald-500/90 text-white border-emerald-400/50 shadow-sm shadow-emerald-500/20'
+          className: 'bg-success text-success-foreground border-transparent'
         };
       case 'private':
         return {
           label: 'Private',
           icon: Lock,
-          className: 'bg-amber-500/90 text-white border-amber-400/50 shadow-sm shadow-amber-500/20'
+          className: 'bg-warning text-warning-foreground border-transparent'
         };
       case 'archived':
         return {
           label: 'Archived',
           icon: Archive,
-          className: 'bg-slate-500/90 text-white border-slate-400/50 shadow-sm shadow-slate-500/20'
+          className: 'bg-muted text-muted-foreground border-transparent'
         };
       default:
         return {
           label: 'Public',
           icon: Globe,
-          className: 'bg-emerald-500/90 text-white border-emerald-400/50 shadow-sm shadow-emerald-500/20'
+          className: 'bg-success text-success-foreground border-transparent'
         };
     }
   };
@@ -207,17 +207,17 @@ const ArtworkManagementCard = ({
       case 'premium':
         return {
           label: 'Premium',
-          className: 'bg-purple-600/90 text-white border-purple-400/50 shadow-sm shadow-purple-500/20'
+          className: 'bg-primary text-primary-foreground border-transparent'
         };
       case 'exclusive':
         return {
           label: 'Exclusive',
-          className: 'bg-fuchsia-600/90 text-white border-fuchsia-400/50 shadow-sm shadow-fuchsia-500/20'
+          className: 'bg-accent text-accent-foreground border-transparent'
         };
       default:
         return {
           label: 'Free',
-          className: 'bg-sky-600/90 text-white border-sky-400/50 shadow-sm shadow-sky-500/20'
+          className: 'bg-info text-info-foreground border-transparent'
         };
     }
   };
@@ -249,6 +249,8 @@ const ArtworkManagementCard = ({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete this artwork?</AlertDialogTitle>
+          {/* Confirmation exception to tip 5: the confirm IS the destructive
+              action, so Cancel and Delete sit together and Cancel keeps focus. */}
           <AlertDialogDescription>
             <span className="font-semibold text-foreground">{artwork.title}</span> will be permanently removed
             along with its media files. This action cannot be undone.
@@ -298,7 +300,7 @@ const ArtworkManagementCard = ({
             <Badge
               variant="outline"
               className={cn(
-                'text-[8px] sm:text-[10px] px-1 sm:px-1.5 h-3.5 sm:h-4 whitespace-nowrap',
+                'text-caption2 sm:text-[10px] px-1 sm:px-1.5 h-3.5 sm:h-4 whitespace-nowrap',
                 statusConfig.className
               )}
             >
@@ -307,14 +309,14 @@ const ArtworkManagementCard = ({
             <Badge
               variant="outline"
               className={cn(
-                'text-[8px] sm:text-[10px] px-1 sm:px-1.5 h-3.5 sm:h-4 whitespace-nowrap',
+                'text-caption2 sm:text-[10px] px-1 sm:px-1.5 h-3.5 sm:h-4 whitespace-nowrap',
                 accessConfig.className
               )}
             >
               {accessConfig.label}
             </Badge>
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-2 text-[9px] sm:text-xs text-muted-foreground">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-caption2 sm:text-xs text-muted-foreground">
             <span className="truncate max-w-[70px] xs:max-w-[100px] sm:max-w-none">{artwork.category}</span>
             <span className="opacity-50">•</span>
             <span className="whitespace-nowrap">{formatDate(artwork.created_at)}</span>
@@ -333,10 +335,10 @@ const ArtworkManagementCard = ({
         </div>
 
         <div className="flex flex-col items-end gap-0.5 sm:gap-1 shrink-0 ml-auto">
-          <div className="font-bold text-foreground text-fluid-xs sm:text-base whitespace-nowrap">
+          <div className="font-bold text-foreground text-fluid-xs sm:text-base whitespace-nowrap tabular-nums">
             {formatPrice(artwork.price)}
           </div>
-          <div className="flex md:hidden items-center gap-1.5 sm:gap-2 text-[8px] sm:text-[10px] text-muted-foreground opacity-70">
+          <div className="flex md:hidden items-center gap-1.5 sm:gap-2 text-caption2 sm:text-[10px] text-muted-foreground opacity-70">
             <span className="flex items-center gap-0.5"><Heart className="h-2.5 w-2.5" /> {formatNumber(likes)}</span>
             <span className="flex items-center gap-0.5"><Eye className="h-2.5 w-2.5" /> {formatNumber(views)}</span>
           </div>
@@ -351,11 +353,11 @@ const ArtworkManagementCard = ({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuItem onClick={onEdit} className="gap-2 min-h-[44px] sm:min-h-[40px]">
-                <Edit className="h-4 w-4" /> Edit Details
+                <Edit className="h-4 w-4" /> Edit details
               </DropdownMenuItem>
               <DropdownMenuItem onClick={handleTogglePin} className="gap-2 min-h-[44px] sm:min-h-[40px]">
                 {isPinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
-                {isPinned ? 'Unpin from Profile' : 'Pin to Profile'}
+                {isPinned ? 'Unpin from profile' : 'Pin to profile'}
               </DropdownMenuItem>
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger className="gap-2 min-h-[44px] sm:min-h-[40px]">
@@ -378,12 +380,12 @@ const ArtworkManagementCard = ({
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
                 <Link to={`/artwork/${artwork.id}`} className="gap-2 cursor-pointer min-h-[44px] sm:min-h-[40px]">
-                  <ExternalLink className="h-4 w-4" /> View Public Page
+                  <ExternalLink className="h-4 w-4" /> View public page
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={requestDelete} className="gap-2 text-destructive focus:text-destructive min-h-[44px] sm:min-h-[40px]">
-                <Trash2 className="h-4 w-4" /> Delete Artwork
+                <Trash2 className="h-4 w-4" /> Delete artwork
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -440,7 +442,7 @@ const ArtworkManagementCard = ({
             {statusConfig.label}
           </Badge>
           {/* Access Type Badge — always show so Premium/Exclusive is visible */}
-          <Badge className={cn('gap-1 px-2 py-1 backdrop-blur-md border border-white/20 text-[9px]', accessConfig.className)}>
+          <Badge className={cn('gap-1 px-2 py-1 backdrop-blur-md border border-white/20 text-caption2', accessConfig.className)}>
             {accessConfig.label}
           </Badge>
         </div>
@@ -456,26 +458,29 @@ const ArtworkManagementCard = ({
         )}
 
         {/* Quick Actions Overlay */}
+        {/* Tip 5: Delete sits at the opposite end of the row from the everyday
+            actions (`mr-auto` on the safe pair), never shoulder to shoulder
+            with Edit where a mis-aimed tap destroys the work. */}
         <div className={cn(
-          'absolute inset-0 bg-black/40 flex items-center justify-center gap-2 transition-opacity duration-300',
+          'absolute inset-0 bg-black/40 flex items-center gap-2 px-4 transition-opacity duration-300',
           isHovered ? 'opacity-100' : 'opacity-0'
         )}>
-          <Button size="icon" variant="secondary" className="h-9 w-9 rounded-full" onClick={onEdit} aria-label="Edit artwork">
-            <Edit className="h-4 w-4" />
-          </Button>
-          <Button size="icon" variant="secondary" className="h-9 w-9 rounded-full" onClick={handleTogglePin} aria-label="Pin or unpin artwork">
-            {isPinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
-          </Button>
+          <div className="mr-auto flex items-center gap-2">
+            <Button size="icon" variant="secondary" className="h-11 w-11 rounded-full" onClick={onEdit} aria-label="Edit artwork">
+              <Edit className="h-4 w-4" />
+            </Button>
+            <Button size="icon" variant="secondary" className="h-11 w-11 rounded-full" onClick={handleTogglePin} aria-label={isPinned ? 'Unpin artwork from profile' : 'Pin artwork to profile'}>
+              {isPinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
+            </Button>
+          </div>
           <Button
             size="icon"
-            variant="destructive"
-            className="h-9 w-9 rounded-full"
-            disabled={isDeleting}
+            variant="outline"
+            className="h-11 w-11 rounded-full border-destructive/40 bg-background/90 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            loading={isDeleting}
             onClick={requestDelete}
            aria-label="Delete artwork">
-            {isDeleting
-              ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-              : <Trash2 className="h-4 w-4" />}
+            <Trash2 className="h-4 w-4" />
           </Button>
         </div>
       </div>
@@ -487,9 +492,9 @@ const ArtworkManagementCard = ({
             <h4 className="font-bold text-fluid-xs sm:text-base text-foreground truncate group-hover:text-primary transition-colors leading-tight">
               {artwork.title}
             </h4>
-            <p className="text-[9px] sm:text-xs text-muted-foreground truncate">{artwork.category}</p>
+            <p className="text-caption2 sm:text-xs text-muted-foreground truncate">{artwork.category}</p>
           </div>
-          <div className="text-xs sm:text-base font-bold text-primary shrink-0 ml-2">
+          <div className="text-xs sm:text-base font-bold text-primary shrink-0 ml-2 tabular-nums">
             {formatPrice(artwork.price)}
           </div>
         </div>
@@ -498,11 +503,11 @@ const ArtworkManagementCard = ({
           <div className="flex items-center gap-2 sm:gap-3 text-muted-foreground">
             <div className="flex items-center gap-1 sm:gap-1.5 hover:text-primary transition-colors cursor-help">
               <Heart className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-              <span className="text-[9px] sm:text-xs font-medium">{formatNumber(likes)}</span>
+              <span className="text-caption2 sm:text-xs font-medium">{formatNumber(likes)}</span>
             </div>
             <div className="flex items-center gap-1 sm:gap-1.5 hover:text-primary transition-colors cursor-help">
               <Eye className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-              <span className="text-[9px] sm:text-xs font-medium">{formatNumber(views)}</span>
+              <span className="text-caption2 sm:text-xs font-medium">{formatNumber(views)}</span>
             </div>
           </div>
           
@@ -514,11 +519,11 @@ const ArtworkManagementCard = ({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuItem onClick={onEdit} className="gap-2 min-h-[44px] sm:min-h-[40px]">
-                <Edit className="h-4 w-4" /> Edit Details
+                <Edit className="h-4 w-4" /> Edit details
               </DropdownMenuItem>
               <DropdownMenuItem onClick={handleTogglePin} className="gap-2 min-h-[44px] sm:min-h-[40px]">
                 {isPinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
-                {isPinned ? 'Unpin from Profile' : 'Pin to Profile'}
+                {isPinned ? 'Unpin from profile' : 'Pin to profile'}
               </DropdownMenuItem>
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger className="gap-2 min-h-[44px] sm:min-h-[40px]">
@@ -541,12 +546,12 @@ const ArtworkManagementCard = ({
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
                 <Link to={`/artwork/${artwork.id}`} className="gap-2 cursor-pointer min-h-[44px] sm:min-h-[40px]">
-                  <ExternalLink className="h-4 w-4" /> View Public Page
+                  <ExternalLink className="h-4 w-4" /> View public page
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={requestDelete} className="gap-2 text-destructive focus:text-destructive min-h-[44px] sm:min-h-[40px]">
-                <Trash2 className="h-4 w-4" /> Delete Artwork
+                <Trash2 className="h-4 w-4" /> Delete artwork
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

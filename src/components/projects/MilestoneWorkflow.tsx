@@ -219,21 +219,21 @@ export function MilestoneWorkflow({ projectId }: MilestoneWorkflowProps) {
     const statusConfig: Record<string, { color: string; icon: React.ReactNode; label?: string }> = {
       // Database Enum Values
       PENDING: { color: 'bg-slate-100 text-slate-600 border-slate-200', icon: <Clock className="h-3 w-3" />, label: 'Pending' },
-      IN_PROGRESS: { color: 'bg-blue-50 text-blue-600 border-blue-100', icon: <FileText className="h-3 w-3" />, label: 'In Progress' },
+      IN_PROGRESS: { color: 'bg-info-muted text-info-text border-info/20', icon: <FileText className="h-3 w-3" />, label: 'In Progress' },
       SUBMITTED: { color: 'bg-indigo-50 text-indigo-600 border-indigo-100', icon: <Upload className="h-3 w-3" />, label: 'Review Pending' },
-      REVISION_REQUESTED: { color: 'bg-orange-50 text-orange-600 border-orange-100', icon: <RotateCcw className="h-3 w-3" />, label: 'Revision Requested' },
+      REVISION_REQUESTED: { color: 'bg-warning-muted text-warning-text border-warning/20', icon: <RotateCcw className="h-3 w-3" />, label: 'Revision Requested' },
       APPROVED: { color: 'bg-emerald-50 text-emerald-600 border-emerald-100', icon: <CheckCircle className="h-3 w-3" />, label: 'Approved' },
       PAID: { color: 'bg-emerald-50 text-emerald-600 border-emerald-100', icon: <CheckCircle className="h-3 w-3" />, label: 'Completed' },
-      DISPUTED: { color: 'bg-red-50 text-red-600 border-red-100', icon: <AlertTriangle className="h-3 w-3" />, label: 'Disputed' },
+      DISPUTED: { color: 'bg-destructive/10 text-destructive border-destructive/20', icon: <AlertTriangle className="h-3 w-3" />, label: 'Disputed' },
       
       // UI Legacy Values (Mapped for compatibility)
       LOCKED: { color: 'bg-slate-100 text-slate-600 border-slate-200', icon: <Lock className="h-3 w-3" />, label: 'Locked' },
-      WAITING_FUNDS: { color: 'bg-amber-50 text-amber-600 border-amber-100', icon: <Clock className="h-3 w-3" />, label: 'Waiting Funds' },
-      ACTIVE: { color: 'bg-blue-50 text-blue-600 border-blue-100', icon: <FileText className="h-3 w-3" />, label: 'Active' },
+      WAITING_FUNDS: { color: 'bg-warning-muted text-warning-text border-warning/20', icon: <Clock className="h-3 w-3" />, label: 'Waiting Funds' },
+      ACTIVE: { color: 'bg-info-muted text-info-text border-info/20', icon: <FileText className="h-3 w-3" />, label: 'Active' },
       REVIEW_PENDING: { color: 'bg-indigo-50 text-indigo-600 border-indigo-100', icon: <Upload className="h-3 w-3" />, label: 'Review Pending' },
       COMPLETED: { color: 'bg-emerald-50 text-emerald-600 border-emerald-100', icon: <CheckCircle className="h-3 w-3" />, label: 'Completed' },
       PROCESSING_PAYOUT: { color: 'bg-cyan-50 text-cyan-600 border-cyan-100', icon: <Clock className="h-3 w-3" />, label: 'Processing Payout' },
-      FUNDED: { color: 'bg-green-50 text-green-600 border-green-100', icon: <CheckCircle className="h-3 w-3" />, label: 'Funded' }
+      FUNDED: { color: 'bg-success-muted text-success-text border-success/20', icon: <CheckCircle className="h-3 w-3" />, label: 'Funded' }
     };
 
     const config = statusConfig[s] || statusConfig.LOCKED;
@@ -247,12 +247,27 @@ export function MilestoneWorkflow({ projectId }: MilestoneWorkflowProps) {
     );
   };
 
+  const completedCount = () =>
+    milestones.filter(m => ['PAID', 'COMPLETED', 'APPROVED'].includes((m.status || '').toUpperCase())).length;
+
+  /** True once the project has moved past "nothing has happened yet". */
+  const hasStarted = () =>
+    milestones.some(m => !['LOCKED', 'PENDING', 'WAITING_FUNDS'].includes((m.status || 'LOCKED').toUpperCase()));
+
+  /** 1-based index of the milestone people are on now, never 0 once started. */
+  const currentStep = () => {
+    if (milestones.length === 0) return 0;
+    const done = completedCount();
+    return Math.min(done + 1, milestones.length);
+  };
+
   const calculateProgress = () => {
     if (milestones.length === 0) return 0;
-    const completedMilestones = milestones.filter(m => 
-      ['PAID', 'COMPLETED', 'APPROVED'].includes((m.status || '').toUpperCase())
-    ).length;
-    return (completedMilestones / milestones.length) * 100;
+    const done = completedCount();
+    // Goal-gradient: a milestone that is funded or in flight is real progress,
+    // so the bar never reads zero once work has started.
+    const inFlight = hasStarted() && done < milestones.length ? 0.5 : 0;
+    return ((done + inFlight) / milestones.length) * 100;
   };
 
   const getTotalBudget = () => {
@@ -358,20 +373,20 @@ export function MilestoneWorkflow({ projectId }: MilestoneWorkflowProps) {
     <div className="space-y-6">
       {/* Artist Payment Setup Banner */}
       {isArtist && !isPayoutsEnabled && (
-        <Card className="border-yellow-500/50 bg-yellow-500/5">
+        <Card className="border-warning/50 bg-warning-muted/40">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <CreditCard className="h-5 w-5 text-yellow-600" />
+                <CreditCard className="h-5 w-5 text-warning" />
                 <div>
-                  <p className="font-medium text-yellow-600">Enable Payments to Receive Payouts</p>
+                  <p className="font-medium text-warning">Enable payments to receive payouts</p>
                   <p className="text-sm text-muted-foreground">
                     Complete your payment setup to receive payouts when milestones are paid.
                   </p>
                 </div>
               </div>
               <Button onClick={() => setEnablePaymentsOpen(true)}>
-                Enable Payments
+                Set up payouts
               </Button>
             </div>
           </CardContent>
@@ -391,7 +406,7 @@ export function MilestoneWorkflow({ projectId }: MilestoneWorkflowProps) {
             </div>
             <div className="text-right shrink-0">
               <p className="text-lg sm:text-2xl font-bold">{formatCurrency(project.amount_usd || project.budget || 0, 'USD', project.exchange_rate || undefined)}</p>
-              <p className="text-xs sm:text-sm text-muted-foreground">Total Budget</p>
+              <p className="text-xs sm:text-sm text-muted-foreground">Total budget</p>
             </div>
           </div>
         </CardHeader>
@@ -416,8 +431,12 @@ export function MilestoneWorkflow({ projectId }: MilestoneWorkflowProps) {
             {/* Progress */}
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
-                <span>Project Progress</span>
-                <span>{Math.round(calculateProgress())}%</span>
+                <span>
+                  {milestones.length > 0
+                    ? `Step ${currentStep()} of ${milestones.length}: ${milestones[currentStep() - 1]?.title ?? ''}`
+                    : 'Project progress'}
+                </span>
+                <span className="tabular-nums">{completedCount()} of {milestones.length} done</span>
               </div>
               <Progress value={calculateProgress()} className="h-2" />
               <div className="flex justify-between text-xs text-muted-foreground">
@@ -434,22 +453,35 @@ export function MilestoneWorkflow({ projectId }: MilestoneWorkflowProps) {
         <div className="overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
           <TabsList className="w-full h-auto min-h-[48px] sm:min-h-0 p-1 bg-muted/50 rounded-lg flex items-stretch gap-1">
             <TabsTrigger value="milestones" className="flex-1 min-w-[140px] py-2 sm:py-2.5 px-3 rounded-md transition-all">Milestones ({milestones.length})</TabsTrigger>
-            <TabsTrigger value="activity" className="flex-1 min-w-[140px] py-2 sm:py-2.5 px-3 rounded-md transition-all">Activity Log</TabsTrigger>
+            <TabsTrigger value="activity" className="flex-1 min-w-[140px] py-2 sm:py-2.5 px-3 rounded-md transition-all">Activity log</TabsTrigger>
           </TabsList>
         </div>
 
         <TabsContent value="milestones" className="space-y-4 mt-4">
           {milestones.length === 0 ? (
             <Card>
-              <CardContent className="p-8 text-center">
+              <CardContent className="p-8 text-center space-y-2">
                 <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <p className="text-muted-foreground">No milestones defined yet</p>
+                <p className="font-bold text-foreground">No milestones yet</p>
+                <p className="text-sm text-muted-foreground max-w-sm mx-auto">
+                  Milestones split the work into funded steps. The client adds them when the project is created — ask them to add one so work can start.
+                </p>
               </CardContent>
             </Card>
           ) : (
             milestones.map((milestone, index) => (
+              <div key={milestone.id} className="relative">
+                {/* Uniform connectedness: one line joins the milestones and is
+                    filled up to the step people are on. */}
+                {index > 0 && (
+                  <div
+                    aria-hidden="true"
+                    className={`absolute left-4 sm:left-7 -top-4 h-4 w-0.5 ${
+                      index < currentStep() ? 'bg-primary' : 'bg-border'
+                    }`}
+                  />
+                )}
               <MilestoneCard
-                key={milestone.id}
                 milestone={milestone}
                 index={index}
                 isClient={isClient}
@@ -481,7 +513,9 @@ export function MilestoneWorkflow({ projectId }: MilestoneWorkflowProps) {
                 getStatusBadge={getStatusBadge}
                 onEnablePayments={() => setEnablePaymentsOpen(true)}
                 exchangeRate={project.exchange_rate || undefined}
+                total={milestones.length}
               />
+              </div>
             ))
           )}
         </TabsContent>

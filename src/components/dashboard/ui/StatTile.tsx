@@ -53,7 +53,7 @@ export const StatTile: React.FC<StatTileProps> = ({
         {(Icon || iconSlot) && (
           <span
             className={cn(
-              "grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-transform duration-300 ease-apple",
+              "grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-transform duration-200 ease-apple",
               toneMap[tone],
               interactive && "group-hover:scale-105",
             )}
@@ -61,27 +61,32 @@ export const StatTile: React.FC<StatTileProps> = ({
             {iconSlot ?? (Icon ? <Icon className="size-icon-md" /> : null)}
           </span>
         )}
-        <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
-          {label}
-        </span>
+        {/* Sentence case, not caps micro-type: the label is read, not decoration. */}
+        <span className="text-xs font-medium leading-none text-muted-foreground">{label}</span>
       </div>
 
-      <div className="mt-3.5">
-        <div className="text-2xl sm:text-[28px] font-semibold leading-none tracking-tight text-foreground truncate">
+      {/* Gap between the number and its label equals the label's own font size (12px). */}
+      <div className="mt-3">
+        {/* Baseline, never centre: a value and its unit sit on one reading line. */}
+        {/* One size, not 24→30px. A dashboard shows four of these at once and
+            at 30px they were the loudest thing on a page whose actual content
+            is the project list underneath. */}
+        <div className="flex min-w-0 items-baseline gap-1 overflow-hidden whitespace-nowrap text-2xl font-semibold leading-tight tracking-tight tabular-nums text-foreground">
           {value}
         </div>
         {hint ? (
-          <p className="mt-1.5 text-xs text-muted-foreground truncate">{hint}</p>
+          <p className="mt-3 truncate text-xs leading-none text-muted-foreground">{hint}</p>
         ) : null}
       </div>
     </>
   );
 
   const base = cn(
-    "group w-full rounded-2xl border border-border/60 bg-card p-4 sm:p-5 text-left",
-    "shadow-token-xs transition-all duration-300 ease-apple",
+    "group w-full rounded-2xl border border-border/60 bg-card p-4 text-left",
+    // Named properties only — `transition-all` animates things nobody chose.
+    "shadow-token-xs transition-[border-color,box-shadow,transform] duration-200 ease-apple",
     interactive &&
-      "hover:border-primary/40 hover:shadow-token-sm active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer",
+      "hover:border-primary/40 hover:shadow-token-sm active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer",
     className,
   );
 

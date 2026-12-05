@@ -129,7 +129,7 @@ export function PayoutHistory() {
   const getStatusBadge = (status: string) => {
     if (status === 'completed') {
       return (
-        <Badge className="bg-emerald-500/20 text-emerald-600 gap-1">
+        <Badge className="bg-success-muted text-success-text gap-1">
           <CheckCircle className="h-3 w-3" />
           Paid
         </Badge>
@@ -137,14 +137,14 @@ export function PayoutHistory() {
     }
     if (status === 'pending') {
       return (
-        <Badge className="bg-yellow-500/20 text-yellow-600 gap-1">
+        <Badge className="bg-warning-muted text-warning-text gap-1">
           <Clock className="h-3 w-3" />
           Pending
         </Badge>
       );
     }
     return (
-      <Badge className="bg-red-500/20 text-red-600 gap-1">
+      <Badge className="bg-destructive/10 text-destructive gap-1">
         <AlertCircle className="h-3 w-3" />
         {status}
       </Badge>
@@ -168,26 +168,26 @@ export function PayoutHistory() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-emerald-500" />
-              Total Earned
+              <TrendingUp className="h-4 w-4 text-success" />
+              Total earned
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-emerald-600">{format(totalEarned)}</div>
-            <p className="text-xs text-muted-foreground">Completed payouts</p>
+            <div className="text-2xl font-bold text-success tabular-nums leading-[1.2]">{format(totalEarned)}</div>
+            <p className="mt-3 text-xs text-muted-foreground">Completed payouts</p>
           </CardContent>
         </Card>
         
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
-              <Clock className="h-4 w-4 text-yellow-500" />
+              <Clock className="h-4 w-4 text-warning" />
               Pending
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-yellow-600">{format(totalPending)}</div>
-            <p className="text-xs text-muted-foreground">Awaiting payment</p>
+            <div className="text-2xl font-bold text-warning tabular-nums leading-[1.2]">{format(totalPending)}</div>
+            <p className="mt-3 text-xs text-muted-foreground">Awaiting payment</p>
           </CardContent>
         </Card>
       </div>
@@ -197,15 +197,15 @@ export function PayoutHistory() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Payout History</CardTitle>
+              <CardTitle>Payout history</CardTitle>
               <CardDescription>Your completed and pending payouts from milestones</CardDescription>
             </div>
             <Select value={filter} onValueChange={(v) => setFilter(v as any)}>
-              <SelectTrigger className="w-[130px] h-12 sm:h-10 min-h-[48px] sm:min-h-[40px]">
+              <SelectTrigger aria-label="Filter payouts by status" className="w-[130px] min-h-11">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Payouts</SelectItem>
+                <SelectItem value="all">All payouts</SelectItem>
                 <SelectItem value="completed">Completed</SelectItem>
                 <SelectItem value="pending">Pending</SelectItem>
               </SelectContent>
@@ -214,10 +214,21 @@ export function PayoutHistory() {
         </CardHeader>
         <CardContent>
           {filteredPayouts.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              <ArrowDownToLine className="h-12 w-12 mx-auto mb-3 opacity-50" />
-              <p>No payouts found</p>
-              <p className="text-sm">Complete milestones to receive payments</p>
+            <div className="text-center py-10">
+              <ArrowDownToLine className="h-12 w-12 mx-auto mb-3 text-muted-foreground/40" />
+              <p className="text-sm font-semibold text-foreground">
+                {filter === 'all' ? 'No payouts yet' : `No ${filter} payouts`}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {filter === 'all'
+                  ? 'Finish a milestone and the client’s payment shows up here, minus the platform fee.'
+                  : 'Nothing in this status right now.'}
+              </p>
+              {filter !== 'all' ? (
+                <Button variant="outline" size="sm" className="mt-4 min-h-11" onClick={() => setFilter('all')}>
+                  Show all payouts
+                </Button>
+              ) : null}
             </div>
           ) : (
             <div className="space-y-3">
@@ -226,7 +237,7 @@ export function PayoutHistory() {
                   key={payout.id}
                   className={cn(
                     "p-4 rounded-lg border bg-card transition-all hover:shadow-md animate-fade-in",
-                    payout.status === 'completed' && "border-emerald-200 dark:border-emerald-900"
+                    payout.status === 'completed' && "border-success/30"
                   )}
                   style={{ animationDelay: `${index * 50}ms` }}
                 >
@@ -239,7 +250,7 @@ export function PayoutHistory() {
                     
                     <div className="flex flex-col items-end gap-2">
                       <div className="text-right">
-                        <p className="font-semibold text-lg">{format(payout.artistPayout)}</p>
+                        <p className="font-semibold text-lg tabular-nums">{format(payout.artistPayout)}</p>
                         <p className="text-xs text-muted-foreground">
                           Fee: {format(payout.platformFee)} ({Math.round((payout.platformFee / payout.amount) * 100)}%)
                         </p>

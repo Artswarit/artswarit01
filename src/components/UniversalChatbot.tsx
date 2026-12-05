@@ -134,20 +134,20 @@ const UniversalChatbot: React.FC = () => {
   const quickActions =
     panel === "artist"
       ? [
-          { label: "Upload Artwork", onClick: () => navigate("/artist-dashboard?tab=artworks") },
-          { label: "View Earnings", onClick: () => navigate("/artist-dashboard?tab=earnings") },
-          { label: "Edit Profile", onClick: () => navigate("/artist-dashboard?tab=profile") },
+          { label: "Upload artwork", onClick: () => navigate("/artist-dashboard?tab=artworks") },
+          { label: "View earnings", onClick: () => navigate("/artist-dashboard?tab=earnings") },
+          { label: "Edit profile", onClick: () => navigate("/artist-dashboard?tab=profile") },
         ]
       : panel === "client"
       ? [
-          { label: "Browse Artists", onClick: () => navigate("/explore-artists") },
-          { label: "My Projects", onClick: () => navigate("/client-dashboard?tab=projects") },
-          { label: "Saved Artists", onClick: () => navigate("/client-dashboard?tab=artists") },
+          { label: "Browse artists", onClick: () => navigate("/explore-artists") },
+          { label: "My projects", onClick: () => navigate("/client-dashboard?tab=projects") },
+          { label: "Saved artists", onClick: () => navigate("/client-dashboard?tab=artists") },
         ]
       : panel === "admin"
       ? [
-          { label: "Pending Artists", onClick: () => navigate("/admin-dashboard") },
-          { label: "All Artworks", onClick: () => navigate("/admin-dashboard?tab=artworks") },
+          { label: "Pending artists", onClick: () => navigate("/admin-dashboard") },
+          { label: "All artworks", onClick: () => navigate("/admin-dashboard?tab=artworks") },
         ]
       : [{ label: "Explore", onClick: () => navigate("/explore") }];
 
@@ -157,14 +157,14 @@ const UniversalChatbot: React.FC = () => {
       {!open && !isDashboardRoute && !isDashboardMessages && (
         <button
           onClick={() => setOpen(true)}
-          className="fixed z-[100] bottom-[calc(5rem+var(--safe-bottom))] right-5 md:bottom-7 md:right-7 h-12 w-12 rounded-full bg-primary/90 backdrop-blur-sm shadow-xl hover:shadow-2xl hover:scale-105 transition-all flex items-center justify-center ring-4 ring-primary/20 hover:ring-primary/40 cursor-pointer p-0"
-          aria-label="Open chatbot"
+          className="fixed z-[100] bottom-[calc(5rem+var(--safe-bottom))] right-5 md:bottom-7 md:right-7 h-12 w-12 rounded-full bg-primary backdrop-blur-sm shadow-token-brand transition-[box-shadow] duration-200 ease-[var(--ease-apple)] flex items-center justify-center ring-4 ring-primary/20 cursor-pointer p-0"
+          aria-label="Open the Artswarit assistant"
         >
-          <div className="h-8 w-8 rounded-full bg-white flex items-center justify-center p-0.5 shadow-sm overflow-hidden">
+          <div className="h-8 w-8 rounded-full bg-background flex items-center justify-center p-0.5 overflow-hidden">
             <img
               src="/icons/artswarit-logo-96.png"
-              alt="Artswarit"
-              className="h-full w-full object-contain relative z-10 hover:opacity-90 transition-opacity transform scale-105"
+              alt=""
+              className="h-full w-full object-contain"
             />
           </div>
         </button>
@@ -172,29 +172,29 @@ const UniversalChatbot: React.FC = () => {
 
       {/* Expanded Chat Window */}
       {open && (
-        <div className="fixed z-[1000] inset-x-0 bottom-0 md:inset-x-auto md:bottom-7 md:right-7 md:w-[350px] animate-in slide-in-from-bottom-6 zoom-in-95 fade-in duration-300 ease-out fill-mode-both shadow-2xl md:rounded-2xl overflow-hidden chat-window-container">
-          <div className="rounded-none md:rounded-2xl border-t md:border border-white/40 overflow-hidden flex flex-col bg-white/30 backdrop-blur-[80px] shadow-[0_8px_32px_rgba(0,0,0,0.3)] h-[100dvh] md:h-auto md:max-h-[85vh] pt-[var(--safe-top)] md:pt-0">
+        <div className="fixed z-[1000] inset-x-0 bottom-0 md:inset-x-auto md:bottom-7 md:right-7 md:w-[350px] animate-in slide-in-from-bottom-6 zoom-in-95 fade-in duration-300 ease-[var(--ease-apple)] fill-mode-both shadow-token-lg md:rounded-2xl overflow-hidden chat-window-container">
+          <div className="rounded-none md:rounded-2xl border-t md:border border-border/60 overflow-hidden flex flex-col bg-card/70 backdrop-blur-[80px] shadow-token-lg h-[100dvh] md:h-auto md:max-h-[85vh] pt-[var(--safe-top)] md:pt-0">
             {/* Header */}
             <div className="bg-primary text-primary-foreground px-4 py-3.5 flex items-center justify-between shrink-0 border-b border-white/10">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 flex items-center justify-center shrink-0">
                   <img
                     src="/icons/artswarit-logo-96.png"
-                    alt="Artswarit"
-                    className="h-10 w-10 object-contain filter drop-shadow-[0_6px_6px_rgba(0,0,0,0.5)] drop-shadow-[0_0_12px_rgba(255,255,255,0.4)] hover:-translate-y-1 hover:scale-105 transition-all duration-300"
+                    alt=""
+                    className="h-10 w-10 object-contain"
                   />
                 </div>
                 <div className="leading-tight">
-                  <p className="font-semibold text-sm">Artswarit Assistant</p>
-                  <p className="text-[11px] opacity-75">Online • Ready to help</p>
+                  <p className="font-semibold text-sm leading-[1.4]">Artswarit assistant</p>
+                  <p className="text-xs leading-[1.4] text-primary-foreground">Online • Ready to help</p>
                 </div>
               </div>
               <button
                 onClick={() => setOpen(false)}
-                className="h-8 w-8 rounded-full hover:bg-primary-foreground/15 flex items-center justify-center transition-colors"
-                aria-label="Close"
+                className="h-11 w-11 rounded-full hover:bg-primary-foreground/15 flex items-center justify-center transition-colors duration-200 ease-[var(--ease-apple)] shrink-0"
+                aria-label="Close the assistant"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
@@ -207,7 +207,7 @@ const UniversalChatbot: React.FC = () => {
                     setOpen(false);
                     onClick();
                   }}
-                  className="shrink-0 text-[11px] font-medium px-3 py-1.5 rounded-full border border-border bg-card hover:bg-accent hover:text-accent-foreground transition-colors whitespace-nowrap"
+                  className="shrink-0 text-xs font-medium leading-[1.4] px-4 py-2 min-h-[36px] rounded-full border border-border bg-card hover:bg-accent hover:text-accent-foreground transition-colors duration-200 ease-[var(--ease-apple)] whitespace-nowrap"
                 >
                   {label}
                 </button>
@@ -216,6 +216,8 @@ const UniversalChatbot: React.FC = () => {
 
             {/* Messages Area */}
             <div
+              role="log"
+              aria-label="Conversation with the Artswarit assistant"
               className="flex-1 flex flex-col gap-3 px-3 py-4 overflow-y-auto min-h-[220px] bg-transparent [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
               style={{ scrollBehavior: "smooth" }}
               ref={chatRef}
@@ -229,25 +231,30 @@ const UniversalChatbot: React.FC = () => {
                     sender: msg.sender,
                   }}
                   isOwn={msg.sender === "user"}
+                  animateIn={i === messages.length - 1}
                   avatarUrl={msg.sender === "bot" ? "/icons/artswarit-logo-96.png" : null}
-                  senderName={msg.sender === "user" ? "You" : "Artswarit Bot"}
+                  senderName={msg.sender === "user" ? "You" : "Artswarit assistant"}
                 />
               ))}
               {isLoading && (
-                <div className="flex items-end gap-1.5 justify-start animate-in slide-in-from-bottom-2 fade-in duration-300 ease-out">
-                  <div className="h-8 w-8 flex items-center justify-center shrink-0 mb-0.5 z-10">
+                <div className="flex items-end gap-2.5 justify-start" role="status" aria-live="polite">
+                  <div className="h-8 w-8 flex items-center justify-center shrink-0">
                     <img
                       src="/icons/artswarit-logo-96.png"
                       alt=""
-                      className="h-7 w-7 object-contain drop-shadow-sm"
+                      className="h-7 w-7 object-contain"
                     />
                   </div>
-                  <div className="rounded-2xl rounded-bl-sm px-4 py-2.5 bg-white border border-border shadow-sm flex items-center gap-1.5 h-[38px]">
-                    <span className="flex gap-[3px]">
-                      <span className="h-[5px] w-[5px] rounded-full bg-muted-foreground/50 animate-bounce [animation-delay:0ms]" />
-                      <span className="h-[5px] w-[5px] rounded-full bg-muted-foreground/50 animate-bounce [animation-delay:150ms]" />
-                      <span className="h-[5px] w-[5px] rounded-full bg-muted-foreground/50 animate-bounce [animation-delay:300ms]" />
-                    </span>
+                  {/* Same dots, shape and 200ms curve as the dashboard thread:
+                      one role, one look. */}
+                  <div
+                    className="bg-card border border-border/60 rounded-[20px] px-4 py-2.5 flex items-center gap-1 bubble-in"
+                    style={{ animationDuration: '200ms' }}
+                  >
+                    <span className="typing-dot" aria-hidden="true" />
+                    <span className="typing-dot" aria-hidden="true" />
+                    <span className="typing-dot" aria-hidden="true" />
+                    <span className="sr-only">Assistant is typing</span>
                   </div>
                 </div>
               )}
@@ -256,24 +263,25 @@ const UniversalChatbot: React.FC = () => {
             <div className="flex items-center gap-2 px-3 py-2.5 border-t border-white/10 bg-white/10 shrink-0 pb-[calc(1.25rem+var(--safe-bottom))] xl:pb-2.5">
               <input
                 ref={inputRef}
-                className="flex-1 text-[16px] bg-white rounded-full px-4 py-2.5 outline-none border border-transparent focus:border-primary/30 focus:ring-1 focus:ring-ring/20 transition-all placeholder:text-muted-foreground/50 text-foreground shadow-inner"
+                aria-label="Ask the Artswarit assistant"
+                className="flex-1 h-11 text-callout leading-[1.4] bg-background rounded-full px-5 outline-none border border-border focus:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-200 ease-[var(--ease-apple)] placeholder:text-muted-foreground text-foreground"
                 autoFocus={open}
                 disabled={isLoading}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleInputKey}
-                placeholder="Ask me anything..."
+                placeholder="Ask me anything…"
               />
               <button
                 onClick={() => handleSend()}
                 disabled={isLoading || !input.trim()}
-                className="h-10 w-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0 disabled:opacity-30 hover:opacity-90 transition-all"
-                aria-label="Send"
+                className="h-11 w-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0 disabled:opacity-40 hover:bg-primary/90 transition-colors duration-200 ease-[var(--ease-apple)]"
+                aria-label="Send message"
               >
                 {isLoading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
                 ) : (
-                  <Send className="h-4 w-4" />
+                  <Send className="h-5 w-5" aria-hidden="true" />
                 )}
               </button>
             </div>

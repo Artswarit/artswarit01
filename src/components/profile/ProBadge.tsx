@@ -29,7 +29,7 @@ export function ProBadge({ userId, size = "md", className = "" }: ProBadgeProps)
     <div className={`inline-flex items-center gap-1.5 ${className}`}>
       <span className="relative isolate inline-block">
         <Badge 
-          className={`bg-gradient-to-r from-yellow-400 to-orange-500 text-yellow-900 flex items-center gap-1 font-semibold border border-yellow-100/40 overflow-hidden relative ${sizeClasses[size]}`}
+          className={`bg-pro-gradient text-pro-foreground flex items-center gap-1 font-semibold border border-pro-from/30 overflow-hidden relative ${sizeClasses[size]}`}
         >
           <Crown size={iconSizes[size]} />
           Premium

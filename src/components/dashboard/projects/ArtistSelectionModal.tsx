@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Loader2, UserPlus, Star } from "lucide-react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { RetryableError } from "@/components/shared/RetryableError";
 
@@ -121,7 +122,7 @@ export default function ArtistSelectionModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-[95vw] sm:max-w-[425px] p-4 sm:p-6">
         <DialogHeader>
-          <DialogTitle className="text-xl sm:text-2xl">Assign Artist</DialogTitle>
+          <DialogTitle className="text-xl sm:text-2xl">Assign an artist</DialogTitle>
           <DialogDescription className="text-sm sm:text-base">
             Choose an artist from your saved and followed list to assign to this
             project.
@@ -132,7 +133,7 @@ export default function ArtistSelectionModal({
           {loading ? (
             <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
               <Loader2 className="h-10 w-10 animate-spin mb-3" />
-              <p className="text-base">Loading artists...</p>
+              <p className="text-base">Loading artists…</p>
             </div>
           ) : loadError ? (
             <RetryableError
@@ -144,11 +145,12 @@ export default function ArtistSelectionModal({
             />
           ) : artists.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <p className="text-muted-foreground mb-6 text-base">
-                You haven't saved any artists yet.
+              <p className="font-bold text-foreground mb-1">No saved artists yet</p>
+              <p className="text-muted-foreground mb-6 text-base max-w-xs">
+                Save or follow an artist and they show up here, ready to assign to a project.
               </p>
-              <Button variant="outline" onClick={onClose} className="h-[48px] px-6">
-                Browse Artists
+              <Button asChild variant="outline" className="h-[48px] px-6">
+                <Link to="/explore-artists" onClick={onClose}>Find artists</Link>
               </Button>
             </div>
           ) : (

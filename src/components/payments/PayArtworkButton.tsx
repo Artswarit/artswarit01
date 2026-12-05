@@ -154,15 +154,15 @@ export function PayArtworkButton({
         loading={loading || stripeProcessing}
       >
         {!(loading || stripeProcessing) && <Crown className="h-4 w-4 mr-2" />}
-        Unlock Artwork ({gatewayDisplayAmount})
+        Unlock artwork ({gatewayDisplayAmount})
       </Button>
 
       <Dialog open={confirmOpen} onOpenChange={(v) => !stripeProcessing && setConfirmOpen(v)}>
         <DialogContent className="w-[calc(100%-2rem)] max-w-md mx-auto rounded-[2rem]">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-black">Unlock Artwork</DialogTitle>
+            <DialogTitle className="text-2xl font-black">Unlock artwork</DialogTitle>
             <DialogDescription className="text-base font-medium">
-              Purchase full access to "{artworkTitle}"
+              Buy full access to &ldquo;{artworkTitle}&rdquo;
             </DialogDescription>
           </DialogHeader>
 
@@ -171,9 +171,9 @@ export function PayArtworkButton({
               <PaymentMethodBadge showLegalCopy />
             </div>
 
-            <div className="flex justify-between items-center px-2">
-              <span className="text-muted-foreground font-bold uppercase tracking-widest text-xs">Total Amount ({gatewayCurrency})</span>
-              <span className="font-black text-2xl text-primary">{gatewayDisplayAmount}</span>
+            <div className="flex justify-between items-baseline gap-3 px-2">
+              <span className="text-muted-foreground font-bold uppercase tracking-widest text-xs">Total ({gatewayCurrency})</span>
+              <span className="font-black text-2xl text-primary tabular-nums">{gatewayDisplayAmount}</span>
             </div>
 
             <Alert className="rounded-2xl border-none bg-primary/5">
@@ -198,15 +198,18 @@ export function PayArtworkButton({
           </div>
 
           <DialogFooter className="flex flex-col sm:flex-row gap-3 pt-2">
-            <Button variant="ghost" className="rounded-xl font-bold" onClick={() => setConfirmOpen(false)} disabled={stripeProcessing || loading}>
-              Discard
+            <Button variant="ghost" className="rounded-xl font-bold min-h-11" onClick={() => setConfirmOpen(false)} disabled={stripeProcessing || loading}>
+              Cancel
             </Button>
             <Button
-              className="flex-1 rounded-xl h-12 font-black transition-all active:scale-95 shadow-lg shadow-primary/20"
+              className="flex-1 rounded-xl h-12 font-black tap-scale shadow-token-brand"
               onClick={handlePayment}
               loading={loading || stripeProcessing}
+              loadingText="Opening checkout…"
             >
-              {stripeError && !stripeProcessing ? 'Retry Payment' : 'Confirm Purchase'}
+              {stripeError && !stripeProcessing
+                ? `Try again — pay ${gatewayDisplayAmount}`
+                : `Pay ${gatewayDisplayAmount}`}
             </Button>
           </DialogFooter>
 

@@ -41,9 +41,9 @@ interface Warning {
 }
 
 const WARNING_TYPES = [
-  { value: 'warning', label: 'Warning', icon: AlertTriangle, color: 'text-yellow-500' },
-  { value: 'suspension', label: 'Temporary Suspension', icon: Clock, color: 'text-orange-500' },
-  { value: 'ban', label: 'Permanent Ban', icon: Ban, color: 'text-red-500' }
+  { value: 'warning', label: 'Warning', icon: AlertTriangle, color: 'text-warning' },
+  { value: 'suspension', label: 'Temporary suspension', icon: Clock, color: 'text-warning' },
+  { value: 'ban', label: 'Permanent ban', icon: Ban, color: 'text-destructive' }
 ];
 
 export function UserWarningsManagement() {
@@ -157,19 +157,33 @@ export function UserWarningsManagement() {
     setExpiresIn('');
   };
 
+  const issueLabel =
+    warningType === 'ban' ? 'Ban this user permanently'
+    : warningType === 'suspension' ? `Suspend for ${expiresIn || '0'} days`
+    : warningType === 'warning' ? 'Issue warning'
+    : 'Issue warning';
+
+  // Name what the action does and whether it can be undone, before it is taken.
+  const issueConsequence =
+    warningType === 'ban'
+      ? 'The user loses access to their account, listings and conversations straight away. A ban has no expiry — it stays until an admin deactivates it here.'
+      : warningType === 'suspension'
+      ? 'The user is locked out until the suspension expires. Any active warning or suspension on the account is replaced.'
+      : null;
+
   const getTypeBadge = (type: string, isActive: boolean) => {
     const config = WARNING_TYPES.find(t => t.value === type) || WARNING_TYPES[0];
     const Icon = config.icon;
     
     return (
       <Badge className={`gap-1 ${!isActive ? 'opacity-50' : ''} ${
-        type === 'ban' ? 'bg-red-500/20 text-red-600' :
-        type === 'suspension' ? 'bg-orange-500/20 text-orange-600' :
-        'bg-yellow-500/20 text-yellow-600'
+        type === 'ban' ? 'bg-destructive/10 text-destructive' :
+        type === 'suspension' ? 'bg-warning-muted text-warning-text' :
+        'bg-warning-muted text-warning-text'
       }`}>
         <Icon className="h-3 w-3" />
         {config.label}
-        {!isActive && ' (Inactive)'}
+        {!isActive && ' (inactive)'}
       </Badge>
     );
   };
@@ -207,18 +221,24 @@ export function UserWarningsManagement() {
                 User Warnings & Penalties
               </CardTitle>
               <CardDescription>
-                Manage warnings, suspensions, and bans for users
+                Issue, review and lift warnings, suspensions and bans
               </CardDescription>
             </div>
             <Button onClick={() => setDialogOpen(true)}>
               <Plus className="h-4 w-4 mr-1" />
-              Issue Warning
+              Issue warning
             </Button>
           </div>
         </CardHeader>
         <CardContent>
           {warnings.length === 0 ? (
-            <p className="text-center text-muted-foreground py-8">No warnings issued yet</p>
+            <div className="text-center py-10">
+              <p className="text-sm font-semibold text-foreground">No warnings issued yet</p>
+              <p className="mt-1 text-xs text-muted-foreground">Warnings, suspensions and bans you issue are listed here with their expiry.</p>
+              <Button variant="outline" size="sm" className="mt-4 min-h-11" onClick={() => setDialogOpen(true)}>
+                Issue the first warning
+              </Button>
+            </div>
           ) : (
             <Table>
               <TableHeader>
@@ -253,10 +273,11 @@ export function UserWarningsManagement() {
                         <Button 
                           variant="ghost" 
                           size="sm"
+                          className="min-h-11"
                           onClick={() => handleDeactivateWarning(warning.id)}
                         >
                           <CheckCircle className="h-4 w-4 mr-1" />
-                          Deactivate
+                          Lift restriction
                         </Button>
                       )}
                     </TableCell>
@@ -272,7 +293,7 @@ export function UserWarningsManagement() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Issue Warning</DialogTitle>
+            <DialogTitle>Issue a warning</DialogTitle>
             <DialogDescription>
               Issue a warning, suspension, or ban to a user
             </DialogDescription>
@@ -290,7 +311,7 @@ export function UserWarningsManagement() {
             </div>
 
             <div className="space-y-2">
-              <Label>Warning Type *</Label>
+              <Label htmlFor="warning-type">Warning type *</Label>
               <Select value={warningType} onValueChange={setWarningType}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select type" />
@@ -310,7 +331,7 @@ export function UserWarningsManagement() {
 
             {warningType === 'suspension' && (
               <div className="space-y-2">
-                <Label htmlFor="expiresIn">Suspension Duration (days)</Label>
+                <Label htmlFor="expiresIn">Suspension duration in days</Label>
                 <Input
                   id="expiresIn"
                   type="number"
@@ -326,7 +347,7 @@ export function UserWarningsManagement() {
               <Label htmlFor="reason">Reason *</Label>
               <Textarea
                 id="reason"
-                placeholder="Explain the reason for this action..."
+                placeholder="Why this action was taken — written to the audit log"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 rows={3}
@@ -334,16 +355,24 @@ export function UserWarningsManagement() {
             </div>
           </div>
 
+          {issueConsequence ? (
+            <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3">
+              <p className="text-xs text-destructive leading-[1.5]">{issueConsequence}</p>
+            </div>
+          ) : null}
+
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>
               Cancel
             </Button>
-            <Button 
-              variant={warningType === 'ban' ? 'destructive' : 'default'}
+            <Button
+              variant={warningType === 'ban' || warningType === 'suspension' ? 'destructive' : 'default'}
               onClick={handleIssueWarning}
-              disabled={processing || !userId || !warningType || !reason}
+              loading={processing}
+              loadingText="Issuing…"
+              disabled={!userId || !warningType || !reason}
             >
-              {processing ? 'Issuing...' : 'Issue Warning'}
+              {issueLabel}
             </Button>
           </DialogFooter>
         </DialogContent>

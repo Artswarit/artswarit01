@@ -21,10 +21,13 @@ const MessageBadge = () => {
 
   return (
     <Link to={dashboardPath}>
-      <Button variant="ghost" aria-label={unreadCount > 0 ? `Messages, ${unreadCount} unread` : 'Messages'} className="relative h-8 w-8 p-0">
+      <Button variant="ghost" aria-label={unreadCount > 0 ? `Messages, ${unreadCount} unread` : 'Messages'} className="relative h-11 w-11 p-0">
         <MessageCircle className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center bg-destructive text-destructive-foreground text-xs font-bold rounded-full animate-pulse">
+          <span
+            aria-hidden="true"
+            className="absolute top-0.5 right-0.5 h-5 min-w-[20px] px-1 flex items-center justify-center bg-destructive text-destructive-foreground text-caption2 font-semibold tabular-nums rounded-full border-2 border-background animate-in zoom-in duration-200 ease-[var(--ease-apple)]"
+          >
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}

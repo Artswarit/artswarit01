@@ -1,10 +1,9 @@
-import { useEffect, useState, useMemo } from "react";
-import { AlertCircle, MessageSquare, Clock, CreditCard, ChevronRight, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AlertCircle, MessageSquare, Clock, CreditCard, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { computeProfileCompletion } from "@/hooks/useProfileCompletion";
 
 interface AttentionItem {
   id: string;
@@ -27,32 +26,17 @@ const DashboardAttentionRequired = ({ role, profile, onAction }: DashboardAttent
   const [items, setItems] = useState<AttentionItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const completion = useMemo(() => computeProfileCompletion(profile), [profile]);
-
   useEffect(() => {
     const fetchAttentionItems = async () => {
       if (!user?.id) return;
-      
+
       const attentionItems: AttentionItem[] = [];
 
-      // 1. Profile Completion (Low/Medium severity)
-      if (!completion.isComplete) {
-        const missingHint = completion.missingFields.length > 0
-          ? `Missing: ${completion.missingFields.join(', ')}.`
-          : 'Verified profiles get 3x more views.';
-        attentionItems.push({
-          id: 'profile-completion',
-          type: 'profile',
-          title: 'Complete Your Profile',
-          description: `You're ${completion.completionPercentage}% there! ${missingHint}`,
-          actionLabel: 'Finish Setup',
-          actionTab: role === 'artist' ? 'account' : 'account',
-          severity: 'medium'
-        });
-      }
+      // Profile completion deliberately lives in ProfileCompletionBanner only.
+      // It used to appear here too, so an incomplete profile was asked for
+      // twice on the same screen, in two different styles.
 
-
-      // 2. Unread Messages (High severity)
+      // 1. Unread messages (high severity)
       // First get conversations where user is a participant
       const { data: convos } = await supabase
         .from('conversations')
@@ -75,15 +59,15 @@ const DashboardAttentionRequired = ({ role, profile, onAction }: DashboardAttent
         attentionItems.push({
           id: 'unread-messages',
           type: 'message',
-          title: `${unreadCount} Unread Message${unreadCount > 1 ? 's' : ''}`,
+          title: `${unreadCount} unread message${unreadCount > 1 ? 's' : ''}`,
           description: 'Respond to project enquiries and keep your response rate high.',
-          actionLabel: 'View Messages',
+          actionLabel: 'Read messages',
           actionTab: 'messages',
           severity: 'high'
         });
       }
 
-      // 3. Projects/Deadlines
+      // 2. Projects / deadlines
       if (role === 'artist') {
         const { data: nearingDeadlines } = await supabase
           .from('projects')
@@ -104,11 +88,11 @@ const DashboardAttentionRequired = ({ role, profile, onAction }: DashboardAttent
             attentionItems.push({
               id: 'deadline-approaching',
               type: 'project',
-              title: isOverdue ? 'Project Deadline Passed' : 'Project Deadline Approaching',
+              title: isOverdue ? 'Project deadline passed' : 'Project deadline approaching',
               description: isOverdue
                 ? `"${nearingDeadlines[0].title}" was due ${Math.abs(daysLeft)} day${Math.abs(daysLeft) !== 1 ? 's' : ''} ago.`
                 : `"${nearingDeadlines[0].title}" is due in ${daysLeft} day${daysLeft !== 1 ? 's' : ''}.`,
-              actionLabel: 'Manage Project',
+              actionLabel: 'Open project',
               actionTab: 'projects',
               severity: daysLeft <= 1 ? 'high' : 'medium'
             });
@@ -129,9 +113,9 @@ const DashboardAttentionRequired = ({ role, profile, onAction }: DashboardAttent
             attentionItems.push({
               id: 'pending-funding',
               type: 'payment',
-              title: 'Funding Required',
+              title: 'Funding required',
               description: `You have ${pendingFunding} milestone${pendingFunding > 1 ? 's' : ''} waiting to be funded.`,
-              actionLabel: 'View Projects',
+              actionLabel: 'Fund milestones',
               actionTab: 'projects',
               severity: 'high'
             });
@@ -143,20 +127,20 @@ const DashboardAttentionRequired = ({ role, profile, onAction }: DashboardAttent
     };
 
     fetchAttentionItems();
-  }, [user?.id, role, completion, profile]);
+  }, [user?.id, role, profile]);
 
   if (loading || items.length === 0) return null;
 
   return (
-    <div className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-500">
-      <div className="flex items-center justify-between px-2">
-        <h2 className="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground flex items-center gap-2">
-          <AlertCircle className="h-3.5 w-3.5" />
-          Attention Required
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h2 className="flex items-center gap-2 text-sm font-semibold leading-tight tracking-tight text-foreground">
+          <AlertCircle className="size-icon-sm text-muted-foreground" />
+          Needs your attention
         </h2>
         {items.length > 1 && (
-          <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-            {items.length} actions
+          <span className="rounded-full bg-muted px-2 py-0.5 text-caption2 font-medium leading-none tabular-nums text-muted-foreground">
+            {items.length} items
           </span>
         )}
       </div>
@@ -166,57 +150,40 @@ const DashboardAttentionRequired = ({ role, profile, onAction }: DashboardAttent
           <div 
             key={item.id}
             className={cn(
-              "group relative overflow-hidden p-5 rounded-3xl border transition-all duration-300 hover:shadow-xl",
-              item.severity === 'high' 
-                ? "bg-red-50/50 border-red-100 dark:bg-red-950/10 dark:border-red-900/20 shadow-red-500/5" 
-                : "bg-white border-border/50 dark:bg-card/50 shadow-lg shadow-black/5"
+              // One card anatomy, one edge, token colours only.
+              "group rounded-2xl border bg-card p-4 shadow-token-xs transition-[border-color,box-shadow] duration-200 ease-apple hover:shadow-token-sm sm:p-5",
+              item.severity === 'high'
+                ? "border-destructive/30"
+                : "border-border/60"
             )}
           >
-            <div className="flex items-start gap-4 h-full">
+            <div className="flex h-full items-start gap-4">
               <div className={cn(
-                "p-3 rounded-2xl shrink-0 transition-colors",
-                item.severity === 'high' ? "bg-red-100/50 text-red-600" : "bg-primary/5 text-primary"
+                "grid h-10 w-10 shrink-0 place-items-center rounded-xl",
+                item.severity === 'high' ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"
               )}>
-                {item.type === 'message' && <MessageSquare className="h-5 w-5" />}
-                {item.type === 'project' && <Clock className="h-5 w-5" />}
-                {item.type === 'payment' && <CreditCard className="h-5 w-5" />}
-                {item.type === 'profile' && <Sparkles className="h-5 w-5" />}
+                {item.type === 'message' && <MessageSquare className="size-icon-lg" />}
+                {item.type === 'project' && <Clock className="size-icon-lg" />}
+                {item.type === 'payment' && <CreditCard className="size-icon-lg" />}
               </div>
 
-              <div className="flex-1 min-w-0 pr-8">
-                <h3 className="font-bold text-sm mb-1 group-hover:text-primary transition-colors">{item.title}</h3>
-                <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">{item.description}</p>
+              <div className="min-w-0 flex-1">
+                <h3 className="mb-1 text-sm font-semibold leading-tight tracking-tight">{item.title}</h3>
+                <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{item.description}</p>
 
-                {/* actionLabel was computed for every card but never rendered,
-                    so a high-severity "unread messages" card looked identical
-                    to a low-severity setup nudge and the control had no
-                    accessible name. */}
+                {/* One control per card: the duplicate chevron button that did
+                    exactly the same thing has been removed. */}
                 <Button
                   onClick={() => onAction(item.actionTab)}
                   variant="link"
                   size="sm"
-                  className="h-auto p-0 mt-2 text-xs font-semibold text-primary hover:text-primary/80"
+                  className="mt-2 h-auto min-h-[44px] p-0 text-xs font-semibold text-primary hover:text-primary/80"
                 >
                   {item.actionLabel}
-                  <ChevronRight className="h-3.5 w-3.5 ml-0.5" />
+                  <ChevronRight className="ml-0.5 size-icon-sm" />
                 </Button>
               </div>
-
-              <Button
-                onClick={() => onAction(item.actionTab)}
-                variant="ghost"
-                size="icon"
-                aria-label={item.actionLabel}
-                className="absolute top-4 right-4 rounded-full hover:bg-primary hover:text-primary-foreground transition-all shadow-sm"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
             </div>
-            
-            <div className={cn(
-              "absolute bottom-0 left-0 h-1 transition-all duration-500",
-              item.severity === 'high' ? "bg-red-500" : "bg-primary"
-            )} style={{ width: '4px' }} />
           </div>
         ))}
       </div>

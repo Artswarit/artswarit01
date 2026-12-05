@@ -129,15 +129,15 @@ export function PayMilestoneButton({
         loading={loading || stripeProcessing}
       >
         {!(loading || stripeProcessing) && <DollarSign className="h-4 w-4 mr-1" />}
-        Fund Milestone ({gatewayDisplayAmount})
+        Fund milestone ({gatewayDisplayAmount})
       </Button>
 
       <Dialog open={confirmOpen} onOpenChange={(v) => !stripeProcessing && setConfirmOpen(v)}>
         <DialogContent className="w-[calc(100%-2rem)] max-w-md mx-auto">
           <DialogHeader>
-            <DialogTitle>Confirm Payment</DialogTitle>
+            <DialogTitle>Fund milestone</DialogTitle>
             <DialogDescription>
-              You are about to pay for milestone: "{milestoneTitle}"
+              You are about to fund &ldquo;{milestoneTitle}&rdquo;
             </DialogDescription>
           </DialogHeader>
 
@@ -148,33 +148,33 @@ export function PayMilestoneButton({
             </div>
 
             {/* Amount you pay */}
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground font-medium">You Pay ({gatewayCurrency})</span>
-              <span className="font-bold text-lg text-primary">{gatewayDisplayAmount}</span>
+            <div className="flex justify-between items-baseline gap-3">
+              <span className="text-muted-foreground font-medium">You pay ({gatewayCurrency})</span>
+              <span className="font-bold text-lg text-primary tabular-nums">{gatewayDisplayAmount}</span>
             </div>
             
             <div className="border-t border-border/40 my-1" />
 
             <div className="flex justify-between items-center text-sm">
               <span className="text-muted-foreground">
-                Artist Payout ({isProArtist ? '100%' : '85%'})
+                Artist payout ({isProArtist ? '100%' : '85%'})
               </span>
-              <span className={isProArtist ? 'text-primary font-semibold' : ''}>
+              <span className={`tabular-nums ${isProArtist ? 'text-primary font-semibold' : ''}`}>
                 {artistPayoutDisplay}
               </span>
             </div>
             
             <div className="flex justify-between items-center text-sm">
               <span className="text-muted-foreground">
-                Platform Fee ({earnings.feePercentage}%)
+                Platform fee ({earnings.feePercentage}%)
               </span>
-              <span>{platformFeeDisplay}</span>
+              <span className="tabular-nums">{platformFeeDisplay}</span>
             </div>
             
             {isProArtist && (
               <div className="bg-primary/10 border border-primary/20 rounded-lg p-2 text-center">
                 <span className="text-primary text-sm font-medium">
-                  Pro Artist - 0% platform fee applied!
+                  Pro artist — no platform fee on this milestone
                 </span>
               </div>
             )}
@@ -201,15 +201,18 @@ export function PayMilestoneButton({
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmOpen(false)} disabled={loading || stripeProcessing}>
+            <Button variant="outline" className="min-h-11" onClick={() => setConfirmOpen(false)} disabled={loading || stripeProcessing}>
               Cancel
             </Button>
             <Button
-              className="bg-primary hover:bg-primary/90"
+              className="bg-primary hover:bg-primary/90 min-h-11"
               onClick={handlePayment}
               loading={loading || stripeProcessing}
+              loadingText="Opening checkout…"
             >
-              {stripeError && !stripeProcessing ? 'Retry Payment' : `Pay ${gatewayDisplayAmount}`}
+              {stripeError && !stripeProcessing
+                ? `Try again — pay ${gatewayDisplayAmount}`
+                : `Pay ${gatewayDisplayAmount}`}
             </Button>
           </DialogFooter>
         </DialogContent>

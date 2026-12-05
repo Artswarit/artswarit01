@@ -14,10 +14,10 @@ const TermsOfService = () => {
         <div className="container mx-auto px-4 sm:px-6 max-w-4xl">
 
           {/* Hero */}
-          <div className="text-center mb-12 sm:mb-16 space-y-4">
+          <div className="mb-12 sm:mb-16 space-y-4">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-widest mb-2">
               <Scale className="h-4 w-4" />
-              Legally Binding Agreement
+              Legally binding agreement
             </div>
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight bg-gradient-to-r from-primary via-purple-600 to-indigo-600 bg-clip-text text-transparent leading-tight">
               Terms of Service
@@ -25,7 +25,7 @@ const TermsOfService = () => {
             <p className="text-sm text-muted-foreground">
               <strong>Effective Date:</strong> 1st March, 2026 · <strong>Last Updated:</strong> 27th February, 2026
             </p>
-            <p className="text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            <p className="text-base text-muted-foreground max-w-[68ch] leading-[1.5]">
               These Terms of Service ("Terms") constitute a legally binding agreement between you and Artswarit (Sole Proprietorship of Ashwareet Basu). By accessing or using artswarit.com, you agree to be bound by these Terms in their entirety.
             </p>
           </div>
@@ -33,11 +33,11 @@ const TermsOfService = () => {
           {/* Section 1: Definitions */}
           <Card className="mb-6 border-primary/10 shadow-md">
             <CardContent className="p-6 sm:p-8">
-              <div className="flex items-start gap-3 mb-4">
+              <div className="flex items-start gap-3 mb-3">
                 <FileText className="h-5 w-5 text-primary mt-1 shrink-0" />
-                <h2 className="text-lg sm:text-xl font-black tracking-tight">1. Definitions & Interpretation</h2>
+                <h2 className="text-lg sm:text-xl font-black tracking-tight">1. Definitions and interpretation</h2>
               </div>
-              <div className="space-y-3 text-sm text-muted-foreground leading-relaxed pl-8">
+              <div className="space-y-3 text-sm text-muted-foreground leading-[1.5] [&_p]:max-w-[68ch] [&_li]:max-w-[66ch] pl-8">
                 <p><strong>"Platform"</strong> refers to the website artswarit.com and all associated services, mobile applications, and APIs operated by Artswarit.</p>
                 <p><strong>"Artist"</strong> refers to any individual or entity that registers on the Platform to offer creative services, upload artworks, or accept commissions.</p>
                 <p><strong>"Client"</strong> refers to any individual or entity that registers on the Platform to browse, commission, or purchase creative services or artworks.</p>
@@ -52,14 +52,14 @@ const TermsOfService = () => {
           {/* Section 2: Digital Intermediary */}
           <Card className="mb-6 border-blue-200 dark:border-blue-900/40 shadow-md">
             <CardContent className="p-6 sm:p-8">
-              <div className="flex items-start gap-3 mb-4">
+              <div className="flex items-start gap-3 mb-3">
                 <ShieldCheck className="h-5 w-5 text-blue-600 mt-1 shrink-0" />
                 <div>
-                  <h2 className="text-lg sm:text-xl font-black tracking-tight">2. Digital Intermediary Status</h2>
+                  <h2 className="text-lg sm:text-xl font-black tracking-tight">2. Digital intermediary status</h2>
                   <p className="text-xs font-bold text-blue-600 uppercase tracking-widest mt-1">IT Act 2000 · IT Rules 2021 (Amended 2026) · RBI PA/PG Guidelines 2026</p>
                 </div>
               </div>
-              <div className="space-y-4 text-sm text-muted-foreground leading-relaxed pl-8">
+              <div className="space-y-4 text-sm text-muted-foreground leading-[1.5] [&_p]:max-w-[68ch] [&_li]:max-w-[66ch] pl-8">
                 <p>
                   Artswarit operates as a <strong>digital intermediary</strong> as defined under Section 2(1)(w) of the Information Technology Act, 2000, and in compliance with the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021 (as amended through 2026).
                 </p>
@@ -83,14 +83,14 @@ const TermsOfService = () => {
           {/* Section 3: Platform Fee */}
           <Card className="mb-6 border-emerald-200 dark:border-emerald-900/40 shadow-md">
             <CardContent className="p-6 sm:p-8">
-              <div className="flex items-start gap-3 mb-4">
+              <div className="flex items-start gap-3 mb-3">
                 <CreditCard className="h-5 w-5 text-emerald-600 mt-1 shrink-0" />
                 <div>
-                  <h2 className="text-lg sm:text-xl font-black tracking-tight">3. Platform Fee Disclosure</h2>
-                  <p className="text-xs font-bold text-emerald-600 uppercase tracking-widest mt-1">Mandatory Fee Transparency (RBI PA/PG 2026)</p>
+                  <h2 className="text-lg sm:text-xl font-black tracking-tight">3. Platform fee disclosure</h2>
+                  <p className="text-xs font-bold text-emerald-600 uppercase tracking-widest mt-1">Mandatory fee transparency (RBI PA/PG 2026)</p>
                 </div>
               </div>
-              <div className="space-y-4 text-sm text-muted-foreground leading-relaxed pl-8">
+              <div className="space-y-4 text-sm text-muted-foreground leading-[1.5] [&_p]:max-w-[68ch] [&_li]:max-w-[66ch] pl-8">
                 <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/30">
                   <p className="font-bold text-foreground text-base mb-2">Fee Structure:</p>
                   <div className="overflow-x-auto -mx-2 px-2">
@@ -98,20 +98,21 @@ const TermsOfService = () => {
                       <thead>
                         <tr className="border-b border-emerald-200 dark:border-emerald-800/30">
                           <th className="py-2 text-left font-bold">Plan</th>
-                          <th className="py-2 text-left font-bold">Platform Fee</th>
-                          <th className="py-2 text-left font-bold">Artist Receives</th>
+                          {/* Tip 17 — quantities and their headers right-align, tabular. */}
+                          <th className="py-2 text-right font-bold tabular-nums">Platform fee</th>
+                          <th className="py-2 text-right font-bold tabular-nums">Artist receives</th>
                         </tr>
                       </thead>
                       <tbody>
                         <tr className="border-b border-emerald-100 dark:border-emerald-800/20">
-                          <td className="py-2">Free Artist</td>
-                          <td className="py-2 font-bold text-amber-600">15%</td>
-                          <td className="py-2">85% of milestone amount</td>
+                          <td className="py-2">Free artist</td>
+                          <td className="py-2 text-right font-semibold tabular-nums text-amber-600">15%</td>
+                          <td className="py-2 text-right tabular-nums">85% of milestone</td>
                         </tr>
                         <tr>
-                          <td className="py-2">Pro Artist (₹499/month)</td>
-                          <td className="py-2 font-bold text-emerald-600">0%</td>
-                          <td className="py-2">100% of milestone amount</td>
+                          <td className="py-2">Pro artist (₹499/month)</td>
+                          <td className="py-2 text-right font-semibold tabular-nums text-emerald-600">0%</td>
+                          <td className="py-2 text-right tabular-nums">100% of milestone</td>
                         </tr>
                       </tbody>
                     </table>
@@ -130,17 +131,17 @@ const TermsOfService = () => {
           {/* Section 4: Escrow & Payment */}
           <Card className="mb-6 border-primary/10 shadow-md">
             <CardContent className="p-6 sm:p-8">
-              <div className="flex items-start gap-3 mb-4">
+              <div className="flex items-start gap-3 mb-3">
                 <ShieldCheck className="h-5 w-5 text-primary mt-1 shrink-0" />
-                <h2 className="text-lg sm:text-xl font-black tracking-tight">4. Escrow-Based Payment & Settlement</h2>
+                <h2 className="text-lg sm:text-xl font-black tracking-tight">4. Escrow-based payment and settlement</h2>
               </div>
-              <div className="space-y-3 text-sm text-muted-foreground leading-relaxed pl-8">
+              <div className="space-y-3 text-sm text-muted-foreground leading-[1.5] [&_p]:max-w-[68ch] [&_li]:max-w-[66ch] pl-8">
                 <p>All project payments on Artswarit are processed through an <strong>escrow-based settlement model</strong>:</p>
                 <ol className="list-decimal pl-5 space-y-2">
                   <li>Clients fund milestones in advance. Funds are <strong>held in a neutral escrow account</strong> and are not accessible to the Artist or Artswarit until the milestone is approved.</li>
                   <li>Upon milestone delivery, the Client has a <strong>48-hour dispute window</strong> to raise concerns.</li>
                   <li>If approved (or if no dispute is raised within 48 hours), funds are released to the Artist minus the applicable Platform Fee.</li>
-                  <li>In case of a dispute, funds remain in escrow until the dispute is resolved per our <Link to="/refund-policy" className="text-primary font-semibold underline underline-offset-2">Refund Policy</Link>.</li>
+                  <li>In case of a dispute, funds remain in escrow until the dispute is resolved per our <Link to="/refund-policy" className="text-primary font-semibold underline underline-offset-2">Refund policy</Link>.</li>
                 </ol>
                 <p>
                   Artswarit complies with the RBI-mandated <strong>T+1 settlement timeline</strong> for payment aggregators. Once a milestone is approved, the artist payout is initiated within one business day.
@@ -152,14 +153,14 @@ const TermsOfService = () => {
           {/* Section 5: Content & Takedown */}
           <Card className="mb-6 border-red-200 dark:border-red-900/40 shadow-md">
             <CardContent className="p-6 sm:p-8">
-              <div className="flex items-start gap-3 mb-4">
+              <div className="flex items-start gap-3 mb-3">
                 <Ban className="h-5 w-5 text-red-600 mt-1 shrink-0" />
                 <div>
-                  <h2 className="text-lg sm:text-xl font-black tracking-tight">5. Content Policy & Mandatory 3-Hour Takedown</h2>
+                  <h2 className="text-lg sm:text-xl font-black tracking-tight">5. Content policy and mandatory 3-hour takedown</h2>
                   <p className="text-xs font-bold text-red-600 uppercase tracking-widest mt-1">IT Rules 2021, Rule 3(1)(d) — As Amended 2026</p>
                 </div>
               </div>
-              <div className="space-y-4 text-sm text-muted-foreground leading-relaxed pl-8">
+              <div className="space-y-4 text-sm text-muted-foreground leading-[1.5] [&_p]:max-w-[68ch] [&_li]:max-w-[66ch] pl-8">
                 <p>
                   In compliance with the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021 (as amended through 2026), Artswarit enforces a <strong>mandatory 3-hour takedown protocol</strong> for content meeting any of the following criteria:
                 </p>
@@ -187,11 +188,11 @@ const TermsOfService = () => {
           {/* Section 6: User Obligations */}
           <Card className="mb-6 border-primary/10 shadow-md">
             <CardContent className="p-6 sm:p-8">
-              <div className="flex items-start gap-3 mb-4">
+              <div className="flex items-start gap-3 mb-3">
                 <Users className="h-5 w-5 text-primary mt-1 shrink-0" />
-                <h2 className="text-lg sm:text-xl font-black tracking-tight">6. User Obligations & Acceptable Use</h2>
+                <h2 className="text-lg sm:text-xl font-black tracking-tight">6. User obligations and acceptable use</h2>
               </div>
-              <div className="space-y-3 text-sm text-muted-foreground leading-relaxed pl-8">
+              <div className="space-y-3 text-sm text-muted-foreground leading-[1.5] [&_p]:max-w-[68ch] [&_li]:max-w-[66ch] pl-8">
                 <p>By using the Platform, you represent and warrant that:</p>
                 <ul className="list-disc pl-5 space-y-2">
                   <li>You are at least <strong>18 years of age</strong> or the age of majority in your jurisdiction, whichever is greater.</li>
@@ -208,11 +209,11 @@ const TermsOfService = () => {
           {/* Section 7: IP */}
           <Card className="mb-6 border-primary/10 shadow-md">
             <CardContent className="p-6 sm:p-8">
-              <div className="flex items-start gap-3 mb-4">
+              <div className="flex items-start gap-3 mb-3">
                 <FileText className="h-5 w-5 text-primary mt-1 shrink-0" />
-                <h2 className="text-lg sm:text-xl font-black tracking-tight">7. Intellectual Property Rights</h2>
+                <h2 className="text-lg sm:text-xl font-black tracking-tight">7. Intellectual property rights</h2>
               </div>
-              <div className="space-y-3 text-sm text-muted-foreground leading-relaxed pl-8">
+              <div className="space-y-3 text-sm text-muted-foreground leading-[1.5] [&_p]:max-w-[68ch] [&_li]:max-w-[66ch] pl-8">
                 <p>
                   <strong>Artist IP:</strong> Artists retain full ownership of their original creative works. By uploading content to the Platform, Artists grant Artswarit a non-exclusive, worldwide, royalty-free licence to display, promote, and distribute the content solely for the purpose of operating and marketing the Platform.
                 </p>
@@ -229,11 +230,11 @@ const TermsOfService = () => {
           {/* Section 8: Limitation of Liability */}
           <Card className="mb-6 border-primary/10 shadow-md">
             <CardContent className="p-6 sm:p-8">
-              <div className="flex items-start gap-3 mb-4">
+              <div className="flex items-start gap-3 mb-3">
                 <AlertTriangle className="h-5 w-5 text-amber-600 mt-1 shrink-0" />
-                <h2 className="text-lg sm:text-xl font-black tracking-tight">8. Limitation of Liability</h2>
+                <h2 className="text-lg sm:text-xl font-black tracking-tight">8. Limitation of liability</h2>
               </div>
-              <div className="space-y-3 text-sm text-muted-foreground leading-relaxed pl-8">
+              <div className="space-y-3 text-sm text-muted-foreground leading-[1.5] [&_p]:max-w-[68ch] [&_li]:max-w-[66ch] pl-8">
                 <p>
                   To the maximum extent permitted by applicable Indian law:
                 </p>
@@ -249,16 +250,16 @@ const TermsOfService = () => {
           {/* Section 9: Termination */}
           <Card className="mb-6 border-primary/10 shadow-md">
             <CardContent className="p-6 sm:p-8">
-              <div className="flex items-start gap-3 mb-4">
+              <div className="flex items-start gap-3 mb-3">
                 <Ban className="h-5 w-5 text-primary mt-1 shrink-0" />
-                <h2 className="text-lg sm:text-xl font-black tracking-tight">9. Account Termination</h2>
+                <h2 className="text-lg sm:text-xl font-black tracking-tight">9. Account termination</h2>
               </div>
-              <div className="space-y-3 text-sm text-muted-foreground leading-relaxed pl-8">
+              <div className="space-y-3 text-sm text-muted-foreground leading-[1.5] [&_p]:max-w-[68ch] [&_li]:max-w-[66ch] pl-8">
                 <p>
                   Artswarit reserves the right to suspend or terminate any User account, with or without notice, if the User violates these Terms, engages in fraudulent activity, or if required to do so by law or regulatory directive.
                 </p>
                 <p>
-                  Upon termination: (a) any pending escrow balances will be settled per the applicable <Link to="/refund-policy" className="text-primary font-semibold underline underline-offset-2">Refund Policy</Link>; (b) the User's content may be removed from the Platform; and (c) the User's right to access the Platform ceases immediately.
+                  Upon termination: (a) any pending escrow balances will be settled per the applicable <Link to="/refund-policy" className="text-primary font-semibold underline underline-offset-2">Refund policy</Link>; (b) the User's content may be removed from the Platform; and (c) the User's right to access the Platform ceases immediately.
                 </p>
               </div>
             </CardContent>
@@ -267,11 +268,11 @@ const TermsOfService = () => {
           {/* Section 10: Governing Law */}
           <Card className="mb-6 border-primary/10 shadow-md">
             <CardContent className="p-6 sm:p-8">
-              <div className="flex items-start gap-3 mb-4">
+              <div className="flex items-start gap-3 mb-3">
                 <Globe className="h-5 w-5 text-primary mt-1 shrink-0" />
-                <h2 className="text-lg sm:text-xl font-black tracking-tight">10. Governing Law & Dispute Resolution</h2>
+                <h2 className="text-lg sm:text-xl font-black tracking-tight">10. Governing law and dispute resolution</h2>
               </div>
-              <div className="space-y-3 text-sm text-muted-foreground leading-relaxed pl-8">
+              <div className="space-y-3 text-sm text-muted-foreground leading-[1.5] [&_p]:max-w-[68ch] [&_li]:max-w-[66ch] pl-8">
                 <p>
                   These Terms shall be governed by and construed in accordance with the <strong>laws of India</strong>. Any disputes arising from or in connection with these Terms shall be subject to the exclusive jurisdiction of the <strong>courts of New Delhi, India</strong>.
                 </p>
@@ -285,11 +286,11 @@ const TermsOfService = () => {
           {/* Section 11: Modifications */}
           <Card className="mb-6 border-primary/10 shadow-md">
             <CardContent className="p-6 sm:p-8">
-              <div className="flex items-start gap-3 mb-4">
+              <div className="flex items-start gap-3 mb-3">
                 <Clock className="h-5 w-5 text-primary mt-1 shrink-0" />
-                <h2 className="text-lg sm:text-xl font-black tracking-tight">11. Modifications to These Terms</h2>
+                <h2 className="text-lg sm:text-xl font-black tracking-tight">11. Modifications to these terms</h2>
               </div>
-              <div className="space-y-3 text-sm text-muted-foreground leading-relaxed pl-8">
+              <div className="space-y-3 text-sm text-muted-foreground leading-[1.5] [&_p]:max-w-[68ch] [&_li]:max-w-[66ch] pl-8">
                 <p>
                   Artswarit reserves the right to modify these Terms at any time. Material changes will be notified to registered Users via email and/or a prominent notice on the Platform at least <strong>30 days before</strong> the changes take effect. Continued use of the Platform after the effective date constitutes acceptance of the modified Terms.
                 </p>
@@ -298,11 +299,11 @@ const TermsOfService = () => {
           </Card>
 
           {/* Footer Note */}
-          <div className="text-center space-y-3 pt-4">
+          <div className="space-y-3 pt-4">
             <p className="text-sm text-muted-foreground">
               For questions, clarifications, or complaints regarding these Terms, please contact our Nodal Officer via the <Link to="/contact-us" className="text-primary font-semibold underline underline-offset-2">Contact & Grievance Redressal</Link> page.
             </p>
-            <p className="text-xs text-muted-foreground/60">
+            <p className="text-xs text-muted-foreground">
               © 2026 Artswarit · Sole Proprietorship of Ashwareet Basu · All rights reserved.
             </p>
           </div>

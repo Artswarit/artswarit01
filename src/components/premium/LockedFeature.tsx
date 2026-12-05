@@ -44,7 +44,7 @@ const LockedFeature: React.FC<LockedFeatureProps> = ({
           <div className="mx-auto h-12 w-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-4">
             <Lock className="h-5 w-5" />
           </div>
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-primary mb-2">
+          <div className="inline-flex items-center gap-1.5 text-caption2 font-semibold uppercase tracking-wider text-primary mb-2">
             <Sparkles className="h-3 w-3" /> {title}
           </div>
           <h3 className="text-xl font-semibold tracking-tight mb-2">
@@ -55,7 +55,7 @@ const LockedFeature: React.FC<LockedFeatureProps> = ({
           </p>
           <Button
             onClick={() => navigate("/artist-dashboard?tab=membership")}
-            className="h-11 px-6 rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all active:scale-[0.97]"
+            className="h-11 px-6 rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-[transform,box-shadow] active:scale-[0.97]"
           >
             <Crown className="h-4 w-4 mr-2" />
             {cta}

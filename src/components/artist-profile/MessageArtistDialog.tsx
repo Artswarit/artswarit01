@@ -67,6 +67,7 @@ const MessageArtistDialog: React.FC<MessageArtistDialogProps> = ({
   const [sending, setSending] = useState(false);
   const [pendingAttachments, setPendingAttachments] = useState<Attachment[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
   const controllerRef = useRef<AbortController | null>(null);
 
   const scrollToBottom = () => {
@@ -324,8 +325,8 @@ const MessageArtistDialog: React.FC<MessageArtistDialogProps> = ({
               </AvatarFallback>
             </Avatar>
             <div className="flex flex-col items-start">
-              <span className="text-base sm:text-lg font-black tracking-tight">{artistName}</span>
-              <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Direct Message</span>
+              <span className="text-base sm:text-lg font-bold tracking-tight leading-[1.4]">{artistName}</span>
+              <span className="text-xs leading-[1.4] text-muted-foreground">Direct message</span>
             </div>
           </DialogTitle>
           <DialogDescription className="sr-only">
@@ -336,10 +337,10 @@ const MessageArtistDialog: React.FC<MessageArtistDialogProps> = ({
               variant="ghost"
               size="sm"
               onClick={handleOpenFullChat}
-              className="mr-8 h-8 rounded-lg text-xs font-bold text-muted-foreground hover:text-primary"
+              className="mr-8 h-9 px-4 rounded-lg text-xs font-medium text-muted-foreground hover:text-primary"
             >
-              <MessagesSquare className="h-3.5 w-3.5 mr-1.5" />
-              Open in Messages
+              <MessagesSquare className="h-4 w-4 mr-1.5" aria-hidden="true" />
+              Open in messages
             </Button>
           )}
         </DialogHeader>
@@ -349,16 +350,19 @@ const MessageArtistDialog: React.FC<MessageArtistDialogProps> = ({
             {loading ? (
               <div className="flex flex-col items-center justify-center h-[300px] gap-3">
                 <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
-                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60 animate-pulse">Syncing encrypted chat...</p>
+                <p className="text-sm text-muted-foreground">Loading this conversation…</p>
               </div>
             ) : messages.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-[300px] text-center p-8 space-y-4">
-                <div className="w-16 h-16 rounded-3xl bg-primary/5 flex items-center justify-center animate-bounce">
+                <div className="w-16 h-16 rounded-3xl bg-primary/5 flex items-center justify-center">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8 text-primary/40"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
                 </div>
-                <div className="space-y-1">
-                  <p className="font-black text-sm uppercase tracking-tight">Start the Conversation</p>
-                  <p className="text-xs text-muted-foreground font-medium">Send a message to {artistName} to discuss your project.</p>
+                <div>
+                  <p className="font-bold text-base tracking-tight leading-[1.4]">No messages yet</p>
+                  <p className="mt-2 text-sm leading-[1.5] text-muted-foreground max-w-[34ch]">Send {artistName} a message to talk through your project.</p>
+                  <Button className="mt-6 h-11 rounded-full px-6" onClick={() => composerRef.current?.focus()}>
+                    Write the first message
+                  </Button>
                 </div>
               </div>
             ) : (
@@ -375,14 +379,14 @@ const MessageArtistDialog: React.FC<MessageArtistDialogProps> = ({
                     >
                       <div
                         className={cn(
-                          "max-w-[85%] sm:max-w-[80%] rounded-2xl px-4 py-2.5 shadow-sm",
+                          "max-w-[85%] sm:max-w-[80%] rounded-[20px] px-4 py-2 shadow-token-xs",
                           isOwnMessage
-                            ? "bg-primary text-primary-foreground rounded-tr-none"
-                            : "bg-white dark:bg-card border border-border/50 rounded-tl-none"
+                            ? "bg-primary text-primary-foreground rounded-tr-[6px]"
+                            : "bg-card text-card-foreground border border-border/60 rounded-tl-[6px]"
                         )}
                       >
                         {msg.content && msg.content !== "Attachment" && (
-                          <p className="text-sm font-medium whitespace-pre-wrap break-words leading-relaxed">
+                          <p className="text-subhead font-normal whitespace-pre-wrap break-words leading-[1.47] max-w-[52ch]">
                             {msg.content}
                           </p>
                         )}
@@ -392,15 +396,15 @@ const MessageArtistDialog: React.FC<MessageArtistDialogProps> = ({
                         />
                         <div
                           className={cn(
-                            "flex items-center gap-1.5 mt-1.5 opacity-60",
-                            isOwnMessage ? "justify-end" : "justify-start"
+                            "flex items-center gap-1.5 mt-1",
+                            isOwnMessage ? "justify-end text-primary-foreground" : "justify-start text-muted-foreground"
                           )}
                         >
-                          <span className="text-[10px] font-bold tabular-nums">
+                          <span className="text-caption2 leading-[1.4] tabular-nums">
                             {format(new Date(msg.created_at), "h:mm a")}
                           </span>
                           {isOwnMessage && (
-                            <span className="text-[10px]">
+                            <span className="text-caption2 leading-[1.4]" aria-label={msg.is_read ? "Read" : "Sent"}>
                               {msg.is_read ? "✓✓" : "✓"}
                             </span>
                           )}
@@ -432,12 +436,16 @@ const MessageArtistDialog: React.FC<MessageArtistDialogProps> = ({
           <div className="flex items-end gap-2">
             <div className="flex-1 relative flex items-end gap-2 bg-muted/30 rounded-2xl p-2 focus-within:bg-muted/50 transition-colors border border-transparent focus-within:border-primary/20 min-h-[48px]">
               <AttachmentInput onAttach={handleAttach} disabled={sending} />
+              <label htmlFor="artist-dm-composer" className="sr-only">Message {artistName}</label>
               <Textarea
+                id="artist-dm-composer"
+                ref={composerRef}
+                aria-label={`Message ${artistName}`}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 onKeyDown={handleKeyPress}
-                placeholder={`Write to ${artistName}...`}
-                className="min-h-[48px] max-h-[120px] py-2.5 px-0 resize-none bg-transparent border-none focus-visible:ring-0 text-sm font-medium"
+                placeholder={`Write to ${artistName}…`}
+                className="min-h-[44px] max-h-[120px] py-2.5 px-0 resize-none bg-transparent border-none focus-visible:ring-0 text-subhead leading-[1.4] font-normal"
                 disabled={sending}
               />
             </div>
@@ -445,12 +453,12 @@ const MessageArtistDialog: React.FC<MessageArtistDialogProps> = ({
               onClick={handleSend}
               disabled={sending || (!message.trim() && pendingAttachments.length === 0)}
               size="icon"
-              className="h-[48px] w-[48px] shrink-0 rounded-2xl shadow-lg shadow-primary/20 transition-all active:scale-95 min-h-[48px] min-w-[48px]"
+              className="h-12 w-12 shrink-0 rounded-2xl shadow-token-brand transition-colors duration-200 ease-[var(--ease-apple)]"
              aria-label="Send message">
               {sending ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
+                <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
               ) : (
-                <Send className="h-5 w-5" />
+                <Send className="h-5 w-5" aria-hidden="true" />
               )}
             </Button>
           </div>

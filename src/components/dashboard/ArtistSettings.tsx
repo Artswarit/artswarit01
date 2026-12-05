@@ -156,7 +156,7 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
     // Restriction: Auto-accept projects is for Pro artists only
     if (key === 'autoAcceptProjects' && !isProArtist && value === true) {
       toast({
-        title: "Pro Feature",
+        title: "A Pro feature",
         description: "Auto-accepting projects is available for Pro Artists only.",
         variant: "default"
       });
@@ -215,7 +215,7 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
       }
       
       toast({
-        title: "Setting updated",
+        title: "Setting saved",
         description: `${key.replace(/([A-Z])/g, ' $1').trim()} has been ${value ? 'enabled' : 'disabled'}.`
       });
     } catch (error: any) {
@@ -402,7 +402,7 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
         actions={!isProArtist && !planLoading && (
           <Button 
             onClick={() => navigate('/artist-dashboard?tab=membership')}
-            className="w-full sm:w-auto bg-brand-gradient hover:bg-brand-gradient-hover text-primary-foreground border-none shadow-lg shadow-indigo-500/20 rounded-xl h-12 px-6 font-bold transition-all active:scale-95"
+            className="w-full sm:w-auto bg-brand-gradient hover:bg-brand-gradient-hover text-primary-foreground border-none shadow-lg shadow-indigo-500/20 rounded-xl h-12 px-6 font-bold transition-[transform,background-color,border-color,color,fill,stroke] active:scale-95"
           >
             <Crown className="h-4 w-4 mr-2" />
             Upgrade to Pro
@@ -412,7 +412,7 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-10">
         <div className="space-y-6 sm:space-y-10">
-          <Card className="rounded-[2rem] border-primary/10 shadow-xl backdrop-blur-md bg-background/95 overflow-hidden transition-all duration-300 hover:shadow-2xl hover:border-primary/20">
+          <Card className="rounded-[2rem] border-primary/10 shadow-xl backdrop-blur-md bg-background/95 overflow-hidden transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-300 hover:shadow-2xl hover:border-primary/20">
             <CardHeader className="pb-6 sm:pb-8 bg-primary/5 border-b border-primary/10">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
@@ -431,7 +431,7 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
             <CardContent className="space-y-6 sm:space-y-8 pt-6 sm:pt-8">
               <div className="flex items-center justify-between group min-h-[56px] p-4 rounded-2xl hover:bg-primary/5 transition-colors">
                 <div className="space-y-1">
-                  <Label htmlFor="email-notifications" className="text-base sm:text-lg font-bold cursor-pointer">Email Notifications</Label>
+                  <Label htmlFor="email-notifications" className="text-base sm:text-lg font-bold cursor-pointer">Email notifications</Label>
                   <p className="text-xs sm:text-sm text-muted-foreground/80 font-medium">Receive updates via email</p>
                 </div>
                 <Switch
@@ -444,7 +444,7 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
               
               <div className="flex items-center justify-between group min-h-[56px] p-4 rounded-2xl hover:bg-primary/5 transition-colors">
                 <div className="space-y-1">
-                  <Label htmlFor="direct-messages" className="text-base sm:text-lg font-bold cursor-pointer">Direct Messages</Label>
+                  <Label htmlFor="direct-messages" className="text-base sm:text-lg font-bold cursor-pointer">Direct messages</Label>
                   <p className="text-xs sm:text-sm text-muted-foreground/80 font-medium">Allow clients to message you directly</p>
                 </div>
                 <Switch
@@ -458,7 +458,7 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
               <div className="flex items-center justify-between group min-h-[56px] p-4 rounded-2xl hover:bg-primary/5 transition-colors">
                 <div className="space-y-1">
                   <Label htmlFor="auto-accept" className="flex items-center gap-2 text-base sm:text-lg font-bold cursor-pointer">
-                    Auto-accept Projects
+                    Auto-accept projects
                     {!isProArtist && <Crown className="h-4 w-4 text-yellow-500 shrink-0 animate-pulse" />}
                   </Label>
                   <p className="text-xs sm:text-sm text-muted-foreground/80 font-medium">Automatically accept project invitations</p>
@@ -477,7 +477,7 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
             </CardContent>
           </Card>
 
-          <Card className="rounded-[2rem] border-primary/10 shadow-xl backdrop-blur-md bg-background/95 overflow-hidden transition-all duration-300 hover:shadow-2xl hover:border-primary/20">
+          <Card className="rounded-[2rem] border-primary/10 shadow-xl backdrop-blur-md bg-background/95 overflow-hidden transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-300 hover:shadow-2xl hover:border-primary/20">
             <CardHeader className="pb-6 sm:pb-8 bg-primary/5 border-b border-primary/10">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
@@ -496,7 +496,7 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
             <CardContent className="space-y-6 sm:space-y-8 pt-6 sm:pt-8">
               <div className="flex items-center justify-between group min-h-[56px] p-4 rounded-2xl hover:bg-primary/5 transition-colors">
                 <div className="space-y-1">
-                  <Label htmlFor="profile-visibility" className="text-base sm:text-lg font-bold cursor-pointer">Public Profile</Label>
+                  <Label htmlFor="profile-visibility" className="text-base sm:text-lg font-bold cursor-pointer">Public profile</Label>
                   <p className="text-xs sm:text-sm text-muted-foreground/80 font-medium">Make your profile visible to everyone</p>
                 </div>
                 <Switch
@@ -511,7 +511,7 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
               
               <div className="flex items-center justify-between group min-h-[56px] p-4 rounded-2xl hover:bg-primary/5 transition-colors">
                 <div className="space-y-1">
-                  <Label htmlFor="show-earnings" className="text-base sm:text-lg font-bold cursor-pointer">Show Earnings</Label>
+                  <Label htmlFor="show-earnings" className="text-base sm:text-lg font-bold cursor-pointer">Show earnings</Label>
                   <p className="text-xs sm:text-sm text-muted-foreground/80 font-medium">Display your earnings publicly</p>
                 </div>
                 <Switch
@@ -527,16 +527,16 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
 
         <div className="space-y-6 sm:space-y-10">
           {/* Email Change */}
-          <div className="rounded-[2rem] border-primary/10 shadow-xl backdrop-blur-md bg-background/95 overflow-hidden transition-all duration-300 hover:shadow-2xl hover:border-primary/20">
+          <div className="rounded-[2rem] border-primary/10 shadow-xl backdrop-blur-md bg-background/95 overflow-hidden transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-300 hover:shadow-2xl hover:border-primary/20">
             <ChangeEmailForm />
           </div>
 
           {/* Availability Calendar */}
-          <div className="rounded-[2rem] border-primary/10 shadow-xl backdrop-blur-md bg-background/95 overflow-hidden transition-all duration-300 hover:shadow-2xl hover:border-primary/20">
+          <div className="rounded-[2rem] border-primary/10 shadow-xl backdrop-blur-md bg-background/95 overflow-hidden transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-300 hover:shadow-2xl hover:border-primary/20">
             <AvailabilityCalendar />
           </div>
 
-          <Card className="rounded-[2rem] border-primary/10 shadow-xl backdrop-blur-md bg-background/95 overflow-hidden transition-all duration-300 hover:shadow-2xl hover:border-primary/20">
+          <Card className="rounded-[2rem] border-primary/10 shadow-xl backdrop-blur-md bg-background/95 overflow-hidden transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-300 hover:shadow-2xl hover:border-primary/20">
             <CardHeader className="pb-6 sm:pb-8 bg-primary/5 border-b border-primary/10">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
@@ -554,39 +554,37 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
             </CardHeader>
             <CardContent className="space-y-6 pt-6 sm:pt-8">
               <div className="space-y-2">
-                <Label htmlFor="current-password" className="text-sm font-bold ml-1">Current Password</Label>
+                <Label htmlFor="current-password" className="text-sm font-bold ml-1">Current password</Label>
                 <PasswordInput
                   id="current-password"
                   name="currentPassword"
                   value={passwordData.currentPassword}
                   onChange={handlePasswordChange}
                   className="h-12 sm:h-14 bg-muted/50 border-none focus-visible:ring-primary/20 rounded-2xl px-6 font-medium min-h-[48px]"
-                  placeholder="Enter your current password"
                   autoComplete="current-password"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="new-password" className="text-sm font-bold ml-1">New Password</Label>
+                <Label htmlFor="new-password" className="text-sm font-bold ml-1">New password</Label>
+                <p className="text-xs text-muted-foreground ml-1">At least 6 characters.</p>
                 <PasswordInput
                   id="new-password"
                   name="newPassword"
                   value={passwordData.newPassword}
                   onChange={handlePasswordChange}
                   className="h-12 sm:h-14 bg-muted/50 border-none focus-visible:ring-primary/20 rounded-2xl px-6 font-medium min-h-[48px]"
-                  placeholder="Enter new password"
                   autoComplete="new-password"
                 />
               </div>
               
               <div className="space-y-2">
-                <Label htmlFor="confirm-password" className="text-sm font-bold ml-1">Confirm New Password</Label>
+                <Label htmlFor="confirm-password" className="text-sm font-bold ml-1">Confirm new password</Label>
                 <PasswordInput
                   id="confirm-password"
                   name="confirmPassword"
                   value={passwordData.confirmPassword}
                   onChange={handlePasswordChange}
                   className="h-12 sm:h-14 bg-muted/50 border-none focus-visible:ring-primary/20 rounded-2xl px-6 font-medium min-h-[48px]"
-                  placeholder="Confirm new password"
                   autoComplete="new-password"
                 />
               </div>
@@ -595,23 +593,21 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
                 onClick={changePassword}
                 disabled={!passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword}
                 loading={changePasswordAction.loading}
-                className="w-full h-12 sm:h-14 font-black text-lg rounded-2xl transition-all active:scale-[0.98] shadow-lg shadow-primary/20 min-h-[48px] mt-2"
+                className="w-full h-12 sm:h-14 font-black text-lg rounded-2xl transition-[transform] active:scale-[0.98] shadow-lg shadow-primary/20 min-h-[48px] mt-2"
               >
-                Update Password
+                Update password
               </Button>
             </CardContent>
           </Card>
 
-          <Card className="rounded-[2rem] border-destructive/20 bg-destructive/5 shadow-xl backdrop-blur-md overflow-hidden transition-all duration-300 hover:shadow-2xl hover:border-destructive/30">
+          <Card className="rounded-[2rem] border-destructive/20 bg-destructive/5 shadow-xl backdrop-blur-md overflow-hidden transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-300 hover:shadow-2xl hover:border-destructive/30">
             <CardHeader className="pb-6 sm:pb-8 bg-destructive/10 border-b border-destructive/10">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 rounded-xl bg-destructive/20 text-destructive">
                   <Trash2 className="h-6 w-6" />
                 </div>
                 <div>
-                  <CardTitle className="text-xl sm:text-2xl font-black tracking-tight text-destructive">
-                    Danger Zone
-                  </CardTitle>
+                  <CardTitle className="text-xl sm:text-2xl font-black tracking-tight text-destructive">Delete account</CardTitle>
                   <CardDescription className="text-sm font-medium text-destructive/70 mt-1">
                     Permanently delete your account
                   </CardDescription>
@@ -621,11 +617,11 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
             <CardContent className="pt-8 pb-8">
               <Button 
                 variant="destructive" 
-                className="w-full h-12 sm:h-14 font-black text-lg rounded-2xl transition-all active:scale-[0.98] shadow-lg shadow-destructive/20 min-h-[48px]"
+                className="w-full h-12 sm:h-14 font-black text-lg rounded-2xl transition-[transform] active:scale-[0.98] shadow-lg shadow-destructive/20 min-h-[48px]"
                 onClick={() => setShowDeleteDialog(true)}
               >
                 <Trash2 className="h-5 w-5 mr-2" />
-                Delete Account
+                Delete my account
               </Button>
             </CardContent>
           </Card>
@@ -636,7 +632,7 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Account Permanently?</AlertDialogTitle>
+            <AlertDialogTitle>Delete your account permanently?</AlertDialogTitle>
             <AlertDialogDescription>
               This action cannot be undone. All your artworks, projects, messages, and profile data will be permanently deleted.
             </AlertDialogDescription>
@@ -649,7 +645,7 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90 h-12 sm:h-10 min-h-[48px] sm:min-h-[40px] rounded-xl sm:rounded-md gap-2"
             >
               {deleting && <Loader2 className="h-4 w-4 animate-spin" />}
-              Delete Forever
+              Delete my account
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

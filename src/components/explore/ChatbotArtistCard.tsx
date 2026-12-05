@@ -53,30 +53,32 @@ const ChatbotArtistCard: React.FC<Props> = ({ artist, onFollow, onMessage }) => 
   };
 
   return (
-    <Card className="flex items-center gap-3 p-2 my-2">
-      <img loading="lazy" decoding="async" src={artist.image_url} alt={artist.name} className="h-14 w-14 object-cover rounded-lg border" />
-      <CardContent className="flex-1 p-0">
-        <div className="font-semibold text-base">{artist.name}</div>
-        <div className="text-xs text-gray-600">{artist.category} • {artist.city}</div>
-        <div className="text-xs text-blue-700">{artist.price ? `₹${artist.price}` : "Price on request"}</div>
-        {artist.rating && (
-          <div className="text-xs text-yellow-700">⭐ {artist.rating.toFixed(1)}</div>
+    <Card className="flex items-center gap-3 p-3 my-2">
+      <img loading="lazy" decoding="async" src={artist.image_url} alt="" className="h-14 w-14 shrink-0 object-cover rounded-md border border-border" />
+      <CardContent className="flex-1 min-w-0 p-0">
+        {/* 15px over 12px is inside 1.25x, so the name and its lines are set
+            as one block at one line height rather than a stacked pair. */}
+        <div className="font-semibold text-subhead leading-[1.4] truncate">{artist.name}</div>
+        <div className="text-xs leading-[1.4] text-muted-foreground truncate">{artist.category} • {artist.city}</div>
+        <div className="text-xs leading-[1.4] text-foreground tabular-nums">{artist.price ? `₹${artist.price}` : "Price on request"}</div>
+        {typeof artist.rating === "number" && (
+          <div className="text-xs leading-[1.4] text-muted-foreground tabular-nums">⭐ {artist.rating.toFixed(1)}</div>
         )}
         {artist.available !== undefined && (
-          <span className={`text-xs ml-2 ${artist.available ? "text-green-700" : "text-red-500"}`}>{artist.available ? "Available" : "Busy"}</span>
+          <div className={`text-xs leading-[1.4] font-medium ${artist.available ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}>{artist.available ? "Available" : "Busy"}</div>
         )}
-        <div className="flex gap-2 mt-1">
-          <Link to={`/artist/${artist.id}`}>
-            <Button size="sm" variant="outline">View Profile</Button>
-          </Link>
+        <div className="flex flex-wrap gap-2 mt-3">
+          <Button asChild size="sm" variant="outline" className="h-11 px-4">
+            <Link to={`/artist/${artist.id}`}>View profile</Link>
+          </Button>
           {onFollow && (
-            <Button size="sm" variant="secondary" onClick={handleFollow} loading={loading}>
-              {!loading && (isFollowing ? 'Following' : 'Follow')}
+            <Button size="sm" variant="secondary" className="h-11 px-4" onClick={handleFollow} loading={loading}>
+              {!loading && (isFollowing ? 'Unfollow' : 'Follow')}
             </Button>
           )}
           {onMessage && (
-            <Button size="sm" variant="ghost" onClick={() => onMessage(artist.id)}>
-              Message
+            <Button size="sm" variant="ghost" className="h-11 px-4" onClick={() => onMessage(artist.id)}>
+              Send a message
             </Button>
           )}
         </div>

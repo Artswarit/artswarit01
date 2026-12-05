@@ -86,37 +86,37 @@ export function PlanComparisonPanel({
           <CardContent className="pt-0">
             <ul className="space-y-3 mb-6">
               {starterFeatures.map((feature, index) => <li key={index} className="flex items-center gap-3">
-                  <div className={`flex-shrink-0 ${feature.isNegative ? "text-orange-500" : "text-green-500"}`}>
+                  <div className={`flex-shrink-0 ${feature.isNegative ? "text-warning" : "text-success"}`}>
                     {feature.included ? <CheckCircle className="h-5 w-5" /> : null}
                   </div>
-                  <span className={`text-sm ${feature.isNegative ? "text-orange-600 font-medium" : ""}`}>
+                  <span className={`text-sm ${feature.isNegative ? "text-warning font-medium" : ""}`}>
                     {feature.text}
                   </span>
                 </li>)}
             </ul>
-            {currentPlan === "starter" && <Button variant="outline" className="w-full" disabled>
-                Current Plan
+            {currentPlan === "starter" && <Button variant="outline" className="w-full min-h-11" disabled>
+                Current plan
               </Button>}
           </CardContent>
         </Card>
 
         {/* Pro Plan */}
-        <Card className={`relative transition-all border-2 ${currentPlan === "pro" ? "ring-2 ring-yellow-400" : "border-yellow-400 hover:shadow-xl"} bg-gradient-to-br from-yellow-50 via-orange-50 to-amber-50`}>
+        <Card className={`relative transition-all border-2 ${currentPlan === "pro" ? "ring-2 ring-pro-from" : "border-pro-from hover:shadow-xl"} bg-pro-muted`}>
           {currentPlan === "pro" ? <div className="absolute -top-3 left-4">
-              <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white">Active</Badge>
+              <Badge className="bg-pro-gradient text-pro-foreground">Active</Badge>
             </div> : <div className="absolute -top-3 left-4">
-              <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white flex items-center gap-1">
+              <Badge className="bg-pro-gradient text-pro-foreground flex items-center gap-1">
                 <Sparkles className="h-3 w-3" />
-                RECOMMENDED
+                Recommended
               </Badge>
             </div>}
           <CardHeader className="text-center pt-8">
             <CardTitle className="text-xl font-bold flex items-center justify-center gap-2">
-              <Crown className="h-5 w-5 text-yellow-500" />
+              <Crown className="h-5 w-5 text-pro-from" />
               <span>Pro Artist</span>
             </CardTitle>
             <div className="mt-4">
-              <span className="text-4xl font-extrabold text-yellow-600">₹499</span>
+              <span className="text-4xl font-extrabold text-pro-text">₹499</span>
               <span className="text-muted-foreground">/month</span>
             </div>
             <p className="text-sm text-muted-foreground mt-2">
@@ -126,20 +126,20 @@ export function PlanComparisonPanel({
           <CardContent className="pt-0">
             <ul className="space-y-3 mb-6">
               {proFeatures.map((feature, index) => <li key={index} className="flex items-center gap-3">
-                  <div className={`flex-shrink-0 ${feature.isHighlight ? "text-yellow-500" : "text-green-500"}`}>
+                  <div className={`flex-shrink-0 ${feature.isHighlight ? "text-pro-from" : "text-success"}`}>
                     <CheckCircle className="h-5 w-5" />
                   </div>
-                  <span className={`text-sm ${feature.isHighlight ? "text-yellow-700 font-bold" : ""}`}>
+                  <span className={`text-sm ${feature.isHighlight ? "text-pro-text font-bold" : ""}`}>
                     {feature.text}
                   </span>
                 </li>)}
             </ul>
-            {currentPlan === "pro" ? <Button variant="outline" className="w-full border-yellow-400 text-yellow-700" disabled>
+            {currentPlan === "pro" ? <Button variant="outline" className="w-full border-pro-from text-pro-text" disabled>
                 <Crown className="h-4 w-4 mr-2" />
-                Pro Member
-              </Button> : <Button onClick={() => onUpgrade('pro')} disabled={loading} className="w-full bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-bold shadow-lg hover:shadow-xl transition-all">
+                Pro member
+              </Button> : <Button onClick={() => onUpgrade('pro')} disabled={loading} className="w-full min-h-11 bg-pro-gradient bg-pro-gradient-hover text-pro-foreground font-bold shadow-token-md transition-colors">
                 <Crown className="h-4 w-4 mr-2" />
-                Upgrade to Pro
+                Upgrade for ₹499/month
               </Button>}
           </CardContent>
         </Card>
@@ -149,15 +149,15 @@ export function PlanComparisonPanel({
       <div className="text-center pt-4">
         <div className="inline-flex items-center gap-6 text-sm text-muted-foreground bg-muted/50 rounded-full px-6 py-3">
           <div className="flex items-center gap-1">
-            <CheckCircle className="h-4 w-4 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-success" />
             <span>Cancel anytime</span>
           </div>
           <div className="flex items-center gap-1">
-            <CheckCircle className="h-4 w-4 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-success" />
             <span>No pressure</span>
           </div>
           <div className="flex items-center gap-1">
-            <CheckCircle className="h-4 w-4 text-green-600" />
+            <CheckCircle className="h-4 w-4 text-success" />
             <span>Secure payments</span>
           </div>
         </div>

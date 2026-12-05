@@ -37,7 +37,7 @@ const CATEGORY_OPTIONS = [
 ];
 
 const STATUS_OPTIONS = [
-  { value: 'all', label: 'All status' },
+  { value: 'all', label: 'All statuses' },
   { value: 'public', label: 'Public' },
   { value: 'private', label: 'Private' },
   { value: 'archived', label: 'Archived' },
@@ -144,7 +144,9 @@ const ArtworkSearchFilters = ({ onFiltersChange }: SearchFiltersProps) => {
           <div className="group relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60 transition-colors group-focus-within:text-primary" />
             <Input
-              placeholder="Search artworks..."
+              type="search"
+              aria-label="Search artworks"
+              placeholder="Search artworks…"
               value={filters.search}
               onChange={(e) => updateFilters({ ...filters, search: e.target.value })}
               className="h-9 rounded-lg border-border/60 bg-background pl-9 text-sm"
@@ -196,13 +198,20 @@ const ArtworkSearchFilters = ({ onFiltersChange }: SearchFiltersProps) => {
         </div>
 
         {/* Tags */}
-        <div className="flex flex-wrap items-center gap-2 border-t border-border/50 pt-3">
+        <div className="border-t border-border/50 pt-3">
+          <label
+            htmlFor="artwork-tag-filter"
+            className="mb-1.5 block text-caption2 font-medium text-muted-foreground"
+          >
+            Tags
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
           <Input
-            placeholder="Add tag filter…"
+            id="artwork-tag-filter"
+            placeholder="e.g. portrait"
             value={tagInput}
             onChange={(e) => setTagInput(e.target.value)}
             onKeyDown={handleAddTag}
-            aria-label="Add tag filter"
             className="h-8 w-full rounded-lg border-border/60 bg-background text-xs sm:w-48"
           />
           {filters.tags.map((tag) => (
@@ -222,6 +231,7 @@ const ArtworkSearchFilters = ({ onFiltersChange }: SearchFiltersProps) => {
               </button>
             </Badge>
           ))}
+          </div>
         </div>
       </div>
     </div>

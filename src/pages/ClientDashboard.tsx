@@ -13,7 +13,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { LayoutDashboard, Users, MessageSquare, FileText, Settings, CreditCard, Bell, ChevronRight, Search, CheckCircle, Clock, Star, Lock, User, PlusCircle, Bookmark, ShoppingBag, Trash2 } from "lucide-react";
+import { LayoutDashboard, Users, MessageSquare, FileText, Settings, CreditCard, Bell, ChevronRight, Search, CheckCircle, Clock, Star, Lock, User, PlusCircle, Bookmark, ShoppingBag, Trash2, SlidersHorizontal, ArrowRight } from "lucide-react";
+import { imageOrDefault, onImageError } from "@/lib/default-images";
 import Navbar from "@/components/Navbar";
 import SavedArtists from "@/components/dashboard/SavedArtists";
 import SavedArtworks from "@/components/dashboard/SavedArtworks";
@@ -115,6 +116,8 @@ const ClientDashboard = () => {
   const [buttonLoading, setButtonLoading] = useState<Record<string, boolean>>({});
   // Project search state — wired to the projects tab filter
   const [projectSearch, setProjectSearch] = useState('');
+  // Projects tab is one list filtered by status, not two fixed columns.
+  const [projectFilter, setProjectFilter] = useState<'all' | 'active' | 'completed' | 'rejected'>('all');
   // Load-more state for Projects tab
   const [visibleActive, setVisibleActive] = useState(5);
   const [visibleCompleted, setVisibleCompleted] = useState(5);
@@ -591,12 +594,34 @@ const ClientDashboard = () => {
       )
     : completedProjects;
 
+  // One flat, searched list for the Projects tab, ordered so the things that
+  // still need something from you come first.
+  const matchesProjectSearch = (p: typeof projects[number]) =>
+    !projectSearch ||
+    p.title.toLowerCase().includes(projectSearch.toLowerCase()) ||
+    p.artist.toLowerCase().includes(projectSearch.toLowerCase());
+  const projectsByFilter = {
+    all: [...activeProjects, ...completedProjects, ...rejectedProjects],
+    active: activeProjects,
+    completed: completedProjects,
+    rejected: rejectedProjects,
+  } as const;
+  const projectFilterOptions = (
+    [
+      { value: 'all', label: 'All', count: projectsByFilter.all.length },
+      { value: 'active', label: 'In progress', count: activeProjects.length },
+      { value: 'completed', label: 'Completed', count: completedProjects.length },
+      { value: 'rejected', label: 'Rejected', count: rejectedProjects.length },
+    ] as const
+  ).filter((o) => o.value === 'all' || o.count > 0);
+  const visibleProjects = projectsByFilter[projectFilter].filter(matchesProjectSearch);
+
   if (loading || profileLoading) {
     return (
-      <div className="flex flex-col min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-background dark:via-background dark:to-background">
+      <div className="flex min-h-screen flex-col bg-background">
         <Navbar />
-        <div className="flex-1 flex items-center justify-center">
-          <LogoLoader text="Loading your dashboard..." />
+        <div className="flex flex-1 items-center justify-center">
+          <LogoLoader text="Loading your dashboard…" />
         </div>
       </div>
     );
@@ -611,7 +636,7 @@ const ClientDashboard = () => {
         {selectedTab === 'overview' && (
           <div className="pt-4 sm:pt-6 mb-5 sm:mb-6 animate-fade-in">
             <PageHeader
-              title="Client Dashboard"
+              title="Client dashboard"
               size="md"
               description={
                 <>
@@ -619,7 +644,15 @@ const ClientDashboard = () => {
                 </>
               }
               actions={
-                <Button className="h-11 rounded-xl" onClick={() => setCreateProjectOpen(true)}>
+                /* Desktop only. On a phone this is the first thing under the
+                   greeting and above the numbers you opened the dashboard to
+                   read — a solid primary block shouting before you have seen
+                   anything. On mobile it moves down to the Active projects
+                   heading, next to the list it adds to. */
+                <Button
+                  className="hidden h-11 rounded-xl sm:inline-flex"
+                  onClick={() => setCreateProjectOpen(true)}
+                >
                   <PlusCircle className="mr-2 h-4 w-4" />
                   New project
                 </Button>
@@ -630,13 +663,17 @@ const ClientDashboard = () => {
 
         {/* Dashboard Navigation */}
         <Tabs value={selectedTab} className="mb-4 sm:mb-6 lg:mb-8" onValueChange={handleTabChange}>
-          <div className="sticky top-[calc(4rem+var(--safe-top,0px))] z-30 -mx-3 mb-6 hidden bg-background/85 px-3 py-2.5 backdrop-blur-xl sm:block">
+          {/* The bleed has to match the page gutter at EVERY breakpoint. With a
+              flat -mx-3 against an sm:px-4 lg:px-6 xl:px-8 container, the glass
+              stopped short of the page edge and a strip of the content
+              scrolling underneath stayed visible down both sides of it. */}
+          <div className="sticky top-[calc(4rem+var(--safe-top,0px))] sm:top-[calc(5rem+var(--safe-top,0px))] z-30 -mx-3 px-3 sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 xl:-mx-8 xl:px-8 mb-6 hidden liquid-glass py-2 sm:block">
             <DashboardTabBar tabs={clientDashboardTabs} />
           </div>
 
 
           {/* Overview Tab Content */}
-          <TabsContent value="overview" className="space-y-4 sm:space-y-6 lg:space-y-8 animate-fade-in outline-none focus-visible:ring-0" forceMount>
+          <TabsContent value="overview" className="space-y-4 sm:space-y-6 lg:space-y-8 outline-none focus-visible:ring-0" forceMount>
             <div className={cn(selectedTab !== 'overview' && "hidden")}>
               {visitedTabs.has('overview') && (
                 <TabErrorBoundary tabLabel="Overview">
@@ -647,8 +684,10 @@ const ClientDashboard = () => {
                     onAction={handleTabChange} 
                   />
 
-                  {/* Profile Completion Alert - Realtime & Auto-disappearing */}
-                  <ProfileCompletionBanner />
+                  {/* "New project" above is this screen's one primary action, so
+                      the banner's CTA stays quiet — two filled accents compete
+                      and neither wins (Von Restorff). */}
+                  <ProfileCompletionBanner ctaVariant="outline" />
             {/* Stats row */}
             <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-3 sm:gap-4">
               <StatTile
@@ -683,21 +722,35 @@ const ClientDashboard = () => {
 
             {/* Main Content Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-              {/* Active Projects Section - Larger */}
-              <div className="lg:col-span-2 space-y-4">
+              {/* Active Projects Section - Larger.
+                  space-y-3 below the heading against the grid's 24/32px above
+                  it keeps the ≥2× heading rule. */}
+              <div className="space-y-3 lg:col-span-2">
                 <SectionHeading
                   title="Active projects"
                   icon={LayoutDashboard}
                   meta={activeProjects.length || undefined}
                   actions={
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-9 rounded-lg text-primary hover:bg-primary/10"
-                      onClick={() => handleTabChange('projects')}
-                    >
-                      View all <ChevronRight className="ml-1 h-4 w-4" />
-                    </Button>
+                    <>
+                      {/* The mobile home for "New project": attached to the
+                          list it adds to, not floating over the greeting. */}
+                      <Button
+                        size="sm"
+                        className="h-9 rounded-lg sm:hidden"
+                        onClick={() => setCreateProjectOpen(true)}
+                      >
+                        <PlusCircle className="mr-1.5 h-4 w-4" />
+                        New project
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-9 rounded-lg text-primary hover:bg-primary/10"
+                        onClick={() => handleTabChange('projects')}
+                      >
+                        View all <ChevronRight className="ml-1 h-4 w-4" />
+                      </Button>
+                    </>
                   }
                 />
 
@@ -708,11 +761,11 @@ const ClientDashboard = () => {
                       <div className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-muted">
                         <FileText className="h-5 w-5 text-muted-foreground" />
                       </div>
-                      <h3 className="mb-1 text-base font-semibold tracking-tight text-foreground">No active projects yet</h3>
+                      <h3 className="mb-1 text-base font-semibold leading-tight tracking-tight text-foreground">No active projects yet</h3>
                       <p className="mb-5 max-w-xs text-center text-sm text-muted-foreground">
                         Create a project and we'll help you match with the right artist.
                       </p>
-                      <Button onClick={() => setCreateProjectOpen(true)} className="h-11 gap-2 rounded-xl">
+                      <Button variant="outline" onClick={() => setCreateProjectOpen(true)} className="h-11 gap-2 rounded-xl">
                         <PlusCircle className="h-4 w-4" />
                         Create project
                       </Button>
@@ -721,7 +774,7 @@ const ClientDashboard = () => {
                     activeProjects.slice(0, 3).map((project) => (
                       <div
                         key={project.id}
-                        className="group rounded-2xl border border-border/60 bg-card p-4 shadow-token-xs transition-all duration-300 ease-apple hover:border-primary/40 hover:shadow-token-sm sm:p-5"
+                        className="group rounded-2xl border border-border/60 bg-card p-4 shadow-token-xs transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-300 ease-apple hover:border-primary/40 hover:shadow-token-sm sm:p-5"
                       >
                         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                           <div className="min-w-0 flex-1">
@@ -748,13 +801,13 @@ const ClientDashboard = () => {
                             </div>
 
                             <div className="space-y-1.5">
-                              <div className="flex items-center justify-between text-xs">
+                              <div className="flex items-baseline justify-between text-xs">
                                 <span className="text-muted-foreground">Progress</span>
-                                <span className="font-medium text-foreground">{project.progress}%</span>
+                                <span className="font-medium tabular-nums text-foreground">{project.progress}%</span>
                               </div>
                               <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                                 <div
-                                  className="h-full rounded-full bg-primary transition-all duration-700 ease-apple"
+                                  className="h-full rounded-full bg-primary transition-[width] duration-300 ease-apple"
                                   style={{ width: `${project.progress}%` }}
                                 />
                               </div>
@@ -803,7 +856,7 @@ const ClientDashboard = () => {
                       <Link
                         key={artist.id}
                         to={`/artist/${artist.id}`}
-                        className="group rounded-xl border border-border/60 bg-card p-3 transition-all duration-300 ease-apple hover:border-primary/40 hover:shadow-token-xs active:scale-[0.99]"
+                        className="group rounded-xl border border-border/60 bg-card p-3 transition-[transform,box-shadow,background-color,border-color,color,fill,stroke] duration-300 ease-apple hover:border-primary/40 hover:shadow-token-xs active:scale-[0.99]"
                       >
                         <div className="flex items-center gap-3">
                           <img
@@ -871,7 +924,7 @@ const ClientDashboard = () => {
                             />
                             <div className="min-w-0 flex-1">
                               <p className="line-clamp-2 text-xs leading-relaxed text-foreground">{notification.content}</p>
-                              <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
+                              <p className="mt-1 flex items-center gap-1 text-caption2 text-muted-foreground">
                                 <Clock className="h-3 w-3" /> {notification.time}
                               </p>
                             </div>
@@ -892,258 +945,267 @@ const ClientDashboard = () => {
 
 
           {/* Projects Tab */}
-          <TabsContent value="projects" className="space-y-4 sm:space-y-6 lg:space-y-8 animate-fade-in outline-none focus-visible:ring-0" forceMount>
+          <TabsContent value="projects" className="space-y-4 sm:space-y-6 lg:space-y-8 outline-none focus-visible:ring-0" forceMount>
             <div className={cn(selectedTab !== 'projects' && "hidden")}>
               {visitedTabs.has('projects') && (
                 <TabErrorBoundary tabLabel="Projects">
                 <>
-                  <div className="mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                    <h2 className="text-lg font-semibold tracking-tight sm:text-xl">All projects</h2>
-                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-                      <div className="relative flex-1 sm:flex-initial">
-                        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                        <input
-                          type="text"
-                          placeholder="Search projects"
-                          value={projectSearch}
-                          onChange={e => setProjectSearch(e.target.value)}
-                          className="h-11 w-full rounded-xl border border-input bg-background pl-9 pr-4 text-sm transition-shadow placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring sm:w-56 lg:w-64"
-                        />
-                      </div>
-                      <Button className="h-11 w-full rounded-xl sm:w-auto" onClick={() => setCreateProjectOpen(true)}>
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        New project
-                      </Button>
-                    </div>
+                  {/* Header */}
+                  <div className="mb-4">
+                    <h2 className="text-title2 font-bold tracking-tight text-foreground">All projects</h2>
+                    <p className="mt-0.5 text-subhead text-muted-foreground">Browse and manage all your projects</p>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
-                    <div className="rounded-2xl border border-border/60 bg-card p-4 sm:p-5">
-                      <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold tracking-tight">
-                        <Clock className="h-4 w-4 text-warning" />
-                        In progress
-                        {projectSearch && <span className="text-xs font-normal text-muted-foreground">({searchedActiveProjects.length} result{searchedActiveProjects.length !== 1 ? 's' : ''})</span>}
-                      </h3>
+                  {/* Search + filter */}
+                  <div className="mb-3 flex items-center gap-2">
+                    <div className="relative flex-1">
+                      <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                      <input
+                        type="search"
+                        placeholder="Search projects…"
+                        aria-label="Search projects"
+                        value={projectSearch}
+                        onChange={e => setProjectSearch(e.target.value)}
+                        className="liquid-glass h-12 w-full rounded-full pl-11 pr-4 text-subhead placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      />
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Clear project filters"
+                      onClick={() => { setProjectFilter('all'); setProjectSearch(''); }}
+                      className="liquid-glass h-12 w-12 shrink-0 rounded-2xl text-foreground"
+                    >
+                      <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
+                    </Button>
+                  </div>
 
-                <div className="space-y-3">
-                  {searchedActiveProjects.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 px-4 py-10">
-                      <div className="mb-3 grid h-10 w-10 place-items-center rounded-lg bg-muted">
-                        <Clock className="h-4 w-4 text-muted-foreground" />
+                  {/* Status chips. Counts live on the chip so you can see what
+                      a filter will give you before you commit to it. */}
+                  <div role="tablist" aria-label="Filter projects by status" className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide">
+                    {projectFilterOptions.map(opt => {
+                      const active = opt.value === projectFilter;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setProjectFilter(opt.value)}
+                          className={cn(
+                            "inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-subhead font-semibold transition-[background-color,color,box-shadow] duration-200 ease-apple",
+                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                            active ? "bg-primary text-primary-foreground liquid-glass-active" : "liquid-glass text-foreground hover:text-primary",
+                          )}
+                        >
+                          {opt.label}
+                          <span className={cn("tabular-nums", active ? "text-primary-foreground/80" : "text-muted-foreground")}>({opt.count})</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Full width, above the list: on this tab creating a project
+                      IS the primary action, which is not true on Overview. */}
+                  <Button className="mb-5 h-14 w-full rounded-2xl text-base" onClick={() => setCreateProjectOpen(true)}>
+                    <PlusCircle className="mr-2 h-5 w-5" aria-hidden="true" />
+                    New project
+                  </Button>
+
+                  {visibleProjects.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/60 bg-muted/20 px-6 py-14 text-center">
+                      <div className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-muted">
+                        <FileText className="h-6 w-6 text-muted-foreground/60" aria-hidden="true" />
                       </div>
-                      <p className="mb-1 text-sm font-semibold text-foreground">{projectSearch ? 'No matches' : 'No active projects'}</p>
-                      <p className="mb-4 text-center text-xs text-muted-foreground">{projectSearch ? 'Try a different search term.' : 'Create a project to get started.'}</p>
-                      {!projectSearch && (
-                        <Button size="sm" onClick={() => setCreateProjectOpen(true)} className="h-10 rounded-xl px-4 text-xs">
-                          <PlusCircle className="mr-1.5 h-3.5 w-3.5" /> New project
+                      <h3 className="text-headline text-foreground">
+                        {projectSearch ? `No projects match “${projectSearch}”` : 'Nothing here yet'}
+                      </h3>
+                      <p className="mx-auto mt-1.5 max-w-[38ch] text-subhead leading-relaxed text-muted-foreground">
+                        {projectSearch ? 'Clear the search to see everything again.' : 'Start a project and it will show up in this list.'}
+                      </p>
+                      {projectSearch ? (
+                        <Button variant="outline" rounded="full" className="mt-5" onClick={() => setProjectSearch('')}>
+                          Clear search
+                        </Button>
+                      ) : (
+                        <Button rounded="full" className="mt-5" onClick={() => setCreateProjectOpen(true)}>
+                          <PlusCircle className="mr-2 h-4 w-4" aria-hidden="true" /> New project
                         </Button>
                       )}
                     </div>
                   ) : (
-                    <>
-                      {searchedActiveProjects.slice(0, visibleActive).map((project) => <div key={project.id} className="rounded-xl border border-border/60 bg-background p-3 transition-all duration-300 ease-apple hover:border-primary/30 hover:shadow-token-xs sm:p-4">
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                                <img loading="lazy" decoding="async" src={project.artistAvatar} alt={project.artist} className="h-9 w-9 shrink-0 rounded-full object-cover" />
-                                <div className="min-w-0 flex-1">
-                                  <h4 className="truncate text-sm font-semibold tracking-tight">{project.title}</h4>
-                                  <Link to={`/artist/${project.artistId}`} className="text-xs text-muted-foreground transition-colors hover:text-primary">
-                                    {project.artist}
-                                  </Link>
-                                </div>
-                              </div>
+                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                      {visibleProjects.slice(0, visibleActive).map(project => {
+                        const isDone = project.status === 'Completed';
+                        return (
+                          <article key={project.id} className="liquid-glass rounded-3xl p-4">
+                            {/* Status + when, then who and what, then where it
+                                has got to — the order you read it in. */}
+                            <div className="flex items-center gap-2">
                               <StatusPill tone={statusTone(project.status)} className="shrink-0">{project.status}</StatusPill>
+                              <span className="flex min-w-0 items-center gap-1.5 text-footnote text-muted-foreground">
+                                <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                <span className="truncate">
+                                  {/* "Due No deadline" was the literal output
+                                      when a project had no date set. */}
+                                  {isDone
+                                    ? `Completed ${project.completedDate}`
+                                    : (!project.dueDate || /^no /i.test(project.dueDate) ? 'No deadline' : `Due ${project.dueDate}`)}
+                                </span>
+                              </span>
                             </div>
-                            {project.description && <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">{project.description}</p>}
-                            <div className="mt-3 flex items-center gap-2">
-                              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                                <div className="h-full rounded-full bg-primary transition-all duration-700 ease-apple" style={{
-                            width: `${project.progress}%`
-                          }} />
+
+                            <div className="mt-3 flex items-center gap-3">
+                              <img
+                                loading="lazy"
+                                decoding="async"
+                                src={imageOrDefault(project.artistAvatar, 'avatar')}
+                                onError={onImageError('avatar')}
+                                alt=""
+                                className="h-11 w-11 shrink-0 rounded-full object-cover"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <h3 className="truncate text-headline text-foreground">{project.title}</h3>
+                                <Link to={`/artist/${project.artistId}`} className="truncate text-subhead text-muted-foreground transition-colors hover:text-primary">
+                                  {project.artist}
+                                </Link>
                               </div>
-                              <span className="text-[11px] font-medium text-muted-foreground">{project.progress}%</span>
+                              {isDone && (
+                                <span className="flex shrink-0 items-center gap-0.5" aria-label={project.rating ? `Rated ${project.rating} out of 5` : 'Not rated'}>
+                                  {project.rating ? [...Array(project.rating)].map((_, i) => (
+                                    <Star key={i} className="h-4 w-4 fill-pro-from text-pro-from" aria-hidden="true" />
+                                  )) : <span className="text-footnote text-muted-foreground">No rating</span>}
+                                </span>
+                              )}
                             </div>
-                            <div className="mt-3 flex items-center justify-between">
-                              <div className="flex items-center gap-3">
-                                <span className="text-[11px] text-muted-foreground">Due {project.dueDate}</span>
-                                {project.budget > 0 && <span className="text-[11px] font-medium text-success">
-                                    {format(project.budget, 'USD', project.exchangeRate)}
-                                  </span>}
-                              </div>
 
-                              <div className="flex flex-wrap gap-2">
-                                  <Button size="sm" variant="outline" className="h-7 sm:h-8 text-xs" onClick={() => {
-                                    setSelectedProjectId(project.id);
-                                    setProjectModalOpen(true);
-                                  }}>
-                                    View
-                                  </Button>
-                                  
-                                  {project.status === 'Draft' && (
-                                    <Button 
-                                      size="sm" 
-                                      variant="outline" 
-                                      className="h-7 sm:h-8 px-2 text-destructive hover:bg-destructive/10 border-destructive"
-                                      disabled={!!buttonLoading[`delete-${project.id}`]}
-                                      onClick={() => setIsDeletingProject(project.id)}
-                                    >
-                                      {buttonLoading[`delete-${project.id}`] ? (
-                                        <span className="h-3 w-3 animate-spin rounded-full border-2 border-destructive border-t-transparent" />
-                                      ) : <Trash2 className="h-4 w-4" />}
-                                    </Button>
-                                  )}
-                                  
-                                  {(project.status === 'Draft' || project.status === 'Pending Confirm') && (
-                                    <>
-                                      <Button 
-                                        size="sm" 
-                                        variant="outline" 
-                                        className="h-9 sm:h-10 min-w-[44px] text-xs border-primary text-primary hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
-                                        disabled={!!buttonLoading[`assign-${project.id}`]}
-                                        onClick={() => {
-                                          setAssigningProjectId(project.id);
-                                          setArtistSelectionOpen(true);
-                                        }}
-                                      >
-                                        {buttonLoading[`assign-${project.id}`] ? (
-                                          <span className="h-3 w-3 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                                        ) : (
-                                          project.status === 'Draft' ? 'Assign Artist' : 'Reassign'
-                                        )}
-                                      </Button>
-
-                                      {project.status === 'Pending Confirm' && (
-                                        <>
-                                          <Button 
-                                            size="sm" 
-                                            variant="outline" 
-                                            className="h-9 sm:h-10 min-w-[44px] text-xs text-destructive hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-1"
-                                            disabled={!!buttonLoading[`unassign-${project.id}`]}
-                                            onClick={() => handleUnassignArtist(project.id)}
-                                          >
-                                            {buttonLoading[`unassign-${project.id}`] ? (
-                                              <span className="h-3 w-3 animate-spin rounded-full border-2 border-destructive border-t-transparent" />
-                                            ) : 'Unassign'}
-                                          </Button>
-                                          <Button 
-                                            size="sm" 
-                                            className="h-9 sm:h-10 min-w-[44px] text-xs bg-primary text-primary-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
-                                            disabled={!!buttonLoading[`confirm-${project.id}`]}
-                                            onClick={() => handleConfirmProject(project.id, project.artistId)}
-                                          >
-                                            {buttonLoading[`confirm-${project.id}`] ? (
-                                              <span className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                                            ) : 'Confirm'}
-                                          </Button>
-                                        </>
-                                      )}
-                                    </>
-                                  )}
+                            {!isDone && (
+                              <div className="mt-4">
+                                <div className="mb-1.5 flex items-center justify-between">
+                                  <span className="text-subhead font-medium text-muted-foreground">Progress</span>
+                                  <span className="text-subhead font-semibold tabular-nums text-foreground">{project.progress}%</span>
                                 </div>
-                          </div>
-                        </div>)}
+                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                                  <div
+                                    className="h-full rounded-full bg-primary transition-[width] duration-300 ease-apple"
+                                    style={{ width: `${project.progress}%` }}
+                                  />
+                                </div>
+                              </div>
+                            )}
 
-                      {/* Load More — Active */}
-                      {visibleActive < searchedActiveProjects.length && (
-                        <div className="flex justify-center pt-2">
+                            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/40 pt-3">
+                              {project.budget > 0 ? (
+                                <span className="text-subhead font-semibold tabular-nums text-success-text">
+                                  {format(project.budget, 'USD', project.exchangeRate)}
+                                </span>
+                              ) : <span />}
+
+                              <div className="flex flex-wrap items-center gap-2">
+                                {project.status === 'Draft' && (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    rounded="full"
+                                    aria-label="Delete draft project"
+                                    className="text-destructive hover:bg-destructive/10"
+                                    disabled={!!buttonLoading[`delete-${project.id}`]}
+                                    onClick={() => setIsDeletingProject(project.id)}
+                                  >
+                                    {buttonLoading[`delete-${project.id}`]
+                                      ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-destructive border-t-transparent" />
+                                      : <Trash2 className="h-4 w-4" aria-hidden="true" />}
+                                  </Button>
+                                )}
+
+                                {(project.status === 'Draft' || project.status === 'Pending Confirm') && (
+                                  <>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      rounded="full"
+                                      className="border-primary text-primary hover:bg-primary/10"
+                                      disabled={!!buttonLoading[`assign-${project.id}`]}
+                                      onClick={() => { setAssigningProjectId(project.id); setArtistSelectionOpen(true); }}
+                                    >
+                                      {buttonLoading[`assign-${project.id}`]
+                                        ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                                        : (project.status === 'Draft' ? 'Assign artist' : 'Change artist')}
+                                    </Button>
+
+                                    {project.status === 'Pending Confirm' && (
+                                      <>
+                                        <Button
+                                          size="sm"
+                                          variant="outline"
+                                          rounded="full"
+                                          className="text-destructive hover:bg-destructive/10"
+                                          disabled={!!buttonLoading[`unassign-${project.id}`]}
+                                          onClick={() => handleUnassignArtist(project.id)}
+                                        >
+                                          {buttonLoading[`unassign-${project.id}`]
+                                            ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-destructive border-t-transparent" />
+                                            : 'Remove artist'}
+                                        </Button>
+                                        <Button
+                                          size="sm"
+                                          rounded="full"
+                                          disabled={!!buttonLoading[`confirm-${project.id}`]}
+                                          onClick={() => handleConfirmProject(project.id, project.artistId)}
+                                        >
+                                          {buttonLoading[`confirm-${project.id}`]
+                                            ? <span className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                                            : 'Send to artist'}
+                                        </Button>
+                                      </>
+                                    )}
+                                  </>
+                                )}
+
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  rounded="full"
+                                  onClick={() => { setSelectedProjectId(project.id); setProjectModalOpen(true); }}
+                                >
+                                  View details <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
+                                </Button>
+                              </div>
+                            </div>
+                          </article>
+                        );
+                      })}
+
+                      {visibleActive < visibleProjects.length && (
+                        <div className="flex justify-center pt-1 lg:col-span-2">
                           <Button
                             variant="outline"
-                            size="sm"
-                            className="h-10 px-8 rounded-xl font-medium text-sm border-border/40 hover:bg-primary/5 text-muted-foreground hover:text-primary"
+                            rounded="full"
                             onClick={() => setVisibleActive(v => v + PROJECTS_PER_PAGE)}
                           >
-                            Load More · {Math.min(PROJECTS_PER_PAGE, searchedActiveProjects.length - visibleActive)} of {searchedActiveProjects.length - visibleActive} remaining
+                            Show {Math.min(PROJECTS_PER_PAGE, visibleProjects.length - visibleActive)} more of {visibleProjects.length - visibleActive}
                           </Button>
                         </div>
                       )}
-                    </>
-                  )}
-                </div>
-              </div>
-              
-              <div className="bg-white/60 dark:bg-card/60 backdrop-blur-sm p-4 sm:p-6 rounded-lg sm:rounded-xl shadow-sm border border-blue-100 dark:border-border">
-                <h3 className="font-heading text-base sm:text-lg font-semibold mb-3 sm:mb-4 flex items-center">
-                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 mr-2 text-green-600" />
-                  Completed
-                  {projectSearch && <span className="ml-2 text-xs font-normal text-muted-foreground">({searchedCompletedProjects.length} result{searchedCompletedProjects.length !== 1 ? 's' : ''})</span>}
-                </h3>
-                <div className="space-y-3 sm:space-y-4">
-                  {searchedCompletedProjects.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-12 px-4 rounded-[2rem] border-2 border-dashed border-border/30 bg-muted/10">
-                      <div className="rounded-2xl bg-muted/40 p-4 mb-4">
-                        <CheckCircle className="h-6 w-6 text-muted-foreground/40" />
-                      </div>
-                      <p className="text-sm font-semibold text-foreground mb-1">{projectSearch ? 'No matches' : 'No completed projects'}</p>
-                      <p className="text-xs text-muted-foreground text-center">{projectSearch ? 'Try a different search term.' : 'Completed projects will appear here.'}</p>
                     </div>
-                  ) : (
-                    <>
-                      {searchedCompletedProjects.slice(0, visibleCompleted).map((project, index) => <div key={project.id} className="p-3 sm:p-4 border border-gray-100 dark:border-border rounded-lg bg-white/70 dark:bg-card/70 transition-all duration-300 hover:shadow-md animate-fade-in" style={{ animationDelay: `${index * 50}ms` }}>
-                            <div className="flex justify-between items-start gap-2">
-                              <div className="flex items-center gap-2 flex-1 min-w-0">
-                                <img loading="lazy" decoding="async" src={project.artistAvatar} alt={project.artist} className="h-8 w-8 rounded-full object-cover shrink-0" />
-                                <div className="flex-1 min-w-0">
-                                  <h4 className="font-medium text-sm sm:text-base truncate">{project.title}</h4>
-                                  <Link to={`/artist/${project.artistId}`} className="text-xs sm:text-sm text-muted-foreground hover:text-primary transition-colors">
-                                    {project.artist}
-                                  </Link>
-                                </div>
-                              </div>
-                              <div className="flex shrink-0">
-                                {[...Array(project.rating || 0)].map((_, i) => <span key={i} className="text-yellow-400 text-xs sm:text-sm">★</span>)}
-                                {project.rating === 0 && <span className="text-xs text-muted-foreground">No rating</span>}
-                              </div>
-                            </div>
-                            {project.description && <p className="text-xs text-muted-foreground mt-2 line-clamp-2">{project.description}</p>}
-                            <div className="mt-2 sm:mt-3 flex justify-between items-center">
-                              <div className="flex items-center gap-3">
-                                <span className="text-[10px] sm:text-xs text-gray-500">Completed: {project.completedDate}</span>
-                                {project.budget > 0 && <span className="text-[10px] sm:text-xs text-green-600 font-medium">
-                                    {format(project.budget, 'USD', project.exchangeRate)}
-                                  </span>}
-                              </div>
-                              <Button size="sm" variant="outline" className="h-7 sm:h-8 text-xs" onClick={() => {
-                        setSelectedProjectId(project.id);
-                        setProjectModalOpen(true);
-                      }}>
-                                View
-                              </Button>
-                            </div>
-                          </div>)}
-
-                      {/* Load More — Completed */}
-                      {visibleCompleted < searchedCompletedProjects.length && (
-                        <div className="flex justify-center pt-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="h-10 px-8 rounded-xl font-medium text-sm border-border/40 hover:bg-primary/5 text-muted-foreground hover:text-primary"
-                            onClick={() => setVisibleCompleted(v => v + PROJECTS_PER_PAGE)}
-                          >
-                            Load More · {Math.min(PROJECTS_PER_PAGE, searchedCompletedProjects.length - visibleCompleted)} of {searchedCompletedProjects.length - visibleCompleted} remaining
-                          </Button>
-                        </div>
-                      )}
-                    </>
                   )}
-                </div>
-                </div>
-              </div>
-            </>
+                </>
                 </TabErrorBoundary>
               )}
         </div>
       </TabsContent>
 
           {/* My Works (Collection) Tab */}
-          <TabsContent value="collection" className="animate-fade-in outline-none focus-visible:ring-0" forceMount>
+          <TabsContent value="collection" className="outline-none focus-visible:ring-0" forceMount>
             <div className={cn(selectedTab !== 'collection' && "hidden")}>
               {visitedTabs.has('collection') && (
                 <TabErrorBoundary tabLabel="My Works">
                 <Tabs defaultValue="purchased" className="w-full">
-                  <TabsList className="bg-muted/50 p-1 rounded-xl mb-4 inline-flex w-auto">
-                    <TabsTrigger value="purchased" className="rounded-lg text-xs px-4 py-2">Purchased</TabsTrigger>
-                    <TabsTrigger value="saved" className="rounded-lg text-xs px-4 py-2">Wishlist</TabsTrigger>
+                  {/* Same as the Account sub-tabs: parked below the dashboard
+                      tab bar so the two never stack. */}
+                  <TabsList className="sticky top-[calc(4rem+var(--safe-top,0px))] z-20 sm:top-[calc(5rem+var(--safe-top,0px)+4.25rem)] mb-4 inline-flex h-auto w-auto rounded-xl bg-muted/50 p-1">
+                    <TabsTrigger value="purchased" className="min-h-[44px] rounded-lg px-4 text-sm">Purchased</TabsTrigger>
+                    <TabsTrigger value="saved" className="min-h-[44px] rounded-lg px-4 text-sm">Wishlist</TabsTrigger>
                   </TabsList>
                   <TabsContent value="purchased" className="mt-0">
                     <PurchasedArtworks />
@@ -1158,31 +1220,49 @@ const ClientDashboard = () => {
           </TabsContent>
 
           {/* Messages Tab */}
-          <TabsContent value="messages" className="animate-fade-in outline-none focus-visible:ring-0" forceMount>
+          <TabsContent value="messages" className="outline-none focus-visible:ring-0" forceMount>
             <div className={cn(selectedTab !== 'messages' && "hidden")}>
               {visitedTabs.has('messages') && <TabErrorBoundary tabLabel="Messages"><MessagingModule onChatActiveChange={setIsChatActive} /></TabErrorBoundary>}
             </div>
           </TabsContent>
 
           {/* Artists Tab */}
-          <TabsContent value="artists" className="animate-fade-in outline-none focus-visible:ring-0" forceMount>
+          <TabsContent value="artists" className="outline-none focus-visible:ring-0" forceMount>
             <div className={cn(selectedTab !== 'artists' && "hidden")}>
-              {visitedTabs.has('artists') && <TabErrorBoundary tabLabel="Artists"><SavedArtists /></TabErrorBoundary>}
+              {visitedTabs.has('artists') && (
+                <TabErrorBoundary tabLabel="Artists">
+                  <SavedArtists
+                    // The dashboard owns the notification feed and knows where
+                    // each item goes, so the Artists tab borrows both rather
+                    // than opening a second subscription of its own.
+                    activity={notifications.map((n: any) => ({
+                      id: n.id,
+                      content: n.content,
+                      time: n.time,
+                      read: n.read,
+                      kind: n.type === 'project' ? 'project' : 'update',
+                    }))}
+                    onActivityClick={handleNotificationClick}
+                  />
+                </TabErrorBoundary>
+              )}
             </div>
           </TabsContent>
           
           {/* Account Tab - Consolidated */}
-          <TabsContent value="account" className="animate-fade-in outline-none focus-visible:ring-0" forceMount>
+          <TabsContent value="account" className="outline-none focus-visible:ring-0" forceMount>
             <div className={cn(selectedTab !== 'account' && "hidden")}>
               {visitedTabs.has('account') && (
                 <TabErrorBoundary tabLabel="Account">
                 <Tabs defaultValue="profile" className="w-full">
-                  <div className="flex overflow-x-auto pb-2 mb-6 -mx-1 px-1 scrollbar-hide">
-                    <TabsList className="bg-muted/30 p-1 rounded-xl flex sm:grid sm:grid-cols-4 h-auto overflow-x-auto">
-                      <TabsTrigger value="profile" className="rounded-lg text-xs px-4 py-2 shrink-0">Profile</TabsTrigger>
-                      <TabsTrigger value="payments" className="rounded-lg text-xs px-4 py-2 shrink-0">Payments</TabsTrigger>
-                      <TabsTrigger value="ratings" className="rounded-lg text-xs px-4 py-2 shrink-0">Ratings</TabsTrigger>
-                      <TabsTrigger value="settings" className="rounded-lg text-xs px-4 py-2 shrink-0">Settings</TabsTrigger>
+                  {/* Sticky, parked just below the dashboard's own tab bar so
+                      the two never stack on top of each other. */}
+                  <div className="sticky top-[calc(4rem+var(--safe-top,0px))] z-20 sm:top-[calc(5rem+var(--safe-top,0px)+4.25rem)] -mx-3 mb-6 flex overflow-x-auto bg-background/95 px-3 pb-2 pt-1 backdrop-blur-xl scrollbar-hide sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 xl:-mx-8 xl:px-8">
+                    <TabsList className="flex h-auto overflow-x-auto rounded-xl bg-muted/30 p-1 sm:grid sm:grid-cols-4">
+                      <TabsTrigger value="profile" className="min-h-[44px] shrink-0 rounded-lg px-4 text-sm">Profile</TabsTrigger>
+                      <TabsTrigger value="payments" className="min-h-[44px] shrink-0 rounded-lg px-4 text-sm">Payments</TabsTrigger>
+                      <TabsTrigger value="ratings" className="min-h-[44px] shrink-0 rounded-lg px-4 text-sm">Ratings</TabsTrigger>
+                      <TabsTrigger value="settings" className="min-h-[44px] shrink-0 rounded-lg px-4 text-sm">Settings</TabsTrigger>
                     </TabsList>
                   </div>
                   
@@ -1225,7 +1305,7 @@ const ClientDashboard = () => {
       <Dialog open={createProjectOpen} onOpenChange={setCreateProjectOpen}>
         <DialogContent className="max-w-none w-screen h-screen max-h-none overflow-hidden flex flex-col p-0 pt-[var(--safe-top)] pb-[var(--safe-bottom)] pl-[var(--safe-left)] pr-[var(--safe-right)] gap-0 border-none shadow-none bg-background backdrop-blur-2xl rounded-none">
           <DialogHeader className="px-5 sm:px-8 py-4 border-b bg-background/95 backdrop-blur-xl shrink-0">
-            <DialogTitle className="text-lg sm:text-xl">Create New Project</DialogTitle>
+            <DialogTitle className="text-lg leading-tight sm:text-xl">Create new project</DialogTitle>
             <DialogDescription className="text-xs sm:text-sm">Fill in the details to create a new project.</DialogDescription>
           </DialogHeader>
 
@@ -1252,10 +1332,9 @@ const ClientDashboard = () => {
       <AlertDialog open={!!isDeletingProject} onOpenChange={(open) => !open && setIsDeletingProject(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogTitle>Delete this draft project?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the draft project
-              and all its associated data from our servers.
+              The draft and everything attached to it are deleted permanently. This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -1268,7 +1347,7 @@ const ClientDashboard = () => {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={isDeletingProject ? !!buttonLoading[`delete-${isDeletingProject}`] : false}
             >
-              {isDeletingProject && buttonLoading[`delete-${isDeletingProject}`] ? "Deleting..." : "Delete Project"}
+              {isDeletingProject && buttonLoading[`delete-${isDeletingProject}`] ? "Deleting…" : "Delete project"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

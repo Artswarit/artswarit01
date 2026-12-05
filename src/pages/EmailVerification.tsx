@@ -270,12 +270,12 @@ const EmailVerification = () => {
           <Card className="glass-card border-0 shadow-xl">
             <CardHeader className="space-y-3 pb-4">
               <CardTitle className="text-xl sm:text-2xl text-center font-heading">
-                {isVerified ? "Email Verified!" : "Verify Your Email"}
+                {isVerified ? "Email verified" : "Verify your email"}
               </CardTitle>
               <CardDescription className="text-center text-sm sm:text-base">
                 {isVerified 
-                  ? "Your email has been verified. Redirecting..."
-                  : "Please verify your email to continue"
+                  ? "Your email is verified. Taking you to your dashboard…"
+                  : "Confirm your address to finish setting up your account."
                 }
               </CardDescription>
             </CardHeader>
@@ -283,8 +283,8 @@ const EmailVerification = () => {
               {isVerified ? (
                 <div className="text-center space-y-4">
                   <div className="flex justify-center">
-                    <div className="h-16 w-16 rounded-full bg-green-100 flex items-center justify-center">
-                      <CheckCircle className="h-8 w-8 text-green-600" />
+                    <div className="h-16 w-16 rounded-full bg-accent flex items-center justify-center">
+                      <CheckCircle className="h-8 w-8 text-primary" aria-hidden="true" />
                     </div>
                   </div>
                   <p className="text-muted-foreground text-sm">
@@ -298,8 +298,8 @@ const EmailVerification = () => {
               ) : (
                 <div className="text-center space-y-4">
                   <div className="flex justify-center">
-                    <div className="h-16 w-16 rounded-full bg-blue-100 flex items-center justify-center">
-                      <Mail className="h-8 w-8 text-blue-600" />
+                    <div className="h-16 w-16 rounded-full bg-accent flex items-center justify-center">
+                      <Mail className="h-8 w-8 text-primary" aria-hidden="true" />
                     </div>
                   </div>
                   
@@ -322,16 +322,15 @@ const EmailVerification = () => {
                       onClick={handleResendVerification}
                       disabled={cooldown > 0}
                       loading={isResending}
+                      loadingText="Sending email…"
                       className="w-full h-11 bg-brand-gradient hover:bg-brand-gradient-hover text-primary-foreground font-medium"
                     >
-                      {isResending ? (
-                        "Sending..."
-                      ) : cooldown > 0 ? (
-                        `Resend in ${cooldown}s`
+                      {cooldown > 0 ? (
+                        <span className="tabular-nums">Resend in {cooldown}s</span>
                       ) : (
                         <>
-                          <Mail className="mr-2 h-4 w-4" />
-                          Resend Verification Email
+                          <Mail className="mr-2 h-4 w-4" aria-hidden="true" />
+                          Resend verification email
                         </>
                       )}
                     </Button>
@@ -341,8 +340,8 @@ const EmailVerification = () => {
                       onClick={handleRefreshStatus}
                       className="w-full h-11"
                     >
-                      <RefreshCw className="mr-2 h-4 w-4" />
-                      I've Verified, Check Status
+                      <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
+                      Check verification status
                     </Button>
                   </div>
                 </div>
@@ -351,10 +350,10 @@ const EmailVerification = () => {
               <div className="text-center pt-2">
                 <Link
                   to="/login"
-                  className="inline-flex items-center text-sm font-medium text-primary hover:text-primary/80"
+                  className="inline-flex min-h-[44px] items-center text-sm font-medium text-primary hover:text-primary/80"
                 >
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  Back to Login
+                  <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />
+                  Back to sign in
                 </Link>
               </div>
             </CardContent>

@@ -3,11 +3,18 @@ import { useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Palette, Users, Sparkles, Crown } from "lucide-react";
+import { Palette, Users, CheckCircle2 } from "lucide-react";
+
+/** One anatomy and one selected-state mark for both cards, so neither reads
+ *  as the "special" one. */
+const ROLE_OPTIONS = [
+  { value: "artist", label: "Artist", blurb: "Showcase & earn from your creativity", Icon: Palette },
+  { value: "client", label: "Client", blurb: "Find & hire talented artists", Icon: Users },
+] as const;
+
 export interface SignupFormData {
   name: string;
   email: string;
@@ -86,11 +93,11 @@ const SignupForm = ({
       <div className="space-y-3 sm:space-y-4">
         <div>
           <Label htmlFor="name" className="text-sm sm:text-base">Full name</Label>
-          <Input id="name" name="name" type="text" placeholder="John Doe" value={formData.name} onChange={handleChange} required className="mt-1 h-11 sm:h-10 text-base" disabled={loading} />
+          <Input id="name" name="name" type="text" autoComplete="name" placeholder="Jane Doe" value={formData.name} onChange={handleChange} required className="mt-1 h-11 sm:h-10 text-base" disabled={loading} />
         </div>
         <div>
           <Label htmlFor="email" className="text-sm sm:text-base">Email address</Label>
-          <Input id="email" name="email" type="email" placeholder="name@example.com" value={formData.email} onChange={handleChange} required className="mt-1 h-11 sm:h-10 text-base" disabled={loading} />
+          <Input id="email" name="email" type="email" autoComplete="email" placeholder="name@example.com" value={formData.email} onChange={handleChange} required className="mt-1 h-11 sm:h-10 text-base" disabled={loading} />
         </div>
         <div>
           <Label htmlFor="password" className="text-sm sm:text-base">Password</Label>
@@ -102,44 +109,40 @@ const SignupForm = ({
         </div>
         <div>
           <div className="mb-3">
-            <Label className="text-sm sm:text-base">I want to join as <span className="text-destructive">*</span></Label>
+            <span id="role-group-label" className="block text-sm sm:text-base font-semibold text-foreground">
+              I want to join as <span className="text-destructive" aria-hidden="true">*</span>
+              <span className="sr-only">(required)</span>
+            </span>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div onClick={() => !loading && handleRoleChange('artist')} className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all ${formData.role === 'artist' ? 'border-primary bg-primary/5 shadow-md' : 'border-muted hover:border-primary/50 hover:bg-muted/50'} ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}>
-              <div className="flex flex-col items-center text-center gap-2">
-                <div className={`p-2 rounded-full ${formData.role === 'artist' ? 'bg-primary/20' : 'bg-muted'}`}>
-                  <Palette className={`h-5 w-5 ${formData.role === 'artist' ? 'text-primary' : 'text-muted-foreground'}`} />
-                </div>
-                <span className="font-semibold">Artist</span>
-                <span className="text-xs text-muted-foreground">
-                  Showcase & earn from your creativity
-                </span>
-                {formData.role === 'artist' && <div className="absolute top-2 right-2">
-                    
-                  </div>}
-              </div>
-            </div>
-            
-            <div onClick={() => !loading && handleRoleChange('client')} className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all ${formData.role === 'client' ? 'border-primary bg-primary/5 shadow-md' : 'border-muted hover:border-primary/50 hover:bg-muted/50'} ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}>
-              <div className="flex flex-col items-center text-center gap-2">
-                <div className={`p-2 rounded-full ${formData.role === 'client' ? 'bg-primary/20' : 'bg-muted'}`}>
-                  <Users className={`h-5 w-5 ${formData.role === 'client' ? 'text-primary' : 'text-muted-foreground'}`} />
-                </div>
-                <span className="font-semibold">Client</span>
-                <span className="text-xs text-muted-foreground">
-                  Find & hire talented artists
-                </span>
-                {formData.role === 'client' && <div className="absolute top-2 right-2">
-                    <Sparkles className="h-4 w-4 text-yellow-500" />
-                  </div>}
-              </div>
-            </div>
+          <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-labelledby="role-group-label">
+            {ROLE_OPTIONS.map(({ value, label, blurb, Icon }) => {
+              const selected = formData.role === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  disabled={loading}
+                  onClick={() => handleRoleChange(value)}
+                  className={`relative p-4 rounded-xl border-2 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${selected ? 'border-primary bg-accent shadow-token-sm' : 'border-border hover:border-primary/50 hover:bg-accent/60'} ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                >
+                  <div className="flex flex-col items-center text-center gap-2">
+                    <div className={`p-2 rounded-full ${selected ? 'bg-primary/20' : 'bg-muted'}`}>
+                      <Icon className={`h-5 w-5 ${selected ? 'text-primary' : 'text-muted-foreground'}`} aria-hidden="true" />
+                    </div>
+                    <span className="font-semibold text-foreground">{label}</span>
+                    <span className="text-xs text-muted-foreground">{blurb}</span>
+                  </div>
+                  {selected ? (
+                    <CheckCircle2 className="absolute top-2 right-2 h-4 w-4 text-primary" aria-hidden="true" />
+                  ) : null}
+                </button>
+              );
+            })}
           </div>
-          
-          {/* Artist info hint */}
-          {formData.role === 'artist'}
         </div>
-        <div className="flex items-center space-x-2 py-1">
+        <div className="flex items-start gap-3 py-1">
           <Checkbox 
             id="terms" 
             checked={formData.acceptTerms} 
@@ -147,7 +150,7 @@ const SignupForm = ({
             required 
             disabled={loading}
           />
-          <Label htmlFor="terms" className="text-xs sm:text-sm font-medium leading-none cursor-pointer flex-1">
+          <Label htmlFor="terms" className="text-xs sm:text-sm font-normal leading-relaxed cursor-pointer flex-1">
             I accept the{" "}
             <Link to="/terms-of-service" className="text-primary hover:underline font-bold">
               Terms of Service
@@ -156,13 +159,13 @@ const SignupForm = ({
             <Link to="/privacy-policy" className="text-primary hover:underline font-bold">
               Privacy Policy
             </Link>
-            <span className="text-destructive"> *</span>
+            <span className="text-destructive" aria-hidden="true"> *</span>
           </Label>
         </div>
       </div>
 
-      <Button type="submit" className="w-full min-h-[44px] text-base font-medium" loading={loading}>
-        {loading ? "Creating account..." : "Create account"}
+      <Button type="submit" className="w-full min-h-[44px] text-base font-medium" loading={loading} loadingText="Creating account…">
+        Create account
       </Button>
     </form>;
 };

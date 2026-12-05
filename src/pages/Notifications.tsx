@@ -11,7 +11,8 @@ const Notifications = () => {
       <Navbar />
       
       <main className="flex-1 pt-24 pb-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto space-y-6">
+        <div className="mx-auto max-w-4xl space-y-6">
+          <h1 className="sr-only">Notifications</h1>
           {/* Breadcrumbs for easier navigation */}
           <Breadcrumb>
             <BreadcrumbList>
@@ -30,7 +31,7 @@ const Notifications = () => {
             </BreadcrumbList>
           </Breadcrumb>
 
-          <div className="bg-card/30 backdrop-blur-md rounded-3xl border border-muted/20 p-6 sm:p-8 shadow-xl">
+          <div className="rounded-2xl border border-border/60 bg-card/30 p-6 backdrop-blur-md shadow-token-lg sm:p-8">
             <NotificationCenter />
           </div>
         </div>

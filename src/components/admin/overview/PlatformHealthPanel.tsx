@@ -4,11 +4,11 @@ import { cn } from "@/lib/utils";
 
 export default function PlatformHealthPanel() {
   const { data, isLoading } = usePlatformHealth();
-  const dot = { operational: "bg-emerald-500", degraded: "bg-amber-500", down: "bg-rose-500" };
+  const dot = { operational: "bg-success", degraded: "bg-warning", down: "bg-destructive" };
   const label = { operational: "Operational", degraded: "Degraded", down: "Down" };
   const labelClass = {
     operational: "text-muted-foreground",
-    degraded: "text-amber-600 dark:text-amber-400",
+    degraded: "text-warning",
     down: "text-rose-600 dark:text-rose-400",
   };
 

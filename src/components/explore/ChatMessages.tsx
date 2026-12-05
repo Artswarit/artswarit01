@@ -27,7 +27,7 @@ function renderTextWithSimpleMarkdown(text: string) {
       parts.push(text.substring(lastIndex, match.index));
     }
     parts.push(
-      <a key={`${match[2]}-${match.index}`} href={match[2]} className="text-blue-700 underline hover:text-blue-900" target="_blank" rel="noopener noreferrer">
+      <a key={`${match[2]}-${match.index}`} href={match[2]} className="text-primary font-medium underline underline-offset-2 hover:text-primary/80" target="_blank" rel="noopener noreferrer">
         {match[1]}
       </a>
     );
@@ -63,14 +63,23 @@ function renderTextWithSimpleMarkdown(text: string) {
 }
 
 const ChatMessages: React.FC<ChatMessagesProps> = ({ messages }) => (
-  <div className="flex flex-col gap-3 px-2 py-2 overflow-y-auto max-h-60">
+  <div
+    role="log"
+    aria-label="Assistant conversation"
+    className="flex flex-col gap-3 px-2 py-2 overflow-y-auto max-h-60"
+  >
     {messages.map((msg, i) =>
       <MessageBubble
         key={i}
         message={{ id: String(i), content: "" }}
         isOwn={msg.sender === "user"}
+        animateIn={i === messages.length - 1}
       >
-        {renderTextWithSimpleMarkdown(msg.text)}
+        {/* The text arrives as children, so it carries the bubble's own
+            measure and line height rather than the browser default. */}
+        <p className="whitespace-pre-wrap break-words text-subhead font-normal leading-[1.47] max-w-[52ch]">
+          {renderTextWithSimpleMarkdown(msg.text)}
+        </p>
       </MessageBubble>
     )}
   </div>

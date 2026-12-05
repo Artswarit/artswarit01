@@ -95,13 +95,13 @@ export function FollowersList() {
   if (!user?.id) return null;
 
   return (
-    <Card className="border-none shadow-xl bg-background/50 backdrop-blur-xl rounded-[2.5rem] overflow-hidden">
+    <Card className="border-none bg-background/50 backdrop-blur-xl rounded-[2.5rem] overflow-hidden">
       <CardHeader className="pb-4">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
             <User className="h-5 w-5" />
           </div>
-          <CardTitle className="text-xl font-bold tracking-tight">Your Followers ({followers.length})</CardTitle>
+          <CardTitle className="text-xl font-bold tracking-tight">Your followers (<span className="tabular-nums">{followers.length}</span>)</CardTitle>
         </div>
       </CardHeader>
       <CardContent>
@@ -122,17 +122,31 @@ export function FollowersList() {
             <div className="p-4 rounded-full bg-muted/20">
               <User className="h-8 w-8 text-muted-foreground/30" />
             </div>
-            <p className="text-sm text-muted-foreground max-w-[200px]">
-              You don't have any followers yet. As clients follow you, they'll appear here.
-            </p>
+            <div className="max-w-xs space-y-1">
+              <p className="font-semibold text-foreground">No followers yet</p>
+              <p className="text-sm text-muted-foreground">
+                Clients follow you from your public profile, so sharing it is the quickest way to start.
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              className="rounded-xl"
+              onClick={() => navigate(`/artist/${user.id}`)}
+            >
+              View your public profile
+            </Button>
           </div>
         ) : (
           <div className="space-y-3 max-h-[500px] overflow-y-auto pr-2 no-scrollbar">
             {followers.map((follower) => (
               <div
                 key={follower.id}
-                className="group flex items-center justify-between gap-4 rounded-2xl border border-border/40 bg-white/40 dark:bg-card/40 p-4 transition-all duration-300 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 cursor-pointer"
-                onClick={() => navigate(follower.role === 'artist' ? `/artist/${follower.id}` : `/profile/${follower.id}`)}
+                // The row used to carry its own onClick while also containing a
+                // "View profile" button that navigated to the same place: a
+                // button nested in a clickable div, which is invalid
+                // interactive nesting and gave keyboard users no way in. The
+                // button is now the single control for the row.
+                className="group flex items-center justify-between gap-4 rounded-2xl border border-border/40 bg-card/40 p-4 transition-[border-color,box-shadow] duration-200 ease-apple hover:border-primary/30 hover:shadow-token-md"
               >
                 <div className="flex items-center gap-4 min-w-0">
                   <Avatar className="h-12 w-12 ring-2 ring-background shadow-md transition-transform group-hover:scale-105">
@@ -159,10 +173,10 @@ export function FollowersList() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="shrink-0 h-11 sm:h-9 px-5 sm:px-4 rounded-xl font-bold text-xs uppercase tracking-wider transition-all duration-300 hover:bg-primary hover:text-primary-foreground hover:border-primary min-h-[44px] sm:min-h-[36px]"
+                  className="shrink-0 h-11 sm:h-9 px-5 sm:px-4 rounded-xl font-bold text-xs uppercase tracking-wider transition-[background-color,border-color,color,fill,stroke] duration-300 hover:bg-primary hover:text-primary-foreground hover:border-primary min-h-[44px] sm:min-h-[36px]"
                   onClick={() => navigate(follower.role === 'artist' ? `/artist/${follower.id}` : `/profile/${follower.id}`)}
                 >
-                  View Profile
+                  View profile
                 </Button>
               </div>
             ))}

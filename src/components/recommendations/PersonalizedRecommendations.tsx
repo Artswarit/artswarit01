@@ -287,8 +287,8 @@ const PersonalizedRecommendations = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold flex items-center gap-2">
-            <Sparkles className="h-6 w-6 text-primary" />
-            Recommended For You
+            <Sparkles className="h-6 w-6 text-primary" aria-hidden="true" />
+            Recommended for you
           </h2>
           <p className="text-muted-foreground">
             Personalized content based on your preferences and activity
@@ -297,8 +297,8 @@ const PersonalizedRecommendations = () => {
         
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={refreshRecommendations}>
-            <RotateCcw className="h-4 w-4 mr-2" />
-            Refresh
+            <RotateCcw className="h-4 w-4 mr-2" aria-hidden="true" />
+            Refresh recommendations
           </Button>
         </div>
       </div>
@@ -351,18 +351,19 @@ const PersonalizedRecommendations = () => {
       {recommendations.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground">
-              No recommendations yet. Start following artists and liking artworks to get personalized suggestions!
-            </p>
+            <h3 className="text-lg font-bold text-foreground">No recommendations yet</h3>
+              <p className="text-sm text-muted-foreground mt-2 max-w-sm mx-auto">
+                Follow a few artists and like some artworks, and suggestions start appearing here.
+              </p>
             <Button asChild className="mt-4">
-              <Link to="/explore">Explore Artworks</Link>
+              <Link to="/explore">Explore artworks</Link>
             </Button>
           </CardContent>
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {recommendations.map((recommendation) => (
-            <Card key={recommendation.id} className="hover:shadow-md transition-shadow">
+            <Card key={recommendation.id} className="hover:shadow-token-md transition-shadow">
               <CardContent className="p-4">
                 <div className="flex gap-4">
                   <Link to={`/artwork/${recommendation.id}`}>
@@ -436,7 +437,7 @@ const PersonalizedRecommendations = () => {
       {/* Learning Info */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm">How Recommendations Work</CardTitle>
+          <CardTitle className="text-sm">How recommendations work</CardTitle>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground space-y-2">
           <p>Our system analyzes your preferences to suggest content you'll love:</p>

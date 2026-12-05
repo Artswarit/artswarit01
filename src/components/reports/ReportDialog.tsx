@@ -103,7 +103,7 @@ const ReportDialog = ({
       <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Flag className="h-5 w-5 text-red-500" />
+            <Flag className="h-5 w-5 text-destructive" />
             Report {contentType === 'artwork' ? 'Artwork' : 'User'}
           </DialogTitle>
           <DialogDescription>
@@ -156,8 +156,8 @@ const ReportDialog = ({
           </div>
 
           <div className="flex items-start gap-2 p-3 bg-amber-50 dark:bg-amber-950/20 rounded-lg shrink-0">
-            <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" />
-            <p className="text-xs text-amber-800 dark:text-amber-200">
+            <AlertTriangle className="h-4 w-4 text-warning mt-0.5 flex-shrink-0" />
+            <p className="text-xs text-warning">
               False reports may result in action against your account. Please only report genuine violations.
             </p>
           </div>

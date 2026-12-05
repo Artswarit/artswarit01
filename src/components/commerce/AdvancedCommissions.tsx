@@ -116,22 +116,22 @@ const AdvancedCommissions = () => {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'pending': return 'bg-yellow-100 text-yellow-800';
-      case 'accepted': return 'bg-blue-100 text-blue-800';
-      case 'in_progress': return 'bg-purple-100 text-purple-800';
-      case 'review': return 'bg-orange-100 text-orange-800';
-      case 'completed': return 'bg-green-100 text-green-800';
-      case 'cancelled': return 'bg-red-100 text-red-800';
+      case 'pending': return 'bg-warning-muted text-warning-text';
+      case 'accepted': return 'bg-info-muted text-info-text';
+      case 'in_progress': return 'bg-info-muted text-info-text';
+      case 'review': return 'bg-warning-muted text-warning-text';
+      case 'completed': return 'bg-success-muted text-success-text';
+      case 'cancelled': return 'bg-destructive/10 text-destructive';
       default: return 'bg-gray-100 text-gray-800';
     }
   };
 
   const getEscrowStatusColor = (status: string) => {
     switch (status) {
-      case 'pending': return 'bg-yellow-100 text-yellow-800';
-      case 'funded': return 'bg-green-100 text-green-800';
-      case 'released': return 'bg-blue-100 text-blue-800';
-      case 'disputed': return 'bg-red-100 text-red-800';
+      case 'pending': return 'bg-warning-muted text-warning-text';
+      case 'funded': return 'bg-success-muted text-success-text';
+      case 'released': return 'bg-info-muted text-info-text';
+      case 'disputed': return 'bg-destructive/10 text-destructive';
       default: return 'bg-gray-100 text-gray-800';
     }
   };
@@ -139,9 +139,9 @@ const AdvancedCommissions = () => {
   const getMilestoneStatusColor = (status: string) => {
     switch (status) {
       case 'pending': return 'bg-gray-100 text-gray-800';
-      case 'submitted': return 'bg-blue-100 text-blue-800';
-      case 'approved': return 'bg-green-100 text-green-800';
-      case 'revision_requested': return 'bg-orange-100 text-orange-800';
+      case 'submitted': return 'bg-info-muted text-info-text';
+      case 'approved': return 'bg-success-muted text-success-text';
+      case 'revision_requested': return 'bg-warning-muted text-warning-text';
       default: return 'bg-gray-100 text-gray-800';
     }
   };
@@ -323,7 +323,7 @@ const AdvancedCommissions = () => {
 
       {/* New Commission Form */}
       {showNewCommissionForm && (
-        <Card className="border-2 border-purple-200">
+        <Card className="border-2 border-primary/20">
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle>Create Commission Request</CardTitle>

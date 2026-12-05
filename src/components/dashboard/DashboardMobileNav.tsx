@@ -37,11 +37,14 @@ const DashboardMobileNav = ({
   // to reach it. Portalling escapes that subtree so the existing `fixed
   // bottom-0` rule finally does what it was written to do.
   return createPortal(
-    <nav className="fixed bottom-0 left-0 right-0 z-[100] sm:hidden pb-[env(safe-area-inset-bottom)]">
-      {/* Decorative background glassmorphism */}
-      <div className="absolute inset-0 bg-white/80 dark:bg-card/90 backdrop-blur-2xl border-t border-border/40 shadow-[0_-10px_40px_rgba(0,0,0,0.1)]" />
-      
-      <div className="relative flex items-center gap-1 overflow-x-auto no-scrollbar px-2 py-2 min-h-[72px]">
+    <nav
+      aria-label="Dashboard sections"
+      className="pb-safe fixed bottom-0 left-0 right-0 z-[100] sm:hidden"
+    >
+      {/* Surface — tokenised: no raw white, no hardcoded shadow. */}
+      <div className="pointer-events-none absolute inset-0 border-t border-border/60 bg-card/90 shadow-token-lg backdrop-blur-2xl" />
+
+      <div className="relative flex items-stretch gap-1 px-2 py-2">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.value;
@@ -50,36 +53,40 @@ const DashboardMobileNav = ({
           return (
             <button
               key={tab.value}
+              type="button"
               onClick={() => !isTabLocked && onTabChange(tab.value)}
               disabled={isTabLocked}
+              aria-current={isActive ? "page" : undefined}
+              title={isTabLocked ? "Finish your profile to unlock this section" : undefined}
               className={cn(
-                "relative flex min-w-max shrink-0 flex-col items-center justify-center gap-0.5 px-2.5 py-1.5 transition-all duration-200",
-                isActive ? "text-primary scale-110" : "text-muted-foreground/60",
-                isTabLocked && "opacity-30 grayscale cursor-not-allowed",
+                // Every tab is a full 44×44 target and an equal share of the bar,
+                // so nothing shifts and nothing needs horizontal scrolling.
+                "relative flex min-h-[44px] min-w-[44px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5",
+                "transition-colors duration-200 ease-apple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                isActive ? "text-primary" : "text-muted-foreground",
+                isTabLocked && "cursor-not-allowed opacity-40",
               )}
             >
               {isActive && (
-                <div className="absolute -top-3 w-8 h-1 bg-primary rounded-full animate-in fade-in slide-in-from-top-1" />
+                <span className="absolute -top-2 h-1 w-8 rounded-full bg-primary" />
               )}
-              
-              <div className={cn(
-                "p-1.5 sm:p-2 rounded-xl transition-all duration-300",
-                isActive && "bg-primary/10 shadow-inner"
-              )}>
-                <Icon className={cn("h-4 w-4 sm:h-5 sm:w-5", isActive ? "stroke-[2.5px]" : "stroke-[1.5px]")} />
-              </div>
-              
-              <span className={cn(
-                "text-[10px] font-medium leading-none whitespace-nowrap",
-                isActive ? "opacity-100" : "opacity-60"
-              )}>
+
+              <span
+                className={cn(
+                  "grid h-7 w-7 place-items-center rounded-lg transition-colors duration-200 ease-apple",
+                  isActive && "bg-primary/10",
+                )}
+              >
+                {/* One stroke weight across the set — a heavier active icon reads as a different icon. */}
+                <Icon className="size-icon-lg" />
+              </span>
+
+              <span className="whitespace-nowrap text-caption2 font-medium leading-none">
                 {tab.label}
               </span>
-              
+
               {isTabLocked && (
-                <div className="absolute top-2 right-1.5">
-                  <Lock className="h-2 w-2 text-muted-foreground" />
-                </div>
+                <Lock className="absolute right-1 top-1 size-icon-xs text-muted-foreground" />
               )}
             </button>
           );

@@ -1,4 +1,5 @@
 
+import { ThemeProvider } from "next-themes";
 import { RealtimeProvider } from "./providers/RealtimeProvider";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -17,6 +18,7 @@ import { CurrencyProvider } from "./contexts/CurrencyContext";
 import { TopLoadingBar } from "./components/TopLoadingBar";
 import LogoLoader from "./components/ui/LogoLoader";
 import IntroSplashGate from "./components/IntroSplashGate";
+import { useScrollbarAutoHide } from "./hooks/useScrollbarAutoHide";
 import Index from "./pages/Index";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -224,9 +226,17 @@ const AppRoutes = () => {
 };
 
 const App = () => {
+  // Fades the custom scrollbar thumb in while scrolling and out when idle.
+  useScrollbarAutoHide();
+
   return (
     <BrowserRouter>
       <ErrorBoundary>
+        {/* ModeToggle calls next-themes' useTheme(), but no ThemeProvider was
+            ever mounted, so setTheme() was a no-op and the toggle could not
+            change the theme. attribute="class" is what Tailwind's
+            darkMode: ["class"] config expects. */}
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
         <IntroSplashGate />
         <TopLoadingBar />
         <QueryClientProvider client={queryClient}>
@@ -242,6 +252,7 @@ const App = () => {
             </AuthProvider>
           </TooltipProvider>
         </QueryClientProvider>
+        </ThemeProvider>
       </ErrorBoundary>
     </BrowserRouter>
   );

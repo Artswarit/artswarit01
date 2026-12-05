@@ -14,7 +14,7 @@ interface CardProps {
 
 function Card({ title, value, hint, hintTone = "muted", accent = "bg-primary/15", loading }: CardProps) {
   const toneClass = {
-    pos: "text-emerald-600 dark:text-emerald-400",
+    pos: "text-success",
     neg: "text-rose-600 dark:text-rose-400",
     warn: "text-rose-600 dark:text-rose-400 font-semibold",
     muted: "text-muted-foreground",
@@ -32,7 +32,7 @@ function Card({ title, value, hint, hintTone = "muted", accent = "bg-primary/15"
         <div className="text-2xl sm:text-3xl font-semibold tracking-tight">{value}</div>
       )}
       {hint && (
-        <div className="text-[11px]">
+        <div className="text-caption2">
           <span className={cn("font-semibold", toneClass)}>{hint.split(" ")[0]}</span>{" "}
           <span className="text-muted-foreground">{hint.split(" ").slice(1).join(" ")}</span>
         </div>
@@ -61,15 +61,15 @@ export default function OverviewKpis() {
         value={k ? format(k.gmv.value) : "—"}
         hint={k ? `${fmtPct(k.gmv.delta)} vs last month` : undefined}
         hintTone={k && k.gmv.delta >= 0 ? "pos" : "neg"}
-        accent="bg-blue-500/15" />
+        accent="bg-info-muted" />
       <Card loading={loading} title="Escrow balance"
         value={k ? format(k.escrow.value) : "—"}
         hint="funded milestones"
-        accent="bg-amber-500/15" />
+        accent="bg-warning-muted" />
       <Card loading={loading} title="Active projects"
         value={k ? k.activeProjects.toLocaleString() : "—"}
         hint="in progress / pending"
-        accent="bg-emerald-500/15" />
+        accent="bg-success-muted" />
       <Card loading={loading} title="Active artists"
         value={k ? k.activeArtists.toLocaleString() : "—"}
         hint="active last 30 days"
@@ -81,16 +81,16 @@ export default function OverviewKpis() {
       <Card loading={loading} title="Pending withdrawals"
         value={k ? format(k.pendingWithdrawals.amount) : "—"}
         hint={k ? `${k.pendingWithdrawals.count} requests` : undefined}
-        accent="bg-orange-500/15" />
+        accent="bg-warning-muted" />
       <Card loading={loading} title="Pending disputes"
         value={k ? String(k.pendingDisputes.count) : "—"}
         hint={k && k.pendingDisputes.urgent > 0 ? `${k.pendingDisputes.urgent} urgent needs attention` : "no urgent items"}
         hintTone={k && k.pendingDisputes.urgent > 0 ? "warn" : "muted"}
-        accent="bg-rose-500/15" />
+        accent="bg-destructive/15" />
       <Card loading={loading} title="Portfolio reviews"
         value={k ? String(k.portfolioReviews) : "—"}
         hint="awaiting approval"
-        accent="bg-indigo-500/15" />
+        accent="bg-info-muted" />
       <Card loading={loading} title="Pro subscribers"
         value={k ? k.proSubscribers.toLocaleString() : "—"}
         hint="active subscriptions"
@@ -99,7 +99,7 @@ export default function OverviewKpis() {
         value={k ? `${k.uptime.toFixed(2)}%` : "—"}
         hint="uptime last 24h"
         hintTone="pos"
-        accent="bg-emerald-500/15" />
+        accent="bg-success-muted" />
     </div>
   );
 }

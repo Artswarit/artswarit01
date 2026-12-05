@@ -436,50 +436,50 @@ const ArtistTabs: React.FC<ArtistTabsProps> = ({
           <TabsList className="h-auto w-full items-stretch gap-0.5 rounded-2xl border border-border/60 bg-card/80 p-1 shadow-sm backdrop-blur-xl flex overflow-x-auto no-scrollbar">
             <TabsTrigger
               value="all"
-              className="relative flex shrink-0 md:flex-1 min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 sm:px-4 text-[12px] sm:text-[13px] font-medium whitespace-nowrap text-muted-foreground transition-all duration-200 hover:bg-muted/70 hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative flex shrink-0 md:flex-1 min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 sm:px-4 text-caption1 sm:text-footnote font-medium whitespace-nowrap text-muted-foreground transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-200 hover:bg-muted/70 hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Image size={14} className="shrink-0" />
               <span>Portfolio</span>
               {freeArt.length > 0 && (
-                <span className="ml-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-current/20 px-1 text-[9px] font-semibold opacity-80">
+                <span className="ml-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-current/20 px-1 text-caption2 font-semibold opacity-80">
                   {freeArt.length}
                 </span>
               )}
             </TabsTrigger>
             <TabsTrigger
               value="premium"
-              className="relative flex shrink-0 md:flex-1 min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 sm:px-4 text-[12px] sm:text-[13px] font-medium whitespace-nowrap text-muted-foreground transition-all duration-200 hover:bg-muted/70 hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative flex shrink-0 md:flex-1 min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 sm:px-4 text-caption1 sm:text-footnote font-medium whitespace-nowrap text-muted-foreground transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-200 hover:bg-muted/70 hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Crown size={14} className="shrink-0" />
               <span>Premium</span>
               {premiumArt.length > 0 && (
-                <span className="ml-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-current/20 px-1 text-[9px] font-semibold opacity-80">
+                <span className="ml-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-current/20 px-1 text-caption2 font-semibold opacity-80">
                   {premiumArt.length}
                 </span>
               )}
             </TabsTrigger>
             <TabsTrigger
               value="exclusive"
-              className="relative flex shrink-0 md:flex-1 min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 sm:px-4 text-[12px] sm:text-[13px] font-medium whitespace-nowrap text-muted-foreground transition-all duration-200 hover:bg-muted/70 hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative flex shrink-0 md:flex-1 min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 sm:px-4 text-caption1 sm:text-footnote font-medium whitespace-nowrap text-muted-foreground transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-200 hover:bg-muted/70 hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Layers size={14} className="shrink-0" />
               <span>Exclusive</span>
               {exclusiveArt.length > 0 && (
-                <span className="ml-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-current/20 px-1 text-[9px] font-semibold opacity-80">
+                <span className="ml-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-current/20 px-1 text-caption2 font-semibold opacity-80">
                   {exclusiveArt.length}
                 </span>
               )}
             </TabsTrigger>
             <TabsTrigger
               value="services"
-              className="relative flex shrink-0 md:flex-1 min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 sm:px-4 text-[12px] sm:text-[13px] font-medium whitespace-nowrap text-muted-foreground transition-all duration-200 hover:bg-muted/70 hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative flex shrink-0 md:flex-1 min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 sm:px-4 text-caption1 sm:text-footnote font-medium whitespace-nowrap text-muted-foreground transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-200 hover:bg-muted/70 hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Star size={14} className="shrink-0" />
               <span>Services</span>
             </TabsTrigger>
             <TabsTrigger
               value="about"
-              className="relative flex shrink-0 md:flex-1 min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 sm:px-4 text-[12px] sm:text-[13px] font-medium whitespace-nowrap text-muted-foreground transition-all duration-200 hover:bg-muted/70 hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative flex shrink-0 md:flex-1 min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 sm:px-4 text-caption1 sm:text-footnote font-medium whitespace-nowrap text-muted-foreground transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-200 hover:bg-muted/70 hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <User size={14} className="shrink-0" />
               <span>About</span>
@@ -534,7 +534,7 @@ const ArtistTabs: React.FC<ArtistTabsProps> = ({
                 })}
               </div>
               {hasMore && <div className="flex justify-center mt-2">
-                  <button onClick={() => setPage(page + 1)} className="bg-white/60 hover:bg-white/80 text-purple-700 px-5 py-2 rounded-lg shadow font-semibold">
+                  <button onClick={() => setPage(page + 1)} className="bg-muted hover:bg-muted/80 text-foreground px-6 py-2.5 rounded-lg font-semibold">
                     Load more
                   </button>
                 </div>}
@@ -545,8 +545,8 @@ const ArtistTabs: React.FC<ArtistTabsProps> = ({
 
           {/* Services Tab */}
           {tab === "services" && <div className="my-6 max-w-2xl mx-auto">
-              <h3 className="font-bold text-xl text-purple-900 mb-3 flex items-center gap-2">
-                <Mail className="text-purple-500" size={22} />
+              <h3 className="font-bold text-xl text-foreground mb-3 flex items-center gap-2">
+                <Mail className="text-primary" size={22} />
                 Services & Project Request
               </h3>
 
@@ -556,7 +556,7 @@ const ArtistTabs: React.FC<ArtistTabsProps> = ({
                   <div className="mt-4">
                     <Button
                       onClick={() => setRequestService({ title: "", price: 0 })}
-                      className="bg-violet-600 text-white hover:bg-violet-700 gap-2"
+                      className="gap-2"
                     >
                       <Mail size={16} /> Send a Project Request
                     </Button>
@@ -592,7 +592,7 @@ const ArtistTabs: React.FC<ArtistTabsProps> = ({
                             // field is in the viewer's display currency.
                             price: convert(service.starting_price),
                           })}
-                          className="w-full sm:w-auto bg-violet-600 text-white hover:bg-violet-700 gap-2 h-11"
+                          className="w-full sm:w-auto gap-2 h-11"
                         >
                           <Mail size={16} /> Request
                         </Button>
@@ -605,32 +605,32 @@ const ArtistTabs: React.FC<ArtistTabsProps> = ({
 
           {/* Expanded "About" tab details */}
           {tab === "about" && aboutDetails && <div className="my-8 px-2 max-w-xl mx-auto">
-              <h3 className="font-bold text-xl text-purple-900 mb-2">
+              <h3 className="font-bold text-xl text-foreground mb-2">
                 {aboutDetails.artist.name}
               </h3>
 
-              <div className="flex flex-col gap-2 mb-4 text-[15px]">
-                <div className="flex items-center gap-2 text-gray-600">
-                  <MapPin size={18} className="text-purple-400" />
+              <div className="flex flex-col gap-2 mb-4 text-subhead">
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <MapPin size={18} className="text-primary" />
                   <span>{aboutDetails.artist.location || "Location not specified"}</span>
                 </div>
-                {aboutDetails.artist.email && <div className="flex items-center gap-2 text-gray-600">
-                    <Mail size={18} className="text-blue-400" />
+                {aboutDetails.artist.email && <div className="flex items-center gap-2 text-muted-foreground">
+                    <Mail size={18} className="text-primary" />
                     <a href={`mailto:${aboutDetails.artist.email}`} className="hover:underline">
                       {aboutDetails.artist.email}
                     </a>
                   </div>}
-                {aboutDetails.artist.website && <div className="flex items-center gap-2 text-gray-600">
+                {aboutDetails.artist.website && <div className="flex items-center gap-2 text-muted-foreground">
                     <span className="font-semibold">Website:</span>
-                    <a href={aboutDetails.artist.website} className="text-blue-700 hover:underline" target="_blank" rel="noopener noreferrer">
+                    <a href={aboutDetails.artist.website} className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">
                       {aboutDetails.artist.website}
                     </a>
                   </div>}
               </div>
 
               <div className="mb-3">
-                <span className="font-semibold text-gray-700 mr-2">Bio:</span>
-                <span className="text-gray-800">{aboutDetails.artist.bio || "No bio available."}</span>
+                <span className="font-semibold text-foreground mr-2">Bio:</span>
+                <span className="text-muted-foreground">{aboutDetails.artist.bio || "No bio available."}</span>
               </div>
 
               {/* Compute stats from reviews prop */}
@@ -640,24 +640,24 @@ const ArtistTabs: React.FC<ArtistTabsProps> = ({
             return <>
                     <div className="flex flex-wrap gap-x-7 gap-y-1 mb-4">
                       <div>
-                        <span className="font-semibold text-gray-700">Projects Done: </span>
-                        <span className="text-purple-900 font-bold">{aboutDetails.projectsCount}</span>
+                        <span className="font-semibold text-foreground">Projects done: </span>
+                        <span className="font-bold tabular-nums">{aboutDetails.projectsCount}</span>
                       </div>
                       {avgRating > 0 && <div className="flex items-center gap-1">
-                          <span className="font-semibold text-gray-700">Avg. Rating:</span>
-                          <span className="text-yellow-600 font-bold">{avgRating.toFixed(1)}</span>
+                          <span className="font-semibold text-foreground">Avg. rating:</span>
+                          <span className="font-bold tabular-nums">{avgRating.toFixed(1)}</span>
                           <Star className="text-yellow-400 fill-yellow-400" size={20} />
                         </div>}
                       <div>
-                        <span className="font-semibold text-gray-700">Reviews:</span>
-                        <span className="ml-1 font-bold">{reviewCount}</span>
+                        <span className="font-semibold text-foreground">Reviews:</span>
+                        <span className="ml-1 font-bold tabular-nums">{reviewCount}</span>
                       </div>
                     </div>
 
                     <hr className="my-4" />
 
                     <div className="mb-5">
-                      <h4 className="font-semibold text-lg mb-3 text-foreground">Client Reviews</h4>
+                      <h4 className="font-semibold text-lg mb-3 text-foreground">Client reviews</h4>
 
                       {/* Rating summary + distribution */}
                       {reviewCount > 0 && (
@@ -675,7 +675,7 @@ const ArtistTabs: React.FC<ArtistTabsProps> = ({
                                 />
                               ))}
                             </div>
-                            <span className="mt-1 text-[11px] text-muted-foreground">
+                            <span className="mt-1 text-caption2 text-muted-foreground">
                               {reviewCount} {reviewCount === 1 ? "review" : "reviews"}
                             </span>
                           </div>
@@ -685,14 +685,14 @@ const ArtistTabs: React.FC<ArtistTabsProps> = ({
                               const pct = reviewCount ? (count / reviewCount) * 100 : 0;
                               return (
                                 <div key={star} className="flex items-center gap-2">
-                                  <span className="w-3 text-[11px] tabular-nums text-muted-foreground">{star}</span>
+                                  <span className="w-3 text-caption2 tabular-nums text-muted-foreground">{star}</span>
                                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                                     <div
-                                      className="h-full rounded-full bg-amber-400 transition-all duration-500"
+                                      className="h-full rounded-full bg-pro-from transition-[width] duration-500 ease-apple"
                                       style={{ width: `${pct}%` }}
                                     />
                                   </div>
-                                  <span className="w-6 text-right text-[11px] tabular-nums text-muted-foreground">{count}</span>
+                                  <span className="w-6 text-right text-caption2 tabular-nums text-muted-foreground">{count}</span>
                                 </div>
                               );
                             })}
@@ -728,7 +728,7 @@ const ArtistTabs: React.FC<ArtistTabsProps> = ({
         <DialogContent
           className="p-0 gap-0 border-0 sm:border bg-background w-screen h-[100dvh] max-w-none rounded-none sm:w-full sm:max-w-3xl sm:h-auto sm:max-h-[90vh] sm:rounded-2xl overflow-hidden flex flex-col"
         >
-          <DialogHeader className="px-5 sm:px-6 py-4 border-b border-border/60 bg-background/95 backdrop-blur sticky top-0 z-10">
+ <DialogHeader className="px-5 sm:px-6 py-4 liquid-glass backdrop-blur sticky top-0 z-10">
             <div className="flex items-center justify-between gap-3">
               <DialogTitle className="text-base sm:text-lg font-bold flex items-center gap-2">
                 <Mail className="text-primary" size={18} />

@@ -71,15 +71,19 @@ export const FormField: React.FC<FormFieldProps> = ({
         </Label>
       ) : null}
       {control}
-      {error ? (
-        <p id={errorId} className="text-xs font-medium text-destructive">
-          {error}
-        </p>
-      ) : hint ? (
-        <p id={hintId} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
+      {/* Reserved message row: the box keeps its height whether or not a hint
+          or error is showing, so validation feedback never shifts the layout. */}
+      <div className="min-h-[1.125rem]" aria-live="polite">
+        {error ? (
+          <p id={errorId} className="text-xs font-medium leading-[1.125rem] text-destructive">
+            {error}
+          </p>
+        ) : hint ? (
+          <p id={hintId} className="text-xs leading-[1.125rem] text-muted-foreground">
+            {hint}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 };

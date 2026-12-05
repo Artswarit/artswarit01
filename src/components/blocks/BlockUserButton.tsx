@@ -134,7 +134,7 @@ const BlockUserButton = ({
               className={!isBlocked ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90' : ''}
             >
               {processing && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-              {isBlocked ? 'Unblock' : 'Block User'}
+              {isBlocked ? `Unblock ${userName || 'this user'}` : `Block ${userName || 'this user'}`}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

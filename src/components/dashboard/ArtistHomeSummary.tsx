@@ -124,7 +124,7 @@ const ArtistHomeSummary = ({ isLoading, onNavigate }: ArtistHomeSummaryProps) =>
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-700">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatTile
-          label="Total Earnings"
+          label="Total earnings"
           value={formatPrice(totalEarnings, userCurrency)}
           hint="Lifetime revenue"
           icon={Wallet}
@@ -133,7 +133,7 @@ const ArtistHomeSummary = ({ isLoading, onNavigate }: ArtistHomeSummaryProps) =>
           actionLabel="View earnings breakdown"
         />
         <StatTile
-          label="Pending Payouts"
+          label="Pending payouts"
           value={formatPrice(pendingEarnings, userCurrency)}
           hint="Processing"
           icon={Clock3}
@@ -142,16 +142,16 @@ const ArtistHomeSummary = ({ isLoading, onNavigate }: ArtistHomeSummaryProps) =>
           actionLabel="View pending payouts"
         />
         <StatTile
-          label="Active Projects"
+          label="Active projects"
           value={activeProjectCount}
-          hint={activeProjectCount === 1 ? "In progress" : "In progress"}
+          hint="In progress"
           icon={Briefcase}
           tone="primary"
           onClick={() => onNavigate('projects')}
           actionLabel="View active projects"
         />
         <StatTile
-          label="Unread Messages"
+          label="Unread messages"
           value={unreadCount}
           hint={unreadCount > 0 ? "Needs a reply" : "All caught up"}
           icon={MessageSquare}
@@ -163,13 +163,13 @@ const ArtistHomeSummary = ({ isLoading, onNavigate }: ArtistHomeSummaryProps) =>
 
       <div className="space-y-4">
         <SectionHeading
-          title="Active Work"
+          title="Active work"
           description="Projects currently in progress that need your attention."
           size="sm"
           actions={
             activeProjectCount > 0 ? (
               <Button variant="ghost" size="sm" onClick={() => onNavigate('projects')} className="font-semibold text-primary hover:bg-primary/5 rounded-xl">
-                View All <ArrowRight className="h-3.5 w-3.5 ml-1" />
+                View all projects <ArrowRight className="h-3.5 w-3.5 ml-1" />
               </Button>
             ) : undefined
           }
@@ -184,6 +184,10 @@ const ArtistHomeSummary = ({ isLoading, onNavigate }: ArtistHomeSummaryProps) =>
               <p className="font-semibold">No active projects right now</p>
               <p className="text-sm text-muted-foreground">New client projects will show up here once accepted.</p>
             </div>
+            {/* Tip 19: an empty state ends on the next step, not on a dead end. */}
+            <Button variant="outline" className="rounded-xl" onClick={() => onNavigate('projects')}>
+              Review project requests
+            </Button>
           </div>
         ) : (
           <div className="grid gap-3 sm:gap-4">
@@ -191,7 +195,7 @@ const ArtistHomeSummary = ({ isLoading, onNavigate }: ArtistHomeSummaryProps) =>
               <button
                 key={project.id}
                 onClick={() => onNavigate('projects')}
-                className="group text-left p-4 sm:p-5 rounded-2xl border border-border/60 bg-card hover:border-primary/40 hover:shadow-token-sm transition-all duration-300 ease-apple"
+                className="group text-left p-4 sm:p-5 rounded-2xl border border-border/60 bg-card hover:border-primary/40 hover:shadow-token-sm transition-[box-shadow,background-color,border-color,color,fill,stroke] duration-300 ease-apple"
               >
                 <div className="flex items-center justify-between gap-4">
                   <div className="min-w-0 flex-1">
@@ -201,7 +205,7 @@ const ArtistHomeSummary = ({ isLoading, onNavigate }: ArtistHomeSummaryProps) =>
                         <span>Due {formatDate(new Date(project.deadline), 'MMM d, yyyy')}</span>
                       )}
                       {(project.amount_usd ?? project.budget) != null && (
-                        <span>
+                        <span className="tabular-nums">
                           {project.amount_usd != null
                             ? formatPrice(Number(project.amount_usd), 'USD')
                             : formatPrice(Number(project.budget), project.currency || 'USD')}
@@ -209,7 +213,7 @@ const ArtistHomeSummary = ({ isLoading, onNavigate }: ArtistHomeSummaryProps) =>
                       )}
                     </div>
                   </div>
-                  <span className="text-sm font-semibold text-primary shrink-0">{project.progress ?? 0}%</span>
+                  <span className="text-sm font-semibold text-primary shrink-0 tabular-nums">{project.progress ?? 0}%</span>
                 </div>
                 <Progress value={project.progress ?? 0} className="h-1.5 mt-3 rounded-full bg-muted/30" />
               </button>

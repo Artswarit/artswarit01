@@ -3,6 +3,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Users, BadgeCheck } from "lucide-react";
+import { imageOrDefault, onImageError } from "@/lib/default-images";
 
 interface FeaturedArtistCardProps {
   id: string;
@@ -23,56 +24,72 @@ const FeaturedArtistCard = ({
   bio = "",
   verified = false,
 }: FeaturedArtistCardProps) => {
+  const src = imageOrDefault(imageUrl, "artwork");
   return (
-    <Link to={`/artist/${id}`} className="block h-full group">
-      <Card className="relative h-full overflow-hidden rounded-2xl sm:rounded-[2rem] border border-muted/20 bg-card shadow-lg hover:shadow-2xl transition-all duration-500 isolate">
-        <div className="relative aspect-[4/5] sm:aspect-square overflow-hidden [transform:translateZ(0)]">
+    <Link to={`/artist/${id}`} className="group block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+      {/* The image takes the whole card and the identity block is the only
+          thing below it, instead of the picture stopping at a square and
+          leaving a tall white slab underneath. min-h gives the column a
+          definite height so `flex-1` on the image has something to fill. */}
+      <Card className="relative flex h-full min-h-[28rem] flex-col overflow-hidden rounded-2xl border border-muted/20 bg-card shadow-token-sm transition-shadow duration-200 ease-apple hover:shadow-token-md isolate sm:min-h-[34rem]">
+        <div className="relative min-h-0 flex-1 overflow-hidden bg-muted [transform:translateZ(0)]">
+          {/* The picture fills the frame edge to edge. A blurred copy still
+              sits behind it so that an image too small to cover, or one that
+              fails to decode, leaves colour rather than a grey rectangle. */}
           <img
-            src={imageUrl}
-            alt={name}
-            className="object-cover w-full h-full transition-transform duration-1000 group-hover:scale-110"
+            src={src}
+            alt=""
+            aria-hidden="true"
+            onError={onImageError("artwork")}
+            className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl saturate-150"
             loading="lazy"
           />
-          {/* Enhanced overlay gradient */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent opacity-60 sm:opacity-40 group-hover:opacity-80 transition-opacity duration-500" />
-          
+          <img
+            src={src}
+            alt={name}
+            onError={onImageError("artwork")}
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-apple group-hover:scale-[1.03]"
+            loading="lazy"
+          />
+          {/* Reads the lower third only, where the chip sits. A full-height
+              wash would grey down the middle of the artwork. */}
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent" />
+
           {/* Verified Badge — only shown for accounts the platform has explicitly verified */}
           {verified && (
              <div className="absolute top-4 right-4 z-10">
-               <div className="px-3 py-1.5 bg-primary/90 backdrop-blur-md rounded-full flex items-center gap-1.5 shadow-lg border border-primary/40">
-                <BadgeCheck className="w-3.5 h-3.5 text-white" />
-                <span className="text-[10px] font-bold uppercase tracking-tighter text-white">Verified</span>
+               <div className="liquid-glass-dark px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                <BadgeCheck className="w-3.5 h-3.5 text-white" aria-hidden="true" />
+                <span className="text-caption2 font-semibold uppercase tracking-[0.08em] text-white">Verified</span>
               </div>
              </div>
           )}
 
           {/* Social Proof Overlay (Mobile specialized) */}
-          <div className="absolute bottom-4 left-4 right-4 z-10 flex flex-col gap-1">
-              <div className="flex items-center gap-1.5 text-white/90">
-                <Users className="w-3.5 h-3.5" />
-                <span className="text-[11px] font-bold tracking-tight">{followers.toLocaleString()} Followers</span>
+          <div className="absolute bottom-4 left-4 right-4 z-10 flex">
+              <div className="liquid-glass-dark inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-white">
+                <Users className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="text-caption2 font-semibold">{followers.toLocaleString()} followers</span>
               </div>
           </div>
         </div>
 
-        <CardContent className="p-4 sm:p-6 bg-white dark:bg-card">
-          <div className="space-y-1">
-            <h3 className="font-semibold text-lg sm:text-xl text-foreground tracking-tight line-clamp-1 group-hover:text-primary transition-colors">
-              {name}
-            </h3>
-            <p className="text-xs sm:text-sm font-medium text-muted-foreground uppercase tracking-wide flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary/40" />
-              {category}
-            </p>
-          </div>
-          
+        {/* Identity strip only — fixed, compact, and never growing into the
+            picture's space. The bio is one line here; the full version is on
+            the profile this card links to. */}
+        <CardContent className="shrink-0 bg-card p-3 sm:p-4">
+          <h3 className="line-clamp-1 text-headline text-foreground transition-colors group-hover:text-primary">
+            {name}
+          </h3>
+          <p className="mt-0.5 flex items-center gap-2 text-caption1 font-medium uppercase tracking-[0.08em] text-muted-foreground">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-primary/40" />
+            {category}
+          </p>
           {bio && (
-            <p className="text-xs sm:text-sm mt-3 line-clamp-2 text-muted-foreground leading-relaxed font-medium italic opacity-80">
-              "{bio}"
+            <p className="mt-1.5 line-clamp-1 max-w-[68ch] text-footnote leading-[1.5] text-muted-foreground">
+              &ldquo;{bio}&rdquo;
             </p>
           )}
-
-
         </CardContent>
       </Card>
     </Link>

@@ -5,7 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { FormField } from '@/components/shared';
 import { Mail, CheckCircle } from 'lucide-react';
 
 const ChangeEmailForm = () => {
@@ -15,47 +15,42 @@ const ChangeEmailForm = () => {
   const [confirmEmail, setConfirmEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
+  // Field-level messages so the reason sits beside the box that caused it.
+  const [newEmailError, setNewEmailError] = useState<string | undefined>();
+  const [confirmEmailError, setConfirmEmailError] = useState<string | undefined>();
 
   const handleSubmit = async (e: React.FormEvent) => {
     // Prevent default form submission - fixes mobile refresh issue
     e.preventDefault();
     e.stopPropagation();
 
-    if (!newEmail || !confirmEmail) {
-      toast({
-        title: "Missing email",
-        description: "Please enter your new email address.",
-        variant: "destructive",
-      });
-      return;
-    }
+    setNewEmailError(undefined);
+    setConfirmEmailError(undefined);
 
-    if (newEmail !== confirmEmail) {
-      toast({
-        title: "Emails don't match",
-        description: "Please make sure both email fields match.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (newEmail === user?.email) {
-      toast({
-        title: "Same email",
-        description: "The new email is the same as your current email.",
-        variant: "destructive",
-      });
+    if (!newEmail) {
+      setNewEmailError("Enter the address you want to move to.");
       return;
     }
 
     // Basic format validation
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailPattern.test(newEmail)) {
-      toast({
-        title: "Invalid email format",
-        description: "Please enter a valid email address.",
-        variant: "destructive",
-      });
+      setNewEmailError("That doesn't look like an email address.");
+      return;
+    }
+
+    if (newEmail === user?.email) {
+      setNewEmailError("This is already your current email address.");
+      return;
+    }
+
+    if (!confirmEmail) {
+      setConfirmEmailError("Retype the new address to confirm it.");
+      return;
+    }
+
+    if (newEmail !== confirmEmail) {
+      setConfirmEmailError("This doesn't match the address above. Retype it.");
       return;
     }
 
@@ -69,11 +64,7 @@ const ChangeEmailForm = () => {
         .eq('email', newEmail)
         .limit(1);
       if (existing && existing.length > 0) {
-        toast({
-          title: "Email already in use",
-          description: "Please use a different email address.",
-          variant: "destructive",
-        });
+        setNewEmailError("That address is already used by another account.");
         setLoading(false);
         return;
       }
@@ -105,11 +96,9 @@ const ChangeEmailForm = () => {
       });
     } catch (err: any) {
       console.error('Error updating email:', err);
-      toast({
-        title: "Failed to update email",
-        description: err.message || "Please try again later.",
-        variant: "destructive",
-      });
+      setNewEmailError(
+        err.message || "We couldn't start the change. Please try again in a moment.",
+      );
     } finally {
       setLoading(false);
     }
@@ -120,12 +109,12 @@ const ChangeEmailForm = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <CheckCircle className="h-5 w-5 text-green-500" />
-            Verification Email Sent
+            <CheckCircle className="h-5 w-5 text-primary" aria-hidden />
+            Verification email sent
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground text-pretty">
             We've sent a confirmation link to <strong>{newEmail}</strong>.
             Please click the link in that email to complete the change.
           </p>
@@ -134,13 +123,14 @@ const ChangeEmailForm = () => {
           </p>
           <Button
             variant="outline"
+            className="min-h-[44px]"
             onClick={() => {
               setEmailSent(false);
               setNewEmail('');
               setConfirmEmail('');
             }}
           >
-            Change to a different email
+            Use a different email address
           </Button>
         </CardContent>
       </Card>
@@ -151,46 +141,61 @@ const ChangeEmailForm = () => {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Mail className="h-5 w-5" />
-          Change Email Address
+          <Mail className="h-5 w-5" aria-hidden />
+          Change email address
         </CardTitle>
         <CardDescription>
           Update your account email address. A verification link will be sent to your new email.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          {/* Not a field, so it gets a plain term/value pair, not a <Label>. */}
           <div>
-            <Label className="text-xs text-muted-foreground">Current Email</Label>
-            <p className="text-sm font-medium">{user?.email}</p>
+            <p className="text-xs text-muted-foreground">Current email</p>
+            <p className="text-sm font-medium text-foreground">{user?.email}</p>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="new-email">New Email Address</Label>
+          <FormField id="new-email" label="New email address" error={newEmailError}>
             <Input
-              id="new-email"
               type="email"
+              autoComplete="email"
               value={newEmail}
-              onChange={(e) => setNewEmail(e.target.value)}
-              placeholder="Enter your new email"
+              onChange={(e) => {
+                setNewEmail(e.target.value);
+                if (newEmailError) setNewEmailError(undefined);
+              }}
+              placeholder="name@example.com"
               disabled={loading}
             />
-          </div>
+          </FormField>
 
-          <div className="space-y-2">
-            <Label htmlFor="confirm-email">Confirm New Email</Label>
+          <FormField
+            id="confirm-email"
+            label="Confirm new email address"
+            error={confirmEmailError}
+          >
             <Input
-              id="confirm-email"
               type="email"
+              autoComplete="email"
               value={confirmEmail}
-              onChange={(e) => setConfirmEmail(e.target.value)}
-              placeholder="Confirm your new email"
+              onChange={(e) => {
+                setConfirmEmail(e.target.value);
+                if (confirmEmailError) setConfirmEmailError(undefined);
+              }}
+              placeholder="name@example.com"
               disabled={loading}
             />
-          </div>
+          </FormField>
 
-          <Button type="submit" disabled={!newEmail || !confirmEmail} loading={loading}>
-            Send Verification Email
+          <Button
+            type="submit"
+            className="min-h-[44px]"
+            disabled={!newEmail || !confirmEmail}
+            loading={loading}
+            loadingText="Sending email…"
+          >
+            Send verification email
           </Button>
         </form>
       </CardContent>

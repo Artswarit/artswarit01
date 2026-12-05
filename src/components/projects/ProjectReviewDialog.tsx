@@ -34,14 +34,21 @@ export function ProjectReviewDialog({
   onSuccess
 }: ProjectReviewDialogProps) {
   const { user } = useAuth();
-  const [rating, setRating] = useState(5);
+  // Nothing is preselected: the right rating depends entirely on the person,
+  // and a preselected 5 would be accepted unseen and published as theirs.
+  const [rating, setRating] = useState(0);
   const [reviewText, setReviewText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [hoveredRating, setHoveredRating] = useState(0);
+  const [published, setPublished] = useState(false);
 
   const handleSubmit = async () => {
     if (!user) return;
-    
+    if (rating === 0) {
+      toast.error('Pick a rating from 1 to 5 stars first');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const { error } = await supabase
@@ -56,9 +63,8 @@ export function ProjectReviewDialog({
 
       if (error) throw error;
 
-      toast.success('Thank you for your feedback! Your review has been published.');
+      setPublished(true);
       onSuccess?.();
-      onOpenChange(false);
     } catch (err: any) {
       console.error('Error submitting review:', err);
       toast.error(err.message || 'Failed to submit review');
@@ -67,14 +73,37 @@ export function ProjectReviewDialog({
     }
   };
 
+  if (published) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="sm:max-w-md rounded-[2rem] p-8 border-none shadow-2xl">
+          <DialogHeader className="text-center space-y-4">
+            <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-2">
+              <Star className="w-8 h-8 text-primary fill-primary" />
+            </div>
+            <DialogTitle className="text-2xl font-black tracking-tight">Review published</DialogTitle>
+            <DialogDescription className="text-base text-muted-foreground">
+              Your {rating}-star review of “{projectName}” is now on the artist's profile. The project is complete and the final payment has been released.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button className="w-full h-14 rounded-2xl font-bold" onClick={() => onOpenChange(false)}>
+              Back to my projects
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md rounded-[2rem] p-8 border-none shadow-2xl animate-in zoom-in-95 duration-300">
         <DialogHeader className="text-center space-y-4">
           <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-2">
-            <Star className="w-8 h-8 text-primary fill-primary animate-pulse" />
+            <Star className="w-8 h-8 text-primary fill-primary" />
           </div>
-          <DialogTitle className="text-2xl font-black tracking-tight">Project Completed!</DialogTitle>
+          <DialogTitle className="text-2xl font-black tracking-tight">Project complete</DialogTitle>
           <DialogDescription className="text-base text-muted-foreground">
             How was your experience working with the artist on <span className="font-bold text-foreground">"{projectName}"</span>?
           </DialogDescription>
@@ -82,7 +111,7 @@ export function ProjectReviewDialog({
 
         <div className="py-8 space-y-8">
           <div className="flex flex-col items-center gap-4">
-            <Label id="project-review-rating-label" className="text-xs font-black uppercase tracking-widest text-muted-foreground/60">Your Rating</Label>
+            <Label id="project-review-rating-label" className="text-xs font-black uppercase tracking-widest text-muted-foreground/60">Your rating *</Label>
             <div className="flex gap-2" role="radiogroup" aria-labelledby="project-review-rating-label">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
@@ -103,13 +132,13 @@ export function ProjectReviewDialog({
                 </button>
               ))}
             </div>
-            <p className="text-sm font-bold text-primary">
-              {['Poor', 'Fair', 'Good', 'Amazing', 'Outstanding!'][rating - 1]}
+            <p className="text-sm font-bold text-primary min-h-[20px]">
+              {rating === 0 ? 'Pick a rating' : ['Poor', 'Fair', 'Good', 'Amazing', 'Outstanding'][rating - 1]}
             </p>
           </div>
 
           <div className="space-y-3">
-            <Label htmlFor="project-review-text" className="text-xs font-black uppercase tracking-widest text-muted-foreground/60 ml-2">Tell us more (Optional)</Label>
+            <Label htmlFor="project-review-text" className="text-xs font-black uppercase tracking-widest text-muted-foreground/60 ml-2">Tell us more (optional)</Label>
             <Textarea
               id="project-review-text"
               placeholder="The artist was very professional and delivered on time..."
@@ -123,10 +152,12 @@ export function ProjectReviewDialog({
         <DialogFooter>
           <Button
             onClick={handleSubmit}
-            disabled={submitting}
-            className="w-full h-14 rounded-2xl font-black uppercase tracking-widest text-sm shadow-xl shadow-primary/20 transition-all hover:scale-[1.02] active:scale-95"
+            disabled={submitting || rating === 0}
+            loading={submitting}
+            loadingText="Publishing…"
+            className="w-full h-14 rounded-2xl font-bold text-base shadow-xl shadow-primary/20 transition-[transform] active:scale-95"
           >
-            {submitting ? 'Submitting...' : 'Complete & Publish Review'}
+            Publish review
           </Button>
         </DialogFooter>
       </DialogContent>

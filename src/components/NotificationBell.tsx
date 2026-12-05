@@ -119,22 +119,25 @@ const NotificationBell = () => {
   return (
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'} className="relative h-9 w-9 p-0 hover:bg-primary/5 rounded-xl transition-all">
+        <Button variant="ghost" size="sm" aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'} className="relative h-11 w-11 p-0 hover:bg-primary/5 rounded-xl transition-[transform,background-color,border-color,color] duration-200 ease-[var(--ease-apple)]">
           <Bell className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center bg-destructive text-destructive-foreground text-[10px] font-black rounded-full border-2 border-background animate-in zoom-in duration-300">
+            <span aria-hidden="true" className="absolute top-0.5 right-0.5 h-5 min-w-[20px] px-1 flex items-center justify-center bg-destructive text-destructive-foreground text-caption2 font-semibold tabular-nums rounded-full border-2 border-background animate-in zoom-in duration-200 ease-[var(--ease-apple)]">
               {unreadCount > 9 ? '9+' : unreadCount}
             </span>
           )}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        className="w-80 max-h-96 overflow-y-auto z-50 bg-popover/95 backdrop-blur-xl border border-muted/20 shadow-2xl rounded-2xl p-0 overflow-hidden"
+        /* Capped in both directions: w-80 overflowed a small phone, and with
+           no max-height a busy inbox ran the panel the full length of the
+           page. It is a menu, so it stays the size of its corner. */
+        className="liquid-glass z-50 w-[min(22rem,calc(100vw-1.5rem))] max-h-[70dvh] overflow-y-auto scrollbar-hide rounded-2xl p-0"
         align="end"
         forceMount
       >
         <div className="flex items-center justify-between px-4 py-3 border-b border-muted/10 bg-muted/5">
-          <span className="font-black text-xs uppercase tracking-widest text-muted-foreground/60">Notifications</span>
+          <span className="text-sm font-semibold text-foreground">Notifications</span>
           {unreadCount > 0 && (
             <Button
               type="button"
@@ -144,18 +147,24 @@ const NotificationBell = () => {
                 e.stopPropagation();
                 markAllAsRead();
               }}
-              className="h-8 px-2 text-[10px] font-bold text-primary hover:text-primary/80 uppercase tracking-wider"
+              className="h-9 px-4 text-xs font-medium text-primary hover:text-primary/80"
             >
-              Mark all read
+              Mark all as read
             </Button>
           )}
         </div>
 
         <div className="max-h-[320px] overflow-y-auto">
           {notifications.length === 0 ? (
-            <div className="px-4 py-12 text-center text-muted-foreground">
-              <Bell className="h-8 w-8 mx-auto mb-3 opacity-20" />
-              <p className="text-xs font-bold">No notifications yet</p>
+            <div className="px-6 py-12 text-center" role="status">
+              <Bell className="h-8 w-8 mx-auto mb-4 text-muted-foreground" aria-hidden="true" />
+              <p className="text-sm font-semibold text-foreground leading-[1.4]">No notifications yet</p>
+              <p className="mt-2 text-xs leading-[1.5] text-muted-foreground">
+                Updates about projects, messages and activity land here.
+              </p>
+              <Button asChild variant="outline" className="mt-5 h-11 rounded-full px-5" onClick={() => setIsOpen(false)}>
+                <Link to="/notifications">See all notifications</Link>
+              </Button>
             </div>
           ) : (
             notifications.map((notification) => {
@@ -166,9 +175,9 @@ const NotificationBell = () => {
                   key={notification.id}
                   asChild
                   className={cn(
-                    "px-4 py-3.5 cursor-pointer focus:bg-primary/5 border-l-4 transition-all",
-                    !notification.is_read 
-                      ? (isAlert ? 'bg-red-500/5 border-red-500' : 'bg-primary/5 border-primary') 
+                    "px-4 py-3.5 cursor-pointer focus:bg-primary/5 border-l-4 transition-colors duration-200 ease-[var(--ease-apple)]",
+                    !notification.is_read
+                      ? (isAlert ? 'bg-destructive/5 border-destructive' : 'bg-primary/5 border-primary')
                       : 'border-transparent'
                   )}
                 >
@@ -185,18 +194,18 @@ const NotificationBell = () => {
                     <div className="flex items-start gap-3">
                       <div className="flex-1 min-w-0">
                         <p className={cn(
-                          "font-bold text-sm leading-tight mb-1",
-                          isAlert ? 'text-red-700' : 'text-foreground'
+                          "font-semibold text-sm leading-[1.4] mb-1",
+                          isAlert ? 'text-destructive' : 'text-foreground'
                         )}>
                           {notification.title}
                         </p>
                         <p className={cn(
-                          "text-xs line-clamp-2 leading-relaxed opacity-80",
-                          isAlert ? 'text-red-600 font-medium' : 'text-muted-foreground'
+                          "text-xs font-normal line-clamp-2 leading-[1.5]",
+                          isAlert ? 'text-destructive' : 'text-muted-foreground'
                         )}>
                           {notification.message}
                         </p>
-                        <p className="text-[10px] mt-2 font-bold text-muted-foreground/40">
+                        <p className="text-caption2 leading-[1.4] mt-2 text-muted-foreground">
                           {formatDistanceToNow(new Date(notification.created_at), { addSuffix: true })}
                         </p>
                       </div>
@@ -209,8 +218,8 @@ const NotificationBell = () => {
         </div>
 
         <div className="p-2 border-t border-muted/10 bg-muted/5">
-          <Button asChild variant="ghost" className="w-full h-8 text-[10px] font-black uppercase tracking-widest hover:bg-primary/10 hover:text-primary rounded-xl" onClick={() => setIsOpen(false)}>
-            <Link to="/notifications">See All Notification History</Link>
+          <Button asChild variant="ghost" className="w-full h-11 text-xs font-medium hover:bg-primary/10 hover:text-primary rounded-xl" onClick={() => setIsOpen(false)}>
+            <Link to="/notifications">See all notifications</Link>
           </Button>
         </div>
       </DropdownMenuContent>

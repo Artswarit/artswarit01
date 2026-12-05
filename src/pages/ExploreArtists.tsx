@@ -10,7 +10,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
-import LogoLoader from '@/components/ui/LogoLoader';
+import { Skeleton } from '@/components/ui/skeleton';
 import { track } from '@/lib/analytics';
 
 interface Artist {
@@ -485,11 +485,11 @@ const ExploreArtists = () => {
       <main className="flex-1 container mx-auto px-4 py-6 sm:py-8 pt-[calc(5rem+var(--safe-top))] sm:pt-[calc(6rem+var(--safe-top))]">
         <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="max-w-full overflow-hidden">
-            <h1 className="text-2xl xs:text-3xl sm:text-4xl font-bold text-foreground mb-1 sm:mb-2 leading-tight tracking-tight">Explore Artists</h1>
+            <h1 className="text-2xl xs:text-3xl sm:text-4xl font-bold text-foreground mb-1 sm:mb-2 leading-tight tracking-tight">Explore artists</h1>
             <p className="text-xs sm:text-base text-muted-foreground font-medium">Discover talented creators worldwide</p>
           </div>
           <div className="flex items-center gap-2 text-[10px] sm:text-xs text-muted-foreground self-end sm:self-auto bg-muted/30 px-3 py-1.5 rounded-full border border-border/10">
-            <RefreshCw className="h-3 w-3 animate-spin text-primary" style={{ animationDuration: '3s' }} />
+            <RefreshCw className="h-3 w-3 text-primary" aria-hidden="true" />
             <span className="font-bold uppercase tracking-widest">Live updates</span>
           </div>
         </div>
@@ -511,14 +511,14 @@ const ExploreArtists = () => {
                   <Button
                     variant="outline"
                     onClick={() => setShowFilters(!showFilters)}
-                    className="flex items-center justify-center gap-2 h-10 px-3 rounded-xl border-primary/20 bg-primary/5 text-primary hover:bg-primary/10 transition-all duration-300 active:scale-95 flex-1 xs:flex-none"
+                    className="flex items-center justify-center gap-2 h-10 px-5 rounded-xl border-primary/20 bg-primary/5 text-primary hover:bg-primary/10 transition-[transform,background-color,border-color,color,fill,stroke] duration-300 active:scale-95 flex-1 xs:flex-none"
                   >
-                    <Filter className="h-4 w-4" />
+                    <Filter className="h-4 w-4" aria-hidden="true" />
                     <span className="font-bold text-xs uppercase tracking-widest">Filters</span>
                   </Button>
                 )}
                 <p className="text-[10px] sm:text-sm text-muted-foreground font-medium bg-muted/20 px-3 py-2 rounded-xl border border-border/5">
-                  <span className="text-foreground">{filteredArtists.length}</span> artist{filteredArtists.length !== 1 ? 's' : ''}
+                  <span className="text-foreground tabular-nums">{filteredArtists.length}</span> artist{filteredArtists.length !== 1 ? 's' : ''}
                 </p>
               </div>
               
@@ -527,23 +527,27 @@ const ExploreArtists = () => {
                   variant={viewMode === 'grid' ? 'default' : 'ghost'}
                   size="sm"
                   onClick={() => setViewMode('grid')}
+                  aria-label="Grid view"
+                  aria-pressed={viewMode === 'grid'}
                   className={cn(
-                    "h-9 w-9 p-0 rounded-lg transition-all duration-300",
-                    viewMode === 'grid' ? "shadow-sm" : "text-muted-foreground hover:text-foreground"
+                    "h-10 w-10 p-0 rounded-lg transition-all duration-300",
+                    viewMode === 'grid' ? "" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  <Grid className="h-4 w-4" />
+                  <Grid className="h-5 w-5" aria-hidden="true" />
                 </Button>
                 <Button
                   variant={viewMode === 'list' ? 'default' : 'ghost'}
                   size="sm"
                   onClick={() => setViewMode('list')}
+                  aria-label="List view"
+                  aria-pressed={viewMode === 'list'}
                   className={cn(
-                    "h-9 w-9 p-0 rounded-lg transition-all duration-300",
-                    viewMode === 'list' ? "shadow-sm" : "text-muted-foreground hover:text-foreground"
+                    "h-10 w-10 p-0 rounded-lg transition-all duration-300",
+                    viewMode === 'list' ? "" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
-                  <List className="h-4 w-4" />
+                  <List className="h-5 w-5" aria-hidden="true" />
                 </Button>
               </div>
             </div>
@@ -555,7 +559,7 @@ const ExploreArtists = () => {
                   className="absolute inset-0 bg-background/80 backdrop-blur-sm"
                   onClick={() => setShowFilters(false)}
                 />
-                <div className="absolute right-0 top-0 h-full w-[85%] max-w-sm bg-background border-l shadow-2xl overflow-y-auto animate-in slide-in-from-right duration-300">
+                <div className="absolute right-0 top-0 h-full w-[85%] max-w-sm bg-background border-l shadow-token-lg overflow-y-auto animate-in slide-in-from-right duration-300">
                   <div className="p-4 pt-[calc(var(--safe-top)+1rem)] pb-[calc(var(--safe-bottom)+1.5rem)]">
                     <ArtistFilters 
                       onFiltersChange={handleFiltersChange}
@@ -568,8 +572,28 @@ const ExploreArtists = () => {
 
             {/* Artists Grid/List */}
             {loading ? (
-              <div className="flex items-center justify-center py-24">
-                <LogoLoader text="Discovering artists…" />
+              /* Skeletons mirror the grid and the card's own anatomy, so the
+                 page doesn't reflow when the real cards arrive. */
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6" role="status" aria-label="Loading artists">
+                {[...Array(8)].map((_, idx) => (
+                  <div key={`artist-skeleton-${idx}`} className="rounded-lg border border-primary/5 bg-card/50 overflow-hidden">
+                    <Skeleton className="aspect-[4/5] w-full rounded-none" />
+                    <div className="p-4 sm:p-5 space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1 space-y-2">
+                          <Skeleton className="h-5 w-2/3 rounded-md" />
+                          <Skeleton className="h-3 w-1/3 rounded-md" />
+                        </div>
+                        <Skeleton className="h-5 w-12 rounded-full shrink-0" />
+                      </div>
+                      <Skeleton className="h-10 w-full rounded-md" />
+                      <div className="flex items-center justify-between pt-4">
+                        <Skeleton className="h-4 w-20 rounded-md" />
+                        <Skeleton className="h-4 w-16 rounded-md" />
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : filteredArtists.length > 0 ? (
               <>
@@ -594,36 +618,60 @@ const ExploreArtists = () => {
                 <div className="flex justify-center pt-6">
                   <Button
                     variant="outline"
-                    className="h-12 px-10 rounded-2xl font-medium text-sm border-border/40 hover:bg-primary/5 hover:border-primary/40 text-muted-foreground hover:text-primary transition-all"
+                    className="h-12 px-10 rounded-2xl font-medium text-sm border-border/40 hover:bg-primary/5 hover:border-primary/40 text-muted-foreground hover:text-primary transition-[background-color,border-color,color,fill,stroke]"
                     onClick={() => setVisibleArtists(c => c + ARTISTS_PER_PAGE)}
                   >
-                    Load More · {Math.min(ARTISTS_PER_PAGE, filteredArtists.length - visibleArtists)} of {filteredArtists.length - visibleArtists} remaining
+                    <span className="tabular-nums">
+                      Load {Math.min(ARTISTS_PER_PAGE, filteredArtists.length - visibleArtists)} more artists · {filteredArtists.length - visibleArtists} left
+                    </span>
                   </Button>
                 </div>
               )}
               </>
             ) : (
+              /* Two causes, two states: a search or filter that matched nothing
+                 names the search and clears it; an empty directory offers the
+                 first thing to look at instead. */
               <div className="text-center py-16 sm:py-24 bg-muted/20 rounded-3xl border border-dashed">
                 <div className="bg-muted/50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Search className="h-8 w-8 text-muted-foreground/50" />
+                  <Search className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
                 </div>
-                <h3 className="text-lg font-bold text-foreground">No artists found</h3>
-                <p className="text-muted-foreground text-sm mt-1 max-w-[250px] mx-auto">Try adjusting your filters or search terms to find what you're looking for.</p>
-                <Button 
-                  variant="link" 
-                  onClick={() => handleFiltersChange({
-                    search: '',
-                    category: 'All Categories',
-                    badges: [],
-                    availability: 'all',
-                    location: '',
-                    priceRange: 'all',
-                    sortBy: 'most_viewed'
-                  })}
-                  className="mt-4 text-primary font-semibold"
-                >
-                  Clear all filters
-                </Button>
+                {artists.length > 0 ? (
+                  <>
+                    <h3 className="text-lg font-bold text-foreground">
+                      {activeSearchQuery
+                        ? `No artists match “${activeSearchQuery}”`
+                        : 'No artists match these filters'}
+                    </h3>
+                    <p className="text-muted-foreground text-sm mt-2 max-w-sm mx-auto">
+                      Clear the filters to see every artist again.
+                    </p>
+                    <Button
+                      onClick={() => handleFiltersChange({
+                        search: '',
+                        category: 'All Categories',
+                        badges: [],
+                        availability: 'all',
+                        location: '',
+                        priceRange: 'all',
+                        sortBy: 'most_viewed'
+                      })}
+                      className="mt-6 h-11 px-8 rounded-2xl font-medium"
+                    >
+                      Clear filters
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <h3 className="text-lg font-bold text-foreground">No artists yet</h3>
+                    <p className="text-muted-foreground text-sm mt-2 max-w-sm mx-auto">
+                      Artists appear here once their profiles are complete. Browse the artwork in the meantime.
+                    </p>
+                    <Button asChild className="mt-6 h-11 px-8 rounded-2xl font-medium">
+                      <Link to="/explore">Browse artworks</Link>
+                    </Button>
+                  </>
+                )}
               </div>
             )}
           </div>

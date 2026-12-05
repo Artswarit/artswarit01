@@ -194,7 +194,7 @@ const Signup = ({ isModal = false }: { isModal?: boolean }) => {
                 }
               ].map((step, i) => (
                 <div key={i} className="flex gap-4 group">
-                  <div className="flex-shrink-0 w-8 h-8 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center text-white/80 font-black text-sm group-hover:bg-primary group-hover:border-primary transition-all duration-300">
+                  <div className="flex-shrink-0 w-8 h-8 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center text-white/80 font-black text-sm group-hover:bg-primary group-hover:border-primary transition-[background-color,border-color,color,fill,stroke] duration-300">
                     {i + 1}
                   </div>
                   <div>
@@ -228,10 +228,12 @@ const Signup = ({ isModal = false }: { isModal?: boolean }) => {
 
       {isModal && (
         <button 
+          type="button"
+          aria-label="Close sign up"
           onClick={() => navigate(-1)}
-          className="absolute top-4 right-4 z-50 h-8 w-8 rounded-full bg-muted flex items-center justify-center hover:bg-muted/80 transition-colors"
+          className="absolute top-4 right-4 z-50 h-11 w-11 rounded-full bg-muted flex items-center justify-center hover:bg-muted/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
-          <X className="h-4 w-4" />
+          <X className="h-5 w-5" aria-hidden="true" />
         </button>
       )}
 
@@ -243,7 +245,7 @@ const Signup = ({ isModal = false }: { isModal?: boolean }) => {
         {!isModal && <ArtisticVisualPanel />}
         {/* Right Form Panel */}
         <div className="w-full md:w-[55%] lg:w-1/2 xl:w-[520px] xl:min-w-[520px] flex flex-col">
-          <div className="flex-1 flex items-start md:items-center justify-center px-5 sm:px-8 md:px-6 lg:px-10 py-8 md:py-4 lg:py-6 bg-white dark:bg-background overflow-y-auto">
+          <div className="flex-1 flex items-start md:items-center justify-center px-5 sm:px-8 md:px-6 lg:px-10 py-8 md:py-4 lg:py-6 bg-card dark:bg-background overflow-y-auto">
             <div className="w-full max-w-[420px] mx-auto">
               {/* Logo */}
               <div className="flex justify-center mb-6 lg:mb-8">
@@ -252,16 +254,16 @@ const Signup = ({ isModal = false }: { isModal?: boolean }) => {
  
               {/* Heading */}
               <div className="mb-8 text-center">
-                <h1 className="text-2xl sm:text-[28px] font-heading font-bold text-gray-900 dark:text-white tracking-tight">
+                <h1 className="text-2xl sm:text-[28px] font-heading font-bold text-foreground tracking-tight">
                   {confirmationEmail ? "Check your email" : "Create your account"}
                 </h1>
-                <p className="text-gray-500 dark:text-gray-400 text-sm mt-2">
+                <p className="text-muted-foreground text-sm mt-2">
                   {confirmationEmail ? (
-                    <>We sent a verification link to <span className="font-semibold text-gray-900 dark:text-white">{confirmationEmail}</span></>
+                    <>We sent a verification link to <span className="font-semibold text-foreground">{confirmationEmail}</span></>
                   ) : (
                     <>
                       Already have an account?{" "}
-                      <Link to="/login" className="font-semibold text-violet-600 hover:text-violet-700 transition-colors">
+                      <Link to="/login" className="font-semibold text-primary hover:text-primary/80 transition-colors">
                         Sign in
                       </Link>
                     </>
@@ -271,17 +273,17 @@ const Signup = ({ isModal = false }: { isModal?: boolean }) => {
 
               {confirmationEmail ? (
                 <div className="space-y-5">
-                  <div className="flex items-start gap-3 p-4 rounded-xl border border-violet-200 dark:border-violet-900/50 bg-violet-50/70 dark:bg-violet-950/20">
-                    <CheckCircle2 className="h-5 w-5 text-violet-600 dark:text-violet-400 flex-shrink-0 mt-0.5" />
-                    <div className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                  <div className="flex items-start gap-3 p-4 rounded-xl border border-border bg-accent/60">
+                    <CheckCircle2 className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                    <div className="text-sm text-foreground leading-relaxed">
                       Click the link in that email to activate your account. You can close this tab; the link works from anywhere.
                     </div>
                   </div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 text-center leading-relaxed">
+                  <p className="text-xs text-muted-foreground text-center leading-relaxed">
                     Didn't get it? Check your spam folder,{" "}
                     <Link
                       to={`/verify-email?email=${encodeURIComponent(confirmationEmail)}`}
-                      className="font-semibold text-violet-600 hover:text-violet-700 transition-colors"
+                      className="font-semibold text-primary hover:text-primary/80 transition-colors"
                     >
                       resend the link
                     </Link>
@@ -289,7 +291,7 @@ const Signup = ({ isModal = false }: { isModal?: boolean }) => {
                     <button
                       type="button"
                       onClick={() => setConfirmationEmail(null)}
-                      className="font-semibold text-violet-600 hover:text-violet-700 transition-colors"
+                      className="font-semibold text-primary hover:text-primary/80 transition-colors"
                     >
                       use a different email address
                     </button>
@@ -298,7 +300,7 @@ const Signup = ({ isModal = false }: { isModal?: boolean }) => {
                   <Button
                     type="button"
                     onClick={() => navigate('/login')}
-                    className="w-full h-12 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white font-medium text-[15px] shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40 transition-all duration-300"
+                    className="w-full h-12 rounded-xl bg-brand-gradient hover:bg-brand-gradient-hover text-primary-foreground font-medium text-subhead shadow-token-brand transition-[background-color,border-color,color,fill,stroke] duration-200"
                   >
                     Go to sign in
                   </Button>
@@ -307,34 +309,36 @@ const Signup = ({ isModal = false }: { isModal?: boolean }) => {
               <>
               {/* Role Selection */}
               <div className="mb-6">
-                <Label className="text-[13px] font-medium text-gray-700 dark:text-gray-300 mb-3 block">
-                  I want to join as <span className="text-red-500">*</span>
-                </Label>
-                <div className="grid grid-cols-2 gap-3">
+                <span id="signup-role-label" className="text-footnote font-semibold text-foreground mb-3 block">
+                  I want to join as <span className="text-destructive" aria-hidden="true">*</span><span className="sr-only">(required)</span>
+                </span>
+                <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-labelledby="signup-role-label">
                   {/* Artist Card */}
                   <button
                     type="button"
+                    role="radio"
+                    aria-checked={formData.role === 'artist'}
                     onClick={() => setFormData({...formData, role: 'artist'})}
                     disabled={loading}
                     className={cn(
-                      "relative p-4 sm:p-5 rounded-xl border-2 text-left transition-all duration-200 group",
+                      "relative p-4 sm:p-5 rounded-xl border-2 text-left transition-all duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                       formData.role === 'artist'
-                        ? "border-violet-500 bg-violet-50/80 dark:bg-violet-950/20 shadow-md shadow-violet-500/10"
-                        : "border-gray-200 dark:border-zinc-800 hover:border-violet-300 hover:bg-gray-50 dark:hover:bg-zinc-900/50",
+                        ? "border-primary bg-accent shadow-token-sm"
+                        : "border-border hover:border-primary/50 hover:bg-accent/60",
                       loading && "opacity-50 cursor-not-allowed"
                     )}
                   >
                     <div className={cn(
                       "w-10 h-10 rounded-xl flex items-center justify-center mb-3 transition-colors",
-                      formData.role === 'artist' ? "bg-violet-500 text-white" : "bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-gray-400 group-hover:bg-violet-100 dark:group-hover:bg-violet-950/30 group-hover:text-violet-600"
+                      formData.role === 'artist' ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground group-hover:bg-accent group-hover:text-accent-foreground"
                     )}>
                       <Palette className="h-5 w-5" />
                     </div>
-                    <div className="font-semibold text-gray-900 dark:text-white text-[15px]">Artist</div>
-                    <div className="text-xs text-gray-500 dark:text-gray-450 mt-0.5 leading-relaxed">Showcase & earn from your creativity</div>
+                    <div className="font-semibold text-foreground text-subhead">Artist</div>
+                    <div className="text-xs text-muted-foreground mt-0.5 leading-relaxed">Showcase & earn from your creativity</div>
                     {formData.role === 'artist' && (
                       <div className="absolute top-3 right-3">
-                        <CheckCircle2 className="h-5 w-5 text-violet-500" />
+                        <CheckCircle2 className="h-5 w-5 text-primary" />
                       </div>
                     )}
                   </button>
@@ -342,27 +346,29 @@ const Signup = ({ isModal = false }: { isModal?: boolean }) => {
                   {/* Client Card */}
                   <button
                     type="button"
+                    role="radio"
+                    aria-checked={formData.role === 'client'}
                     onClick={() => setFormData({...formData, role: 'client'})}
                     disabled={loading}
                     className={cn(
-                      "relative p-4 sm:p-5 rounded-xl border-2 text-left transition-all duration-200 group",
+                      "relative p-4 sm:p-5 rounded-xl border-2 text-left transition-all duration-200 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                       formData.role === 'client'
-                        ? "border-violet-500 bg-violet-50/80 dark:bg-violet-950/20 shadow-md shadow-violet-500/10"
-                        : "border-gray-200 dark:border-zinc-800 hover:border-violet-300 hover:bg-gray-50 dark:hover:bg-zinc-900/50",
+                        ? "border-primary bg-accent shadow-token-sm"
+                        : "border-border hover:border-primary/50 hover:bg-accent/60",
                       loading && "opacity-50 cursor-not-allowed"
                     )}
                   >
                     <div className={cn(
                       "w-10 h-10 rounded-xl flex items-center justify-center mb-3 transition-colors",
-                      formData.role === 'client' ? "bg-violet-500 text-white" : "bg-gray-100 dark:bg-zinc-800 text-gray-500 dark:text-gray-400 group-hover:bg-violet-100 dark:group-hover:bg-violet-950/30 group-hover:text-violet-600"
+                      formData.role === 'client' ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground group-hover:bg-accent group-hover:text-accent-foreground"
                     )}>
                       <Users className="h-5 w-5" />
                     </div>
-                    <div className="font-semibold text-gray-900 dark:text-white text-[15px]">Client</div>
-                    <div className="text-xs text-gray-500 dark:text-gray-450 mt-0.5 leading-relaxed">Find & hire talented artists</div>
+                    <div className="font-semibold text-foreground text-subhead">Client</div>
+                    <div className="text-xs text-muted-foreground mt-0.5 leading-relaxed">Find & hire talented artists</div>
                     {formData.role === 'client' && (
                       <div className="absolute top-3 right-3">
-                        <CheckCircle2 className="h-5 w-5 text-violet-500" />
+                        <CheckCircle2 className="h-5 w-5 text-primary" />
                       </div>
                     )}
                   </button>
@@ -373,7 +379,7 @@ const Signup = ({ isModal = false }: { isModal?: boolean }) => {
                 type="button"
                 onClick={() => handleSocialSignup("Google")}
                 disabled={loading || isSubmitting}
-                className="w-full flex items-center justify-center gap-3 h-12 px-4 rounded-xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-gray-700 dark:text-gray-300 font-medium text-sm hover:bg-gray-50 dark:hover:bg-zinc-800 hover:border-gray-300 dark:hover:border-zinc-700 hover:shadow-sm transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-3 h-12 px-4 rounded-xl border border-border bg-card text-foreground font-medium text-sm hover:bg-accent hover:text-accent-foreground transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 <svg className="h-5 w-5 flex-shrink-0" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -387,26 +393,27 @@ const Signup = ({ isModal = false }: { isModal?: boolean }) => {
               {/* Divider */}
               <div className="relative my-6">
                 <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t border-gray-200 dark:border-zinc-800" />
+                  <span className="w-full border-t border-border" />
                 </div>
                 <div className="relative flex justify-center">
-                  <span className="bg-white dark:bg-background px-4 text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wider">or sign up with email</span>
+                  <span className="bg-card dark:bg-background px-4 text-xs text-muted-foreground uppercase tracking-wider">or sign up with email</span>
                 </div>
               </div>
               {/* Email Form */}
               <form onSubmit={handleSubmit} className="space-y-4" data-testid="signup-form">
                 {/* Full Name */}
                 <div className="space-y-1.5">
-                  <Label htmlFor="signup-name" className="text-[13px] font-medium text-gray-700 dark:text-gray-300">Full name</Label>
+                  <Label htmlFor="signup-name" className="text-footnote font-semibold text-foreground">Full name</Label>
                   <div className={cn(
                     "relative rounded-xl border transition-all duration-200",
-                    focusedField === 'name' ? "border-violet-500 ring-2 ring-violet-500/20 shadow-sm" : "border-gray-200 dark:border-zinc-800 hover:border-gray-300 dark:hover:border-zinc-700"
+                    focusedField === 'name' ? "border-primary ring-2 ring-ring/25 shadow-token-xs" : "border-border hover:border-muted-foreground/40"
                   )}>
                     <Input
                       id="signup-name"
                       name="name"
                       type="text"
-                      placeholder="John Doe"
+                      autoComplete="name"
+                      placeholder="Jane Doe"
                       value={formData.name}
                       onChange={handleChange}
                       onFocus={() => setFocusedField('name')}
@@ -414,22 +421,23 @@ const Signup = ({ isModal = false }: { isModal?: boolean }) => {
                       required
                       disabled={loading}
                       data-testid="signup-name-input"
-                      className="h-12 text-[15px] border-0 rounded-xl bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 px-4 placeholder:text-gray-400"
+                      className="h-12 text-subhead border-0 rounded-xl bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 px-4 placeholder:text-muted-foreground/70"
                     />
                   </div>
                 </div>
 
                 {/* Email */}
                 <div className="space-y-1.5">
-                  <Label htmlFor="signup-email" className="text-[13px] font-medium text-gray-700 dark:text-gray-300">Email address</Label>
+                  <Label htmlFor="signup-email" className="text-footnote font-semibold text-foreground">Email address</Label>
                   <div className={cn(
                     "relative rounded-xl border transition-all duration-200",
-                    focusedField === 'email' ? "border-violet-500 ring-2 ring-violet-500/20 shadow-sm" : "border-gray-200 dark:border-zinc-800 hover:border-gray-300 dark:hover:border-zinc-700"
+                    focusedField === 'email' ? "border-primary ring-2 ring-ring/25 shadow-token-xs" : "border-border hover:border-muted-foreground/40"
                   )}>
                     <Input
                       id="signup-email"
                       name="email"
                       type="email"
+                      autoComplete="email"
                       placeholder="name@example.com"
                       value={formData.email}
                       onChange={handleChange}
@@ -438,23 +446,24 @@ const Signup = ({ isModal = false }: { isModal?: boolean }) => {
                       required
                       disabled={loading}
                       data-testid="signup-email-input"
-                      className="h-12 text-[15px] border-0 rounded-xl bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 px-4 placeholder:text-gray-400"
+                      className="h-12 text-subhead border-0 rounded-xl bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 px-4 placeholder:text-muted-foreground/70"
                     />
                   </div>
                 </div>
  
                 {/* Password */}
                 <div className="space-y-1.5">
-                  <Label htmlFor="signup-password" className="text-[13px] font-medium text-gray-700 dark:text-gray-300">Password</Label>
+                  <Label htmlFor="signup-password" className="text-footnote font-semibold text-foreground">Password</Label>
                   <div className={cn(
                     "relative rounded-xl border transition-all duration-200",
-                    focusedField === 'password' ? "border-violet-500 ring-2 ring-violet-500/20 shadow-sm" : "border-gray-200 dark:border-zinc-800 hover:border-gray-300 dark:hover:border-zinc-700"
+                    focusedField === 'password' ? "border-primary ring-2 ring-ring/25 shadow-token-xs" : "border-border hover:border-muted-foreground/40"
                   )}>
                     <Input
                       id="signup-password"
                       name="password"
                       type={showPassword ? "text" : "password"}
-                      placeholder="Min. 6 characters"
+                      autoComplete="new-password"
+                      minLength={6}
                       value={formData.password}
                       onChange={handleChange}
                       onFocus={() => setFocusedField('password')}
@@ -462,32 +471,33 @@ const Signup = ({ isModal = false }: { isModal?: boolean }) => {
                       required
                       disabled={loading}
                       data-testid="signup-password-input"
-                      className="h-12 text-[15px] border-0 rounded-xl bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 px-4 pr-12 placeholder:text-gray-400"
+                      className="h-12 text-subhead border-0 rounded-xl bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 px-4 pr-12 placeholder:text-muted-foreground/70"
                     />
                     <button
                       type="button"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                       data-testid="signup-password-toggle"
-                      className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-350 transition-colors"
+                      className="absolute inset-y-0 right-0 w-11 flex items-center justify-center rounded-r-xl text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       onClick={() => setShowPassword(!showPassword)}
                     >
-                      {showPassword ? <EyeOff className="h-[18px] w-[18px]" aria-hidden="true" /> : <Eye className="h-[18px] w-[18px]" aria-hidden="true" />}
+                      {showPassword ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
                     </button>
                   </div>
                 </div>
  
                 {/* Confirm Password */}
                 <div className="space-y-1.5">
-                  <Label htmlFor="signup-confirm-password" className="text-[13px] font-medium text-gray-700 dark:text-gray-300">Confirm password</Label>
+                  <Label htmlFor="signup-confirm-password" className="text-footnote font-semibold text-foreground">Confirm password</Label>
                   <div className={cn(
                     "relative rounded-xl border transition-all duration-200",
-                    focusedField === 'confirmPassword' ? "border-violet-500 ring-2 ring-violet-500/20 shadow-sm" : "border-gray-200 dark:border-zinc-800 hover:border-gray-300 dark:hover:border-zinc-700"
+                    focusedField === 'confirmPassword' ? "border-primary ring-2 ring-ring/25 shadow-token-xs" : "border-border hover:border-muted-foreground/40"
                   )}>
                     <Input
                       id="signup-confirm-password"
                       name="confirmPassword"
                       type={showConfirmPassword ? "text" : "password"}
-                      placeholder="Confirm your password"
+                      autoComplete="new-password"
+                      minLength={6}
                       value={formData.confirmPassword}
                       onChange={handleChange}
                       onFocus={() => setFocusedField('confirmPassword')}
@@ -495,37 +505,44 @@ const Signup = ({ isModal = false }: { isModal?: boolean }) => {
                       required
                       disabled={loading}
                       data-testid="signup-confirm-password-input"
-                      className="h-12 text-[15px] border-0 rounded-xl bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 px-4 pr-12 placeholder:text-gray-400"
+                      className="h-12 text-subhead border-0 rounded-xl bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 px-4 pr-12 placeholder:text-muted-foreground/70"
                     />
                     <button
                       type="button"
                       aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
                       data-testid="signup-confirm-password-toggle"
-                      className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-350 transition-colors"
+                      className="absolute inset-y-0 right-0 w-11 flex items-center justify-center rounded-r-xl text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     >
-                      {showConfirmPassword ? <EyeOff className="h-[18px] w-[18px]" aria-hidden="true" /> : <Eye className="h-[18px] w-[18px]" aria-hidden="true" />}
+                      {showConfirmPassword ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
                     </button>
                   </div>
                 </div>
 
-                {/* Password strength hints */}
-                {formData.password.length > 0 && (
-                  <div className="flex flex-wrap gap-x-4 gap-y-1">
-                    {passwordChecks.map((check, i) => (
-                      <div key={i} className="flex items-center gap-1.5">
-                        <div className={cn(
-                          "w-1.5 h-1.5 rounded-full transition-colors",
-                          check.met ? "bg-emerald-500" : "bg-gray-300"
-                        )} />
-                        <span className={cn(
-                          "text-xs transition-colors",
-                          check.met ? "text-emerald-600" : "text-gray-400"
-                        )}>{check.label}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                {/* Password rules. Always rendered, so ticking one off recolours
+                    text in place instead of pushing the form down as you type. */}
+                <ul className="flex flex-wrap gap-x-4 gap-y-1" aria-live="polite">
+                  {passwordChecks.map((check) => (
+                    <li key={check.label} className="flex items-center gap-1.5">
+                      <div
+                        className={cn(
+                          "w-1.5 h-1.5 rounded-full transition-colors duration-200",
+                          check.met ? "bg-primary" : "bg-muted-foreground/40",
+                        )}
+                        aria-hidden="true"
+                      />
+                      <span
+                        className={cn(
+                          "text-xs transition-colors duration-200",
+                          check.met ? "text-primary" : "text-muted-foreground",
+                        )}
+                      >
+                        {check.label}
+                        <span className="sr-only">{check.met ? " — done" : " — not yet"}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
 
                 {/* Terms */}
                 <div className="flex items-start gap-3 pt-1">
@@ -534,14 +551,14 @@ const Signup = ({ isModal = false }: { isModal?: boolean }) => {
                     checked={formData.acceptTerms}
                     onCheckedChange={(checked) => setFormData({...formData, acceptTerms: checked as boolean})}
                     disabled={loading}
-                    className="mt-0.5 data-[state=checked]:bg-violet-600 data-[state=checked]:border-violet-600"
+                    className="mt-0.5"
                   />
-                  <Label htmlFor="signup-terms" className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed cursor-pointer">
+                  <Label htmlFor="signup-terms" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
                     I accept the{" "}
-                    <Link to="/terms-of-service" className="text-violet-600 hover:text-violet-700 font-medium underline">Terms of Service</Link>
+                    <Link to="/terms-of-service" className="text-primary hover:text-primary/80 font-medium underline">Terms of Service</Link>
                     {" "}and{" "}
-                    <Link to="/privacy-policy" className="text-violet-600 hover:text-violet-700 font-medium underline">Privacy Policy</Link>
-                    <span className="text-red-500"> *</span>
+                    <Link to="/privacy-policy" className="text-primary hover:text-primary/80 font-medium underline">Privacy Policy</Link>
+                    <span className="text-destructive" aria-hidden="true"> *</span>
                   </Label>
                 </div>
 
@@ -549,17 +566,14 @@ const Signup = ({ isModal = false }: { isModal?: boolean }) => {
                 <Button
                   type="submit"
                   data-testid="signup-submit-button"
-                  className="w-full h-12 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white font-medium text-[15px] shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40 transition-all duration-300 group mt-2"
+                  className="w-full h-12 rounded-xl bg-brand-gradient hover:bg-brand-gradient-hover text-primary-foreground font-medium text-subhead shadow-token-brand transition-[background-color,border-color,color,fill,stroke] duration-200 group mt-2"
                   loading={isSubmitting || loading}
+                  loadingText="Creating account…"
                 >
-                  {isSubmitting || loading ? (
-                    "Creating account..."
-                  ) : (
-                    <span className="flex items-center gap-2">
-                      Create account
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  )}
+                  <span className="flex items-center gap-2">
+                    Create account
+                    <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  </span>
                 </Button>
               </form>
               </>
@@ -568,7 +582,7 @@ const Signup = ({ isModal = false }: { isModal?: boolean }) => {
           </div>
 
           {/* Minimal footer */}
-          <div className="px-6 py-4 text-center text-xs text-gray-400 bg-white dark:bg-background border-t border-gray-100 dark:border-zinc-900">
+          <div className="px-6 py-4 text-center text-xs text-muted-foreground bg-card dark:bg-background border-t border-border">
             Protected by industry-standard encryption
           </div>
         </div>

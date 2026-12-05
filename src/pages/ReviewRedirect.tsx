@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { RetryableError } from "@/components/shared";
 
 export default function ReviewRedirect() {
   const { id } = useParams();
@@ -39,12 +40,29 @@ export default function ReviewRedirect() {
     };
   }, [id, navigate]);
 
+  if (error) {
+    return (
+      <main className="min-h-[60vh] flex items-center justify-center px-6">
+        <RetryableError
+          title="We couldn't open that review"
+          description={
+            error === "Missing review id"
+              ? "This link is missing the review it points to. Open the artist's profile and find the review there."
+              : "This review may have been removed, or the link was copied incompletely. Browse artists to find their reviews."
+          }
+          retryLabel="Browse artists"
+          onRetry={() => navigate("/explore-artists")}
+        />
+      </main>
+    );
+  }
+
   return (
-    <main className="min-h-[60vh] flex items-center justify-center">
-      <section className="text-center">
-        <h1 className="text-lg font-semibold">Opening review…</h1>
+    <main className="min-h-[60vh] flex items-center justify-center px-6">
+      <section className="text-center" role="status" aria-live="polite">
+        <h1 className="text-lg font-semibold text-foreground">Opening review…</h1>
         <p className="text-sm text-muted-foreground mt-2">
-          {error ? error : "Please wait while we redirect you."}
+          Taking you to the artist's profile.
         </p>
       </section>
     </main>

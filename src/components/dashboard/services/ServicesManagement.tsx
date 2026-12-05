@@ -295,23 +295,23 @@ const ServicesManagement: React.FC = () => {
           <div className="space-y-1.5">
             {/* Plan capacity is shown by the WorksTab meter above, so it is not
                 repeated in this header. */}
-            <CardTitle className="text-2xl sm:text-3xl font-medium tracking-tight text-foreground/90">Your Services</CardTitle>
+            <CardTitle className="text-2xl sm:text-3xl font-medium tracking-tight text-foreground/90">Your services</CardTitle>
             <p className="text-sm font-medium text-muted-foreground leading-relaxed">Showcase your expertise and manage your offerings</p>
           </div>
           <Button 
             onClick={handleAddClick} 
-            className="h-14 w-full sm:w-auto gap-3 px-8 font-medium text-[10px] uppercase tracking-[0.07em] bg-primary text-primary-foreground shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all rounded-2xl shrink-0"
+            className="h-14 w-full sm:w-auto gap-3 px-8 font-medium text-[10px] uppercase tracking-[0.07em] bg-primary text-primary-foreground shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-[transform] rounded-2xl shrink-0"
             disabled={!canAddService}
           >
             {canAddService ? (
               <>
                 <Plus className="h-4 w-4" /> 
-                Add New Service
+                Add a service
               </>
             ) : (
               <>
                 <Lock className="h-4 w-4" /> 
-                Limit Reached
+                Limit reached
               </>
             )}
           </Button>
@@ -327,7 +327,7 @@ const ServicesManagement: React.FC = () => {
               <Loader2 className="h-12 w-12 animate-spin text-primary/40" />
               <div className="absolute inset-0 blur-xl bg-primary/10 rounded-full animate-pulse" />
             </div>
-            <p className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground/60 animate-pulse">Loading Services</p>
+            <p className="text-xs font-medium uppercase tracking-[0.07em] text-muted-foreground/60 animate-pulse">Loading services…</p>
           </div>
         ) : services.length === 0 ? (
           <div className="text-center py-24 px-6 space-y-6 bg-muted/10 rounded-[2.5rem] border-2 border-dashed border-border/20">
@@ -337,16 +337,24 @@ const ServicesManagement: React.FC = () => {
             <div className="space-y-3">
               <h4 className="text-lg font-medium text-foreground/90">No services yet</h4>
               <p className="text-sm font-medium text-muted-foreground/60 max-w-[320px] mx-auto leading-relaxed">
-                Create your first service to showcase your talent and start receiving inquiries.
+                A service tells clients what you take on and what it starts at, so they can send you a brief.
               </p>
             </div>
+            <Button
+              onClick={handleAddClick}
+              disabled={!canAddService}
+              className="h-12 px-6 gap-2 rounded-2xl font-medium"
+            >
+              <Plus className="h-4 w-4" />
+              Add your first service
+            </Button>
           </div>
         ) : (
           <div className="grid gap-6 sm:gap-8 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
             {services.map((s) => (
               <div
                 key={s.id}
-                className="group relative border border-border/40 rounded-[2.2rem] p-6 sm:p-8 bg-background/50 backdrop-blur-md hover:border-primary/30 hover:bg-accent/30 transition-all duration-500 flex flex-col gap-6 shadow-xl shadow-black/5 hover:shadow-primary/5 hover:-translate-y-2 overflow-hidden"
+                className="group relative border border-border/40 rounded-[2.2rem] p-6 sm:p-8 bg-background/50 backdrop-blur-md hover:border-primary/30 hover:bg-accent/30 transition-[transform,box-shadow,background-color,border-color,color,fill,stroke] duration-500 flex flex-col gap-6 shadow-xl shadow-black/5 hover:shadow-primary/5 hover:-translate-y-2 overflow-hidden"
               >
                 {/* Visual Accent */}
                 <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 blur-3xl rounded-full -mr-16 -mt-16 group-hover:bg-primary/10 transition-colors" />
@@ -357,7 +365,7 @@ const ServicesManagement: React.FC = () => {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-12 w-12 rounded-2xl hover:bg-primary/10 hover:text-primary border border-transparent hover:border-primary/10 transition-all duration-300"
+                      className="h-12 w-12 rounded-2xl hover:bg-primary/10 hover:text-primary border border-transparent hover:border-primary/10 transition-[background-color,border-color,color,fill,stroke] duration-300"
                       aria-label="Edit service" onClick={() => openEditDialog(s)}
                     >
                       <Pencil className="h-5 w-5" />
@@ -365,7 +373,7 @@ const ServicesManagement: React.FC = () => {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-12 w-12 rounded-2xl hover:bg-destructive/10 hover:text-destructive border border-transparent hover:border-destructive/10 transition-all duration-300"
+                      className="h-12 w-12 rounded-2xl hover:bg-destructive/10 hover:text-destructive border border-transparent hover:border-destructive/10 transition-[background-color,border-color,color,fill,stroke] duration-300"
                       aria-label="Delete service" onClick={() => confirmDelete(s.id)}
                     >
                       <Trash2 className="h-5 w-5" />
@@ -379,7 +387,7 @@ const ServicesManagement: React.FC = () => {
                 )}
                 {s.starting_price !== null && (
                   <div className="mt-auto pt-6 flex items-center justify-between border-t border-border/10 relative z-10">
-                    <span className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/40">Starting At</span>
+                    <span className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted-foreground/40">Starting at</span>
                     <p className="text-xl font-medium text-primary tracking-tight">
                       {formatPlus(s.starting_price)}
                     </p>
@@ -394,7 +402,7 @@ const ServicesManagement: React.FC = () => {
           <DialogContent className="max-w-md w-[92vw] sm:w-full p-5 sm:p-8 rounded-[2rem] border-none shadow-2xl bg-background/95 backdrop-blur-xl">
             <DialogHeader className="mb-6 space-y-2">
               <DialogTitle className="text-2xl font-medium tracking-tight">
-                {editingService ? "Edit Service" : "Add New Service"}
+                {editingService ? "Edit service" : "Add a service"}
               </DialogTitle>
               <DialogDescription className="text-sm sm:text-base font-medium text-muted-foreground/80">
                 Showcase your expertise and set your terms.
@@ -402,7 +410,7 @@ const ServicesManagement: React.FC = () => {
             </DialogHeader>
             <div className="space-y-5 py-2">
               <div className="space-y-2">
-                <Label htmlFor="svc-title" className="text-sm font-bold ml-1">Service Title *</Label>
+                <Label htmlFor="svc-title" className="text-sm font-bold ml-1">Service title *</Label>
                 <Input
                   id="svc-title"
                   value={form.title}
@@ -425,7 +433,7 @@ const ServicesManagement: React.FC = () => {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="svc-price" className="text-sm font-bold ml-1">Starting Price ({userCurrencySymbol})</Label>
+                <Label htmlFor="svc-price" className="text-sm font-bold ml-1">Starting price ({userCurrencySymbol})</Label>
                 <div className="relative">
                   <Input
                     id="svc-price"
@@ -450,17 +458,17 @@ const ServicesManagement: React.FC = () => {
                 variant="outline"
                 onClick={() => setIsDialogOpen(false)}
                 disabled={saving}
-                className="h-14 flex-1 font-medium text-[10px] uppercase tracking-[0.07em] rounded-2xl border-border/60 hover:bg-muted/50 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                className="h-14 flex-1 font-medium text-[10px] uppercase tracking-[0.07em] rounded-2xl border-border/60 hover:bg-muted/50 transition-[transform,background-color,border-color,color,fill,stroke] hover:scale-[1.02] active:scale-[0.98]"
               >
                 Cancel
               </Button>
-              <Button onClick={handleSave} loading={saving} className="h-14 flex-1 font-medium text-[10px] uppercase tracking-[0.07em] rounded-2xl bg-primary text-primary-foreground shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
+              <Button onClick={handleSave} loading={saving} className="h-14 flex-1 font-medium text-[10px] uppercase tracking-[0.07em] rounded-2xl bg-primary text-primary-foreground shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-[transform]">
                 {saving ? null : editingService ? (
                   <Pencil className="h-4 w-4 mr-2" />
                 ) : (
                   <Plus className="h-4 w-4 mr-2" />
                 )}
-                {editingService ? "Update Service" : "Create Service"}
+                {editingService ? "Save changes" : "Create service"}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -469,16 +477,14 @@ const ServicesManagement: React.FC = () => {
         <AlertDialog open={isDeleteAlertOpen} onOpenChange={setIsDeleteAlertOpen}>
           <AlertDialogContent className="w-[92vw] max-w-md p-6 sm:p-8 rounded-[2rem] border-none shadow-2xl bg-background/95 backdrop-blur-xl">
             <AlertDialogHeader className="mb-6 space-y-2">
-              <AlertDialogTitle className="text-2xl font-medium tracking-tight">Delete Service?</AlertDialogTitle>
+              <AlertDialogTitle className="text-2xl font-medium tracking-tight">Delete this service?</AlertDialogTitle>
               <AlertDialogDescription className="text-sm sm:text-base font-medium text-muted-foreground/80 leading-relaxed">
                 This will permanently remove the service from your profile. Are you sure you want to proceed?
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter className="flex flex-col sm:flex-row gap-3">
               <AlertDialogCancel onClick={() => setServiceToDelete(null)} className="h-12 flex-1 font-bold rounded-2xl border-border/60 hover:bg-muted/50">Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleDelete} className="h-12 flex-1 font-medium rounded-2xl bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-lg shadow-destructive/20">
-                Delete Service
-              </AlertDialogAction>
+              <AlertDialogAction onClick={handleDelete} className="h-12 flex-1 font-medium rounded-2xl bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-lg shadow-destructive/20">Delete service</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
