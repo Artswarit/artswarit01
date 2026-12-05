@@ -1,5 +1,6 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { callerBucketKey, checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 
 const corsHeaders = {
@@ -65,6 +66,9 @@ function validateInput(input: unknown): ValidatedInput {
     if (typeof role !== 'string' || !['user', 'assistant'].includes(role)) {
       throw new Error(`Invalid role at message ${i}`);
     }
+    // Only the visitor's own turns are forwarded; caller-supplied
+    // "assistant" turns could otherwise impersonate the model.
+    if (role !== 'user') continue;
 
     if (typeof content !== 'string') {
       throw new Error(`Invalid content at message ${i}`);
@@ -90,9 +94,12 @@ function validateInput(input: unknown): ValidatedInput {
     if (typeof rawLocation !== 'string') {
       throw new Error('location must be a string');
     }
-    location = rawLocation.slice(0, MAX_LOCATION_LENGTH);
+    const trimmed = rawLocation.slice(0, MAX_LOCATION_LENGTH);
+    // Accept only a plain site path so the value cannot carry instructions.
+    location = /^\/[A-Za-z0-9\/_-]*$/.test(trimmed) ? trimmed : 'unknown page';
   }
 
+  if (messages.length === 0) throw new Error('At least one user message is required');
   return { messages, userRole, location };
 }
 
@@ -137,6 +144,21 @@ serve(async (req) => {
     // chatbot renders on public pages for logged-out visitors. It proxies a
     // paid LLM API, so throttle per caller (user id when signed in, client IP
     // otherwise) to stop unbounded cost abuse.
+    // Sign-in is required: the assistant proxies a paid AI service.
+    const authHeader = req.headers.get("Authorization") ?? "";
+    const supabaseUser = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: authHeader } } },
+    );
+    const { data: authData } = await supabaseUser.auth.getUser();
+    if (!authData?.user) {
+      return new Response(JSON.stringify({ error: "Please sign in to use the assistant" }), { status: 401, headers: corsHeaders });
+    }
+    const supabaseAdmin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data: callerProfile } = await supabaseAdmin.from("profiles").select("role").eq("id", authData.user.id).maybeSingle();
+    const { data: callerIsAdmin } = await supabaseAdmin.rpc("is_admin", { _user_id: authData.user.id });
+
     const bucket = callerBucketKey(req, "universal-chat");
     const limit = await checkRateLimit(bucket, CHAT_RATE_LIMIT, CHAT_RATE_WINDOW_SECONDS);
     if (!limit.allowed) {
@@ -165,7 +187,12 @@ serve(async (req) => {
       );
     }
 
-    const { messages, userRole, location } = validated;
+    const { messages, location } = validated;
+    // Role context is derived server-side, never from the request body.
+    const userRole = callerIsAdmin === true
+      ? 'admin'
+      : (callerProfile?.role === 'artist' || callerProfile?.role === 'premium') ? 'artist'
+      : callerProfile?.role === 'client' ? 'client' : 'general';
 
     const artswaritInfo = `Artswarit is a comprehensive, modern platform connecting freelance artists and clients.
 Key platform features include:
@@ -209,7 +236,7 @@ STRICT INSTRUCTIONS:
     const groqMessages: GroqMessage[] = [
       { role: "system", content: fullSystemPrompt },
       ...messages.map(msg => ({
-        role: msg.role === "assistant" ? "assistant" : "user",
+        role: "user",
         content: msg.content
       }))
     ];

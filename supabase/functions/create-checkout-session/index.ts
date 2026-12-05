@@ -2,6 +2,13 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import Stripe from "https://esm.sh/stripe@14.21.0"
 
+const ALLOWED_ORIGINS = ["https://artswarit.com", "https://www.artswarit.com", "https://artswarit.lovable.app"];
+function safeOrigin(req: Request): string {
+  const o = req.headers.get("origin") ?? "";
+  if (ALLOWED_ORIGINS.includes(o) || /^https:\/\/[a-z0-9-]+--ad410895-a5fb-4009-8f40-d50b67eab824\.lovable\.app$/.test(o) || /^http:\/\/localhost:\d+$/.test(o)) return o;
+  return ALLOWED_ORIGINS[0];
+}
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -192,11 +199,11 @@ serve(async (req) => {
       ],
       mode: 'payment',
       success_url: artworkId 
-        ? `${req.headers.get('origin')}/artwork/${artworkId}?status=success`
-        : `${req.headers.get('origin')}/artist-dashboard?milestone=success`,
+        ? `${safeOrigin(req)}/artwork/${artworkId}?status=success`
+        : `${safeOrigin(req)}/artist-dashboard?milestone=success`,
       cancel_url: artworkId
-        ? `${req.headers.get('origin')}/artwork/${artworkId}?status=cancel`
-        : `${req.headers.get('origin')}/artist-dashboard?milestone=cancel`,
+        ? `${safeOrigin(req)}/artwork/${artworkId}?status=cancel`
+        : `${safeOrigin(req)}/artist-dashboard?milestone=cancel`,
       metadata: metadata,
     });
 

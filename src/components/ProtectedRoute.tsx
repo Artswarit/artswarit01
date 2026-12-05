@@ -11,6 +11,9 @@ interface ProtectedRouteProps {
   adminOnly?: boolean;
 }
 
+// Pro artists carry the "premium" profile role but use the artist workspace.
+const normalizeRole = (role?: string | null) => (role === 'premium' ? 'artist' : role);
+
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requiredRole, adminOnly = false }) => {
   const { user, profile, loading } = useAuth();
   const { isAdmin, loading: adminLoading } = useIsAdmin();
@@ -49,7 +52,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requiredRole,
         return;
       }
       
-      if (requiredRole !== profile.role) {
+      if (requiredRole !== normalizeRole(profile.role)) {
         // Redirect to appropriate dashboard based on their actual role
         const targetPath = profile.role === 'artist' 
           ? '/artist-dashboard' 
@@ -108,6 +111,12 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requiredRole,
       </div>
     );
   }
+
+  // Never render a role-gated page for a mismatched role, even briefly.
+  if (requiredRole && requiredRole !== 'admin' && normalizeRole(profile?.role) !== requiredRole) {
+    return null;
+  }
+  if (requiredRole === 'admin' && !isAdmin) return null;
 
   return <>{children}</>;
 };

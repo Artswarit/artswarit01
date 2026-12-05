@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Download, FileText } from 'lucide-react';
+import { escapeHtml } from '@/lib/security/escape';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -68,13 +69,13 @@ export function InvoiceDownload({ invoice, variant = 'outline', size = 'sm' }: I
     <div class="details">
       <div class="details-section">
         <h3>${invoice.type === 'payout' ? 'From' : 'Bill To'}</h3>
-        <p><strong>${invoice.type === 'payout' ? invoice.from || 'Client' : invoice.to || 'Customer'}</strong></p>
+        <p><strong>${escapeHtml(invoice.type === 'payout' ? invoice.from || 'Client' : invoice.to || 'Customer')}</strong></p>
         <p>Via Artswarit Platform</p>
       </div>
       <div class="details-section">
         <h3>Invoice Details</h3>
         <p><strong>Date:</strong> ${new Date(invoice.date).toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
-        <p><strong>Status:</strong> <span class="status status-${invoice.status}">${invoice.status.toUpperCase()}</span></p>
+        <p><strong>Status:</strong> <span class="status status-${escapeHtml(invoice.status)}">${escapeHtml(invoice.status.toUpperCase())}</span></p>
       </div>
     </div>
     
@@ -87,7 +88,7 @@ export function InvoiceDownload({ invoice, variant = 'outline', size = 'sm' }: I
       </thead>
       <tbody>
         <tr>
-          <td>${invoice.description}</td>
+          <td>${escapeHtml(invoice.description)}</td>
           <td style="text-align: right">${currencySymbol}${invoice.amount.toLocaleString('en-IN')}</td>
         </tr>
         <tr class="total-row">

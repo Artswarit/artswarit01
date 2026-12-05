@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
     const subActive =
       sub?.is_active === true &&
       (sub?.renew_at == null || Date.parse(sub.renew_at) > Date.now());
-    const isPro = subActive || profile?.role === "premium";
+    const isPro = subActive;
     if (!isPro) return json({ error: "Pro subscription required", locked: true }, 403);
 
     const body: Body = await req.json().catch(() => ({}));

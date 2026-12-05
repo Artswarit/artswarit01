@@ -175,14 +175,9 @@ serve(async (req: Request) => {
     // console.log("Processing chat request with", messages.length, "messages");
 
     // Clean messages and prepare for Gemini
-    const cleanMessages = messages.filter(msg => {
-      if (msg.role === 'assistant') {
-        return !msg.content.startsWith("There was an error") && 
-               !msg.content.startsWith("Sorry, I couldn't process") &&
-               !msg.content.includes("Edge Function returned");
-      }
-      return true;
-    });
+    // Only the caller's own turns are forwarded; client-supplied "assistant"
+    // turns would otherwise be replayed as model output and steer responses.
+    const cleanMessages = messages.filter(msg => msg.role === 'user');
 
     const firstUserMessageIndex = cleanMessages.findIndex((msg) => msg.role === 'user');
     if (firstUserMessageIndex === -1) {

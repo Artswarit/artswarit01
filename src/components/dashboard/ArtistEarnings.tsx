@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
+import { escapeHtml, csvCell } from '@/lib/security/escape';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -59,7 +60,7 @@ const ArtistEarnings = ({ isLoading }: ArtistEarningsProps) => {
         t.currency || 'USD',
         t.status
       ]);
-      const csv = [headers, ...rows].map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+      const csv = [headers, ...rows].map(r => r.map(csvCell).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -80,11 +81,11 @@ const ArtistEarnings = ({ isLoading }: ArtistEarningsProps) => {
       // Build a print-ready page in a new window
       const rows = transactions.map(t => `
         <tr>
-          <td>${t.id.slice(0, 8)}&hellip;</td>
+          <td>${escapeHtml(t.id.slice(0, 8))}&hellip;</td>
           <td>${new Date(t.created_at).toLocaleDateString()}</td>
-          <td>${t.category}</td>
-          <td>${t.title}</td>
-          <td>${Number(t.amount).toFixed(2)} ${t.currency || 'USD'}</td>
+          <td>${escapeHtml(t.category)}</td>
+          <td>${escapeHtml(t.title)}</td>
+          <td>${Number(t.amount).toFixed(2)} ${escapeHtml(t.currency || 'USD')}</td>
           <td>${t.status === 'completed' ? 'Completed' : 'Pending'}</td>
         </tr>`).join('');
       const html = `<!DOCTYPE html><html><head><title>Artswarit Earnings Report</title>

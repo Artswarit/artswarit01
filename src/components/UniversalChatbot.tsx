@@ -74,6 +74,14 @@ const UniversalChatbot: React.FC = () => {
   const callChatGpt = async (
     userMessages: { role: string; content: string }[]
   ) => {
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!sessionData.session) {
+      setMessages((m) => [
+        ...m,
+        { sender: "bot", text: "Please sign in to chat with the Artswarit Assistant." },
+      ]);
+      return;
+    }
     setIsLoading(true);
     try {
       const { data: out, error } = await supabase.functions.invoke(
@@ -82,7 +90,7 @@ const UniversalChatbot: React.FC = () => {
           body: {
             messages: userMessages,
             userRole: panel,
-            location: location.pathname + location.search,
+            location: location.pathname,
           },
         }
       );

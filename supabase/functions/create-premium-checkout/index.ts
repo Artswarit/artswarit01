@@ -3,6 +3,13 @@ import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
 
 // CORS settings
+const ALLOWED_ORIGINS = ["https://artswarit.com", "https://www.artswarit.com", "https://artswarit.lovable.app"];
+function safeOrigin(req: Request): string {
+  const o = req.headers.get("origin") ?? "";
+  if (ALLOWED_ORIGINS.includes(o) || /^https:\/\/[a-z0-9-]+--ad410895-a5fb-4009-8f40-d50b67eab824\.lovable\.app$/.test(o) || /^http:\/\/localhost:\d+$/.test(o)) return o;
+  return ALLOWED_ORIGINS[0];
+}
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -95,8 +102,8 @@ serve(async (req) => {
       customer_email: !customerId ? user.email : undefined,
       line_items: [lineItem],
       mode: "subscription",
-      success_url: `${req.headers.get("origin")}/artist-dashboard?premium=success&plan=${plan}`,
-      cancel_url: `${req.headers.get("origin")}/artist-dashboard?premium=cancel`,
+      success_url: `${safeOrigin(req)}/artist-dashboard?premium=success&plan=${plan}`,
+      cancel_url: `${safeOrigin(req)}/artist-dashboard?premium=cancel`,
       metadata: {
         user_id: user.id,
         plan,
