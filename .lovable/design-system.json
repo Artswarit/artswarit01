@@ -1,0 +1,1311 @@
+{
+  "meta": {
+    "name": "ad410895-a5fb-4009-8f40-d50b67eab824",
+    "package": "@ws-iqd52odfjndgvel2cfhq/ad410895-a5fb-4009-8f40-d50b67eab824",
+    "version": "1.0.0",
+    "framework": "react",
+    "css_framework": "tailwind",
+    "starter_template": "custom_design_system_tailwind",
+    "theme_files": [
+      "src/index.css",
+      "src/styles/homepage-hero.css"
+    ],
+    "source_type": "local",
+    "source_manifest": {
+      "#enrichment": "22afba5654788aa00e698808d6fb1a4e9ceb1916a478a31c28ff11e57e10f955",
+      ".github/workflows/chromatic.yml": "14f145c59580b90ba989f3cae4824c1d",
+      ".github/workflows/e2e.yml": "49946a163860d7b7401853967e4d0539",
+      ".gitignore": "f7cb2f47719318ad5417ff4509175cae",
+      ".lovable/artswarit/artswarit.md": "4f913010cb38764157f564142fc5d10d",
+      ".lovable/mcp/manifest.json": "eccc5b1621bd960ba6db78b0742ac705",
+      ".lovable/north-star/north-star.md": "65c1c669630c59f2edc909d405e5a672",
+      ".lovable/plan/reliability-and-premium-saas-quality-pass-2026-11-27.md": "f34af2adf0ea707d21cef9cb36bf4b35",
+      ".syncause/installSDK.md": "a4a7c047e5d5bd976178331275dd0578",
+      ".syncause/probe-wrapper-test.ts": "a5b1375532642d1c64acd34117091291",
+      ".syncause/scripts/babel-plugin-test-probe.js": "977155ed066aa007955330c18df3b0f2",
+      ".syncause/scripts/wrap-test-files.js": "3b43709d82d723ac35f4a40f2f508da7",
+      ".syncause/test-probe-runtime.ts": "063c3dcde8794d56046322889de28b0d",
+      ".trae/.ignore": "d41d8cd98f00b204e9800998ecf8427e",
+      ".trae/documents/plan_20260214_210309.md": "3f8f6397bce73607e610b798e40972be",
+      ".vercelignore": "d71d5d4c3d66120c3f3824defe06301e",
+      ".vscode/extensions.json": "b2058bd832996fb58f31d93102d35a79",
+      "AGENTS.md": "c1de8fca3b9381cf5b4579106f13f5e9",
+      "DESIGN_TOKENS.md": "dfe7c0c712d45256bfee2da866e78f67",
+      "README.md": "b7baa5691c696f23b4fdc501b8c4fc55",
+      "components.json": "8374b74daf75bd47ef5e1123bccde4ad",
+      "deno.lock": "afc259b71ebf6beb6c6e43c97539396f",
+      "docs/APPLY_ALL_MIGRATIONS.sql": "62ed27ff0738b341fd918fd763042f7b",
+      "docs/APPLY_FOLLOWUP_20260810170000.sql": "a310ed0ad253d50cac0c8ced49e9931a",
+      "docs/BATCH_2_AUDIT.md": "f0b692ceaf9df3243a73d135d46446c5",
+      "docs/BATCH_3_AUDIT.md": "455f36a93a0a9643e46a442e1f280a13",
+      "docs/BATCH_4_AUDIT.md": "dfed6f0bb8decff6cb274071e86e1f9e",
+      "docs/COMPREHENSIVE_AUDIT_2026-08.md": "bb84045ee7fa2d91c40449578f7aaaa6",
+      "docs/DIAGNOSE_EMAIL_GRANT.sql": "30563f7d506218efe212e06032459962",
+      "docs/FIX_EMAIL_GRANT.sql": "a09113efbb4a35cddf2a9a412976c9ec",
+      "docs/FLOWS.md": "f049a37d7f06f0e2bb6818437fcbe673",
+      "docs/IMPLEMENTATION_REPORT.md": "18e31bd43e09b8ce9b0fd849096b2d88",
+      "docs/PROJECT_CONTEXT.md": "675d5b6d5a24b08fd6ea1ebcb5f3a7a6",
+      "docs/SMOKE_TESTS.sql": "41d16b6c61d13914db18df1d18f85ec7",
+      "docs/SMOKE_TESTS_UI.md": "e3747eb87000f9a8b500ed06d50f7418",
+      "docs/VERIFY_PRODUCTION_RLS.sql": "cb028d9814e8ed81b44388ca65b41176",
+      "docs/VERIFY_PRODUCTION_RLS_PART2.sql": "1af29de773f3ea602a7cec65ea60f8f7",
+      "eslint.config.js": "8c6dea19f80276b8c0f0c7e313411d33",
+      "index.html": "14c1166bf711d8a7f6dba20ab0713587",
+      "install_probe.bat": "711dd5028c8c28a5d031acc7a8d09eec",
+      "loader2_usage.csv": "01e8e5d4e12dbb4fb1e16b5f7f46ef06",
+      "package.json": "60d75c36590fb3f733e0f400d9640457",
+      "playwright.config.ts": "abd25a1249c57010c8718338abd8f2d0",
+      "postcss.config.js": "ef3ba2a81ba19f8ea5ddf625521e96f0",
+      "public/favicon.ico": "de0b1cca95529c1e27a122c7d4c025c5",
+      "public/icons/apple-touch-icon.png": "f0aca036c891124514184d75a0b6cc74",
+      "public/icons/artswarit-logo-64.png": "b81b5ddd7c87cffd11b97364fd5ecd3d",
+      "public/icons/artswarit-logo-96.png": "1e558ad2748efcaa9d3ca3766c22376b",
+      "public/icons/icon-192.png": "49a4be2cbfbaafb5bdf82bd8a0b0ed19",
+      "public/icons/icon-512.png": "7ae68ba900d873534730291c3d7370f5",
+      "public/images/default-avatar.svg": "febbc1ea6a4825ab6cd52da106fad0df",
+      "public/lovable-uploads/215b52fa-dbbc-4c6d-8faa-89e5618859e0.png": "f0344c31b05bc95d9720d9408831b111",
+      "public/lovable-uploads/eec23911-0863-40d6-84da-ea787a8759c1.png": "29bd34e28d9a0f755008e1486c0ddbbc",
+      "public/manifest.json": "ca0dac1707180a80059ae8e17f413d18",
+      "public/placeholder.svg": "35707bd9960ba5281c72af927b79291f",
+      "public/robots.txt": "f9dff89adf98833e676de2205921996a",
+      "roadmap.md": "269df7c98aaa1de2fcb2ef7d6f2077ce",
+      "src/App.css": "9ea895fa3f6eabb4701531bf2b52589e",
+      "src/App.tsx": "3190d4b9661c701559563ef34ed75455",
+      "src/components/AnimatedHeroSlider.tsx": "5bd4c27a07e50a42fb11f8ed44f4a1a6",
+      "src/components/AppSplashScreen.tsx": "51e75b375fffa0ccb0398977db065288",
+      "src/components/ArtworkCarousel.tsx": "3ac1ed2378221d94bb8914cbbab02d8b",
+      "src/components/CategoryCard.tsx": "2280762b5b25d7d7c964822d8406d02d",
+      "src/components/FeaturedArtistCard.tsx": "f3d3146f33f0a837300c3bcd230d7652",
+      "src/components/Footer.tsx": "ccc660f3098c1b5cdd6b090781c0dbc4",
+      "src/components/IntroSplashGate.tsx": "9204ab8501fc0f172831bb6841110651",
+      "src/components/LogoWithName.tsx": "9e97b34ce66fe191062e7a73392e5580",
+      "src/components/MessageBadge.tsx": "6c9d028cd15cb09a69b1f12186ad90a9",
+      "src/components/ModeToggle.tsx": "4c8a048d53037815e4bcc9a6e9365619",
+      "src/components/Navbar.tsx": "a24600e6158cf8cfa8a78b8867643c69",
+      "src/components/NotificationBell.tsx": "463e4eda83e12ea6c7970c10d63e439b",
+      "src/components/ProtectedRoute.tsx": "56d64bdb5380d9797336fcde301a9e31",
+      "src/components/ScrollToTop.tsx": "f619158bef56031e21fc929f71f0f293",
+      "src/components/TopLoadingBar.tsx": "2bee0a88ca6abfa56c06ee7c8328cf25",
+      "src/components/UniversalChatbot.tsx": "1a80f0cbd198154776f44dea7c736ec1",
+      "src/components/admin/AdminContent.tsx": "af9dc1fcbdb60eac631be5ea8902634d",
+      "src/components/admin/AdminDashboard.tsx": "ea7f26c91065428c675e328937655a93",
+      "src/components/admin/AdminEngagement.tsx": "59ae155416fed89ea12d9c4ad5aef0e0",
+      "src/components/admin/AdminEscrow.tsx": "aabd5025a40480d3abaf6b708325483e",
+      "src/components/admin/AdminFilters.tsx": "0d2f5665a2b2d28a62d6b5f686c54a7b",
+      "src/components/admin/AdminFinance.tsx": "3ae0d9b71bc48b49dc350cdc3116ccd9",
+      "src/components/admin/AdminOperations.tsx": "b6b9a9e83aa39b14b8e76afcd1ea01ae",
+      "src/components/admin/AdminOverview.tsx": "b8feabaffac7aa619a31167ccae88520",
+      "src/components/admin/AdminRevenue.tsx": "e483f4b38f1363b7f3423931e3e27de5",
+      "src/components/admin/AdminSystem.tsx": "ba454af52085eb36b47983a9551bab15",
+      "src/components/admin/AuditLog.tsx": "c583e65d446183295c7b6ba0849f380c",
+      "src/components/admin/ContentModeration.tsx": "401a0bb83faa8b04355b3d1063ae15a4",
+      "src/components/admin/DisputeSettlement.tsx": "bf40c180b934ccb942e4f5bb90288e38",
+      "src/components/admin/KpiCard.tsx": "6006e918efb21991fae61f08d30f45e7",
+      "src/components/admin/UserGovernance.tsx": "6ad5d266149f26f942119b06db7dfee2",
+      "src/components/admin/UserWarningsManagement.tsx": "649fa51a07496f7b604e5cb1e5cd33ca",
+      "src/components/admin/auditHelpers.ts": "7477b9cc7c9d904e77bd5702f81c4376",
+      "src/components/admin/hooks/useAdminMetrics.ts": "f3409a4681e7324a1110e65bedd92c4e",
+      "src/components/admin/hooks/useAdminOverview.ts": "e0d7f32c6c6838758ba8d2e743fafcf5",
+      "src/components/admin/hooks/useAdminRealtime.ts": "191cee82f30c77f4e02d32c8f2a766e9",
+      "src/components/admin/overview/EscrowVolumeChart.tsx": "e8b84ee6896b2b988d90931911489312",
+      "src/components/admin/overview/OverviewKpis.tsx": "e88cb6406d8390853bb3661b30aaa2cb",
+      "src/components/admin/overview/OverviewSection.tsx": "a72313e2737883a431d96702639a040d",
+      "src/components/admin/overview/PlatformHealthPanel.tsx": "228438a60e84bc84ab49a380d9fcf5ac",
+      "src/components/admin/overview/RecentActivityFeed.tsx": "e384d4ccadbe27f7d783989343797d3b",
+      "src/components/admin/overview/RevenueTrendChart.tsx": "e55464dd90043fe2c2f214e77faf8676",
+      "src/components/admin/overview/SubscriptionGrowthChart.tsx": "5e1b3fa87b0eeb670606860cba722f35",
+      "src/components/admin/overview/TopCategoriesChart.tsx": "66b5deaa729ebe73549b4c97f2c9d4ec",
+      "src/components/admin/overview/UserGrowthChart.tsx": "62c1f8a1f96de72a98c8afe2de049f73",
+      "src/components/admin/shell/AdminShell.tsx": "4696f5ce7de606e6177222c08f28b424",
+      "src/components/admin/shell/AdminSidebar.tsx": "d73c42dc903f0052afd0fd8ac6dd8ffa",
+      "src/components/admin/shell/AdminTopBar.tsx": "e16fa84165ce6d99e08a4633110f73f6",
+      "src/components/analytics/StripeReturnTracker.tsx": "a9097af6963f1e20681109155a1e92c0",
+      "src/components/artist-profile/ArtistActionsBar.tsx": "77a8d5f3a89531882f74f5f3db9bc7b4",
+      "src/components/artist-profile/ArtistHeader.tsx": "4d925416aadf6c0b1ca7f129eadf1704",
+      "src/components/artist-profile/ArtistTabs.tsx": "f553e4eb2d330c1fa3fcc9c3c3997ec3",
+      "src/components/artist-profile/ArtworkCardModern.tsx": "844004fa521f7f10041a6b3fda7040d9",
+      "src/components/artist-profile/MessageArtistDialog.tsx": "27db97754870ccd0e2d07481b09906cf",
+      "src/components/artist-profile/StatCard.tsx": "e9524c402c4ae8bd6fe273163cfb52fd",
+      "src/components/artwork/ArtworkCard.tsx": "312a19473b304201a2fc55995633029a",
+      "src/components/artwork/ArtworkDiscoveryCard.tsx": "3de64f6c05e7d13420f346c46b01f1e8",
+      "src/components/artwork/ArtworkFeedback.tsx": "19f1841a04dbf03c6f69f76f81c957b4",
+      "src/components/artwork/ArtworkSkeleton.tsx": "9d838eba850a7a8e598be45f04dcfe93",
+      "src/components/artwork/ArtworkUpload.tsx": "b6bdff89f5b2f3d8365b745bbf8e937b",
+      "src/components/artwork/SocialShareButtons.tsx": "b58a988fbdf85e1f934259b66318ab85",
+      "src/components/auth/ApprovalPending.tsx": "db93b0aa83ba01cd218394ff522c1e2a",
+      "src/components/auth/AuthLinkErrorHandler.tsx": "568d3512dc4776c46c5ed06856c894ce",
+      "src/components/auth/SignupForm.tsx": "356e6382119560734bc204acbfaeef10",
+      "src/components/auth/SignupHeader.tsx": "38798adc4634d70680c7218897766365",
+      "src/components/auth/SocialLoginButtons.tsx": "a3fbcb741622e1494881d913b24bae95",
+      "src/components/billing/BillingAddressForm.tsx": "916765e473fb30575880dbe108f11301",
+      "src/components/billing/InvoiceDownload.tsx": "8969145225a8c5f619b7e5936187676c",
+      "src/components/billing/PayoutHistory.tsx": "eab8f5e8a57e865e5be04e76e9117a56",
+      "src/components/blocks/BlockUserButton.tsx": "913c4c402ab713d443dd2b58e29dad24",
+      "src/components/client-profile/ClientAboutSection.tsx": "baaf7f24d21098535cdb47cc2e2cb476",
+      "src/components/client-profile/ClientBehaviorMetrics.tsx": "5e5af80a0828d332f153d9ba439e1fe7",
+      "src/components/client-profile/ClientProfileHeader.tsx": "d40cc7343c03729ac72b8fc541b9f7f1",
+      "src/components/client-profile/ClientReviews.tsx": "49b74715658dd3cc7dadbee63cb5f00a",
+      "src/components/client-profile/ClientTrustSignals.tsx": "ea176c17a622147c92b8ebb97b9a7b82",
+      "src/components/client-profile/ClientWorkHistory.tsx": "0e947ffc9d3e3293946caae15170de8a",
+      "src/components/client-profile/MessageClientDialog.tsx": "c718725cb5f7a5be0607826cf05e83c9",
+      "src/components/collections/ContentCollections.tsx": "9a745ed8acfa225f9f0cacca6b192551",
+      "src/components/commerce/AdvancedCommissions.tsx": "b4046c467bf75810d50a0addf335282e",
+      "src/components/dashboard/AIContentDetection.tsx": "b20f4a0b9a2a7d1bfeb679b638e647b3",
+      "src/components/dashboard/ArtistBilling.tsx": "fc1d02201f62a55b176e5d6a14b6deb2",
+      "src/components/dashboard/ArtistEarnings.tsx": "7c5aa185118b09fb37b31b038d6fa4ee",
+      "src/components/dashboard/ArtistHomeSummary.tsx": "da684c20bebc104ec27bbfd094559ce2",
+      "src/components/dashboard/ArtistNotifications.tsx": "247288a79827ab12617fd09aa0eeb7b8",
+      "src/components/dashboard/ArtistProfile.tsx": "440786d2bb123414e74b4ee512fd5c29",
+      "src/components/dashboard/ArtistPromotions.tsx": "305eb2abf1dc49be249690815a8ee7ca",
+      "src/components/dashboard/ArtistSettings.tsx": "f7399eba0abd0747dfbdbe6bf324da7a",
+      "src/components/dashboard/ArtworkManagement.tsx": "f6076467643e040f6ac338070a6dd7d4",
+      "src/components/dashboard/AvailabilityCalendar.tsx": "e3c447324a41fc58651de0fc63a43db4",
+      "src/components/dashboard/ClientPayments.tsx": "4432c080a1d8dfb48534d1bd9d11c38d",
+      "src/components/dashboard/ClientProfile.tsx": "aebd6fa7061ce3347ad04780797d3611",
+      "src/components/dashboard/ClientSettings.tsx": "9f6077ca273524f96ea3d39c7ddf3ac5",
+      "src/components/dashboard/DashboardAttentionRequired.tsx": "30e870a3956d399d32b3f8a8da87c054",
+      "src/components/dashboard/DashboardHeader.tsx": "60d05207fce24a87bd9e62320c2405c0",
+      "src/components/dashboard/DashboardMobileNav.tsx": "9d1776ba9bef3e081ed818359a335c76",
+      "src/components/dashboard/ExclusiveMembers.tsx": "4bf4799790845efbe37a5f020e781594",
+      "src/components/dashboard/FollowersList.tsx": "ab2e613d7f5a744cd41f98ab1e728620",
+      "src/components/dashboard/ProfileCompletionBanner.tsx": "600430820b64a37b91b54aa5cb0fe60c",
+      "src/components/dashboard/ProfileCompletionWizard.tsx": "7cfd0375e1bfbdf1d506921d62677522",
+      "src/components/dashboard/ProjectRating.tsx": "fc2290d9b435b69e0385e516795c1f78",
+      "src/components/dashboard/PurchasedArtworks.tsx": "9c32365dd1a51078fb7c499bca02d456",
+      "src/components/dashboard/SavedArtists.tsx": "2cc7578c32f67d7f71d37c80ed42507e",
+      "src/components/dashboard/SavedArtworks.tsx": "a65147ea7b3606e0634e88326774991d",
+      "src/components/dashboard/TabErrorBoundary.tsx": "87207e6cff7de6a97cbeaac7133573e3",
+      "src/components/dashboard/WorksTab.tsx": "46d08605b1f48358d40754efdd260273",
+      "src/components/dashboard/artist/AdvancedAnalytics.tsx": "efa0dcc35edcb5d532f1e3fc7d9cfcd5",
+      "src/components/dashboard/artwork/ArtworkAnalytics.tsx": "1c289e95b10e26f36777685396f940d6",
+      "src/components/dashboard/artwork/ArtworkBulkActions.tsx": "5d71db1a49eab94ab07cfe16cb87226c",
+      "src/components/dashboard/artwork/ArtworkEditModal.tsx": "9ac5a24d0b70fcda0f807d800bf7cf95",
+      "src/components/dashboard/artwork/ArtworkManagementCard.tsx": "ad194a686e2f99c04f38781f1c3845e2",
+      "src/components/dashboard/artwork/ArtworkSearchFilters.tsx": "7851c7db56d6030eb4bae8676cbd6880",
+      "src/components/dashboard/artwork/ArtworkUploadForm.tsx": "b8326c72d500fdc71d4efc7175edeefd",
+      "src/components/dashboard/artwork/PinnedArtworks.tsx": "4dd267ed262daf0c52283fb2a8bf4f63",
+      "src/components/dashboard/dashboardTabs.ts": "0349cbb61082d83147b0783c87777e0a",
+      "src/components/dashboard/earnings/EarningsAnalysis.tsx": "8e9633ab75c6788d7edcf4db375eea9c",
+      "src/components/dashboard/earnings/EarningsChart.tsx": "45ad1f47eead25040b20edfc6026ee03",
+      "src/components/dashboard/earnings/LazyAreaChart.tsx": "83f6d307125b16516ea56bd5bc485389",
+      "src/components/dashboard/earnings/LazyPieChart.tsx": "a3dce6feb36def2f9c4559500b5fd103",
+      "src/components/dashboard/messages/CHROMATIC.md": "b155cdcabd16fc63142712bc67a62a57",
+      "src/components/dashboard/messages/MessagingModule.tsx": "9ee006f886dd56c9f5b99e96b6e3ceb3",
+      "src/components/dashboard/profile/ProfileForm.tsx": "d37baae3c46e657dc952d8e02a6fa3a0",
+      "src/components/dashboard/profile/TagManager.tsx": "c5ef8259e74c827be2d1fc5fa0d107d5",
+      "src/components/dashboard/projects/ArtistSelectionModal.tsx": "355babbe9c34e732c82cfc644f17dc8b",
+      "src/components/dashboard/projects/ProjectDetailModal.tsx": "aedb1ad2c1be971f3eb9dae90eb4d961",
+      "src/components/dashboard/projects/ProjectManagement.tsx": "9a6bfd807af7954f20d2766336c60791",
+      "src/components/dashboard/projects/ReviewClientDialog.tsx": "0be1ad58e3dbac5ef0edf303078dc617",
+      "src/components/dashboard/services/ServicesManagement.tsx": "a2da15b823f452c83185e760538222ca",
+      "src/components/dashboard/ui/DashboardTabBar.tsx": "84417f0b50e2810c346643c274d9e3ad",
+      "src/components/dashboard/ui/SectionHeading.tsx": "280a091d6cd6dfff10d8dbc347843f09",
+      "src/components/dashboard/ui/StatTile.tsx": "1861990bd0315e90e489ce5b2cdabbd8",
+      "src/components/dashboard/ui/StatusPill.tsx": "33bbce3c52a73bc7477597e4e551b80f",
+      "src/components/discovery/TrendingAlgorithm.tsx": "8f458c7042d157c7d62194960add179b",
+      "src/components/explore/ArtistCard.tsx": "14b96c00da00df28b47c265d8fd2cd36",
+      "src/components/explore/ArtistFilters.tsx": "860b88687bd11ec38fc57892a6bcc70f",
+      "src/components/explore/ChatMessages.tsx": "fe4232b996fa6f8429608dd2d2d09cd1",
+      "src/components/explore/ChatbotArtistCard.tsx": "72ae46a79d39edc6efbada6ba0d53182",
+      "src/components/explore/ExploreFilters.tsx": "a7c39aea49ac26afd84524273cafdd96",
+      "src/components/explore/RecentlyViewed.tsx": "65a238dbdb9f4b894330f7a0361182ca",
+      "src/components/explore/TopFilters.tsx": "04d6bb3f8acb50b40bb0952221a429b1",
+      "src/components/media/AdvancedAudioPlayer.tsx": "0783ab75385d02bb8f073d9ba63e24ef",
+      "src/components/media/AdvancedVideoPlayer.tsx": "389607eb585cbd9d6b1fb081fae63252",
+      "src/components/messages/MessageAttachments.tsx": "c4c8398a8caeda7371771a72c90e8d13",
+      "src/components/notifications/NotificationCenter.tsx": "42dd857ff6f84906c0b67b3261fa11fd",
+      "src/components/payments/ArtistEarningsBanner.tsx": "47b3e6be0decdcfe51a7acd428144f3c",
+      "src/components/payments/ArtistPaymentStatus.tsx": "531f50120c4c36aa0265929735441f62",
+      "src/components/payments/EnablePaymentsDialog.tsx": "c5bd1d614bda91f8f52d747dcf84fad6",
+      "src/components/payments/PayArtworkButton.tsx": "465d3a1d272410a3bae39365770a6c4e",
+      "src/components/payments/PayMilestoneButton.tsx": "410bd9dfa8ffd9f1efa99939d8c21745",
+      "src/components/payments/PaymentMethodBadge.tsx": "57ad5eed86824cafc40708952a2c5bea",
+      "src/components/payments/__tests__/PayArtworkButton.test.tsx": "b55d45b1c14d15f18e43ab47c6a2ff76",
+      "src/components/premium/FeatureLimitBanner.tsx": "05fd1268f75cd8f074814861447f0d5a",
+      "src/components/premium/LockedFeature.tsx": "8a79d872e70e08bd5c7f39d5b15e830d",
+      "src/components/premium/PlanComparisonPanel.tsx": "6edd72d2c3c25a3aafe31a2bf86a47ad",
+      "src/components/premium/PremiumMembership.tsx": "af63ad29b618889c2976c11fd32a5247",
+      "src/components/premium/PremiumPanel.tsx": "642d0adc8612ac7c1a5d936781c031cb",
+      "src/components/premium/ProSuccessAnimation.tsx": "ca234947d8d5e6894b2f9928cf4795f5",
+      "src/components/premium/ProUpgradePrompt.tsx": "59879cec985d6d022fa0cf82edd9970b",
+      "src/components/profile/PremiumBadge.tsx": "eb02aa44ea5322e9ef63ddf84edcae27",
+      "src/components/profile/ProBadge.tsx": "b870358e673495d565268bc753144aaf",
+      "src/components/projects/CreateProjectForm.tsx": "1038041a1f58f7acd7cb9d3dddff8c90",
+      "src/components/projects/DisputeDialog.tsx": "e971dd5e1ae40314d06128599c17416f",
+      "src/components/projects/MilestoneCard.tsx": "093bcabd0414c6f95d2dea360ada41e6",
+      "src/components/projects/MilestoneReviewDialog.tsx": "20d2fb68998729fe4dddc4b17546d8ef",
+      "src/components/projects/MilestoneSubmissionDialog.tsx": "156071711c08b02015603c535fe85c9d",
+      "src/components/projects/MilestoneWorkflow.tsx": "86d1c632af980ed698f6b077d071c107",
+      "src/components/projects/ProjectActivityLog.tsx": "3825fa4e6e8f00d492e34a04286391b2",
+      "src/components/projects/ProjectReviewDialog.tsx": "df5b6c4fe4b4c762de8f01c29739f31f",
+      "src/components/projects/index.ts": "93fa93f05602db899a66f5d5bb86828c",
+      "src/components/recommendations/PersonalizedRecommendations.tsx": "fe5195c6076b99cd1b2aa1514e979ebe",
+      "src/components/reports/ReportDialog.tsx": "eaba6ecf6e3ce5e90f91795deb0909c0",
+      "src/components/reviews/LeaveReviewDialog.tsx": "9a7e046c794840bcc383bbc81da2a093",
+      "src/components/reviews/ReviewCard.tsx": "511c8727998f72a85fb6c363d15678ba",
+      "src/components/settings/ChangeEmailForm.tsx": "06c7e80895a03f6c0e6106df7f9f0bb8",
+      "src/components/settings/RecoveryOptions.tsx": "56baeb1f351996df4eb4443d9f838258",
+      "src/components/settings/SubscriptionManagement.tsx": "1ce08c8de38d2a1ab947a378c1645413",
+      "src/components/settings/TwoFactorSetup.tsx": "32ab84d370fcb5ca94862c28814e10e4",
+      "src/components/shared/ConfirmDialog.tsx": "5d1e98f708d1fcb35b0eff709235faa8",
+      "src/components/shared/EmptyState.tsx": "863a38adc76b8c86fc95f48fe7934cb1",
+      "src/components/shared/FormField.tsx": "8813ba4d1199ffb7fe72e6e80f849195",
+      "src/components/shared/MessageBubble.tsx": "ad25a51091879e1a32bf7a232a8c394d",
+      "src/components/shared/PageHeader.tsx": "10b752ea9fd633ace305c08f1b363702",
+      "src/components/shared/RetryableError.tsx": "665df49a245d7eaac2700fa4b54e60af",
+      "src/components/shared/index.ts": "08afac0b99427e3d0ebdeb039e9bbfde",
+      "src/components/streaming/LiveStreamPlayer.tsx": "797e3f91830c6b3462364a967b4b60e7",
+      "src/components/ui/LikeParticles.tsx": "e1c6f667b2c9a22bc0cea16a627bc9ea",
+      "src/components/ui/LogoLoader.tsx": "ad8511f6009808b6a7f4b0c50442e6a3",
+      "src/components/ui/StarRating.tsx": "c8f79575af190dfa827f1cb8fcb75e4c",
+      "src/components/ui/accordion.tsx": "7dffb7323a9ec68a1e365c7f5f871f12",
+      "src/components/ui/alert-dialog.tsx": "17a0f76e161a6f5631808d4846ffd519",
+      "src/components/ui/alert.tsx": "8c6dc824ccf0f2c0554efbbb73b59159",
+      "src/components/ui/aspect-ratio.tsx": "ea9c6ff6c2931b5089972bfba3fa5c1f",
+      "src/components/ui/avatar.tsx": "f5b351a4f2136afdf8e1943844bfa704",
+      "src/components/ui/badge.tsx": "bfacc12778d444a56f0eb9600b7cc863",
+      "src/components/ui/breadcrumb.tsx": "f6baf6cc3b188bed391f03ae55e6f9ec",
+      "src/components/ui/button.tsx": "4812fe2ade3175cc9d07fa13c2459064",
+      "src/components/ui/calendar.tsx": "118522027ad0dcb07f0c9d4edf0fe976",
+      "src/components/ui/card.tsx": "3d52918c382195001b6b662028383112",
+      "src/components/ui/carousel.tsx": "b704b2be85fd561c08b7dd9d283a5c95",
+      "src/components/ui/chart.tsx": "8d4b13c80ec8ade9908712155bf0d117",
+      "src/components/ui/checkbox.tsx": "f61b913ae5e8d0ed2bef156202cd524a",
+      "src/components/ui/collapsible.tsx": "8bcc61ee503a05663fb77ad9b7ec064a",
+      "src/components/ui/command.tsx": "560779c4f94e1d0c97c774985da0881a",
+      "src/components/ui/context-menu.tsx": "d029fc8f96ba7c184fa680020833c47b",
+      "src/components/ui/dialog.tsx": "c30bced1b1b007622796c74026601fcd",
+      "src/components/ui/drawer.tsx": "574b55dbeeaa66479fc4e1e3bce0a3cf",
+      "src/components/ui/dropdown-menu.tsx": "1a0b4550895e3586bd06ae59b401d89c",
+      "src/components/ui/form.tsx": "f258d3cfc207050c98383d12df1412d1",
+      "src/components/ui/glass-button.tsx": "2e9cb1dac50166484760b0138ced0ec5",
+      "src/components/ui/glass-card.tsx": "f43422668f930b316435e47f2044f602",
+      "src/components/ui/hover-card.tsx": "d424b76f48059be843eccbe3eac3eeff",
+      "src/components/ui/icon.tsx": "fb50b2bd793e29e28d3237e507965f43",
+      "src/components/ui/input-otp.tsx": "f172be5a728a6cea5bd76bccb57de0e9",
+      "src/components/ui/input.tsx": "d358ab140b1f42399e3c1425079da7d2",
+      "src/components/ui/label.tsx": "676718e88b2a373fbdedb36c2133ffbc",
+      "src/components/ui/menubar.tsx": "72bd81862941f78a439ca1da77ced6d9",
+      "src/components/ui/navigation-menu.tsx": "a17b5acd2f7729603b835e36fc380107",
+      "src/components/ui/pagination.tsx": "de159ac89490951ee82b4991f604e394",
+      "src/components/ui/password-input.tsx": "d7ec6034dd1b8269296f2d6c549f1400",
+      "src/components/ui/popover.tsx": "84841e609d9a473c41aaaab936edc092",
+      "src/components/ui/progress.tsx": "83b6084832ff07b36972eb96ba66c7f0",
+      "src/components/ui/radio-group.tsx": "9ab99ca4fe1a2d2a4c22c496e1740661",
+      "src/components/ui/resizable.tsx": "cf5896bc9f1524c3f3fb2d4f24eb54bf",
+      "src/components/ui/scroll-area.tsx": "3e1e734857c9c0fee9fc45b520820ba1",
+      "src/components/ui/select.tsx": "d6e6839a00a2661e0a97316c31632924",
+      "src/components/ui/separator.tsx": "4d56668fcd34a74d718d6c63477e79c1",
+      "src/components/ui/sheet.tsx": "ca1efa545332bd352c95e1676ec6513f",
+      "src/components/ui/sidebar.tsx": "e920a432a533b75d88250e8c40373c54",
+      "src/components/ui/skeleton.tsx": "a2e241789958712babfaed858f83f4e1",
+      "src/components/ui/slider.tsx": "36e18d9ca1ee994f55b9d1dec6f87bcd",
+      "src/components/ui/sonner.tsx": "eed5868a799f2a5e210476926ae58fac",
+      "src/components/ui/switch.tsx": "78ba78af2669e379b79cd600ef21deba",
+      "src/components/ui/table.tsx": "23c64213f019c3d708e6edd43e407610",
+      "src/components/ui/tabs.tsx": "61e48667afb68b2517dea9d2e79b6184",
+      "src/components/ui/textarea.tsx": "146d2210389ad2a6ac0bfe894b48747e",
+      "src/components/ui/toast.tsx": "e570a62c8ca1db8c4e8fdda179d3fc4a",
+      "src/components/ui/toaster.tsx": "d0e062810c47a46b9bb4e8ea19875a02",
+      "src/components/ui/toggle-group.tsx": "6338f2936a2474998e1e546c6a1664a6",
+      "src/components/ui/toggle.tsx": "f418e1ebcc0cafc9795a6175a663706e",
+      "src/components/ui/tooltip.tsx": "befda6e5f959452b46f31b1c97693608",
+      "src/components/ui/use-toast.ts": "4f094014a1315ca1081cbdc7f78d55cc",
+      "src/contexts/AuthContext.tsx": "e9e483a00221d92c3bae2c5b2aebb424",
+      "src/contexts/CurrencyContext.tsx": "bfa5aa98da8668ef2c8e03e0528b21f7",
+      "src/hooks/use-mobile.tsx": "c93809064ee83079546aa279a377386c",
+      "src/hooks/use-toast.ts": "bc4be55df07bc8727d5df9ed7799ad64",
+      "src/hooks/useAdvancedAnalytics.ts": "289501bd03c94efe0f888e27e6ff1023",
+      "src/hooks/useArtistAvailability.ts": "8c85ec5a4206087c204c28a9768b2102",
+      "src/hooks/useArtistPaymentAccount.ts": "3f5b3b0157ef6e9f070025510131c1e1",
+      "src/hooks/useArtistPlan.ts": "639ea23fcddba2516096ac52f51df9c8",
+      "src/hooks/useArtworkFeedback.ts": "cd559f580df5bca4cb8dd292d782f86d",
+      "src/hooks/useArtworkPayment.ts": "897367edce301d5cc88d558fb7b50161",
+      "src/hooks/useArtworks.ts": "5adf58c21ff5e35d00a1e8fc4b688694",
+      "src/hooks/useAsyncAction.ts": "074728bf168a77046887daed96fb7d89",
+      "src/hooks/useBlockedUsers.ts": "d3b89506a91305b259bfd6a93e69c17b",
+      "src/hooks/useCategoryCounts.ts": "22fc3b9acf7cb75b263cd5464f7063aa",
+      "src/hooks/useChatbotPreferences.ts": "41eaf54bccdeabda778d7eff3208ee03",
+      "src/hooks/useCurrencyFormat.ts": "07692cd736e3560991ebdf65d5e5fdf1",
+      "src/hooks/useFeatureGating.ts": "1b8beefa00e8d1a08714b0553fc24653",
+      "src/hooks/useFeaturedArtists.ts": "9afb9ae78595e103e6f7f6796990a9c0",
+      "src/hooks/useImpressionTracker.ts": "404ff06136f3945d4db37550a96096e5",
+      "src/hooks/useIsAdmin.ts": "60954c4471e6d76520677faa9f7846a4",
+      "src/hooks/usePageVisibility.ts": "a5e6dc8338882fb0db75d956d8ad99a7",
+      "src/hooks/usePaymentGateway.ts": "5fb578f0a0b63c4b635ea803c082e8ff",
+      "src/hooks/usePlatformReviews.ts": "a63c62d12ebbd883fad0b554ef9dcdf4",
+      "src/hooks/usePremiumPayment.ts": "b09ac7aac908c03bf9661df2f6d72784",
+      "src/hooks/usePremiumSubscription.ts": "673821e58e1f595387fb7936a9e54d94",
+      "src/hooks/useProfile.ts": "ec30a116ae7da7f04dd11310d406b2ad",
+      "src/hooks/useProfileCompletion.ts": "1a2d149834085eceea75441db6296045",
+      "src/hooks/usePublicArtworks.ts": "1eba191e7f3e265d0c073556eca5293f",
+      "src/hooks/useRazorpay.ts": "fd9f99f1a9c0f552bfebb23f5e760cef",
+      "src/hooks/useRealAnalytics.ts": "c2841ccde70a3fbaf7dd49b1b0210c22",
+      "src/hooks/useRealtimeMessages.ts": "7afa7eb5185da951bfeb96db285f32ed",
+      "src/hooks/useRecentlyViewed.ts": "7a5eca2a868e369af84711ff2aab2009",
+      "src/hooks/useSavedArtworks.ts": "e3514d873e6a35fb01b59ff8b804b153",
+      "src/hooks/useScrollAnchor.ts": "88517bd11357f26c6acc6089b22b1fec",
+      "src/hooks/useScrollbarAutoHide.ts": "d48a4c78516bbea609d1aa0027e1d620",
+      "src/hooks/useUnreadMessagesCount.ts": "c06bed0ee881ab414b23387afb80b348",
+      "src/hooks/useUserRole.ts": "8c1f9d8d0cb91def08b1128579ffecd6",
+      "src/index.css": "f1024b6fc7a4b516154093dd1727bbad",
+      "src/integrations/supabase/client.ts": "c8f6ecb957b7f67bd75969812979a8fb",
+      "src/integrations/supabase/types.ts": "865fe301c1838794ec139c9a2188ab74",
+      "src/lib/__tests__/assignmentState.test.ts": "0b8cc41b51032bcd33282b031cdb24a1",
+      "src/lib/__tests__/premium.test.ts": "4a5ca54e7f8b19a75f4111cae1dbe26c",
+      "src/lib/analytics.ts": "ed4f54cc38f47ee3cac0304ac94f33ec",
+      "src/lib/assignmentState.ts": "e5817944f42d7c4104773f6be9884ec0",
+      "src/lib/default-images.ts": "ab9e21f81f474f04999a54452567d91f",
+      "src/lib/image-optimization.ts": "1d469c14b7dc63732de2bd28fae821ac",
+      "src/lib/mcp/index.ts": "84d4a16a2a7e088668d39fd289f7c239",
+      "src/lib/mcp/tools/get-artist.ts": "a9927ef331f608a6ab9190f399473b52",
+      "src/lib/mcp/tools/get-artwork.ts": "1c927695a2086f5f93ca8a44fda9bd8b",
+      "src/lib/mcp/tools/list-artworks.ts": "8a1ebb6da5ddfa922c59d42d7ca6604e",
+      "src/lib/mcp/tools/search-artists.ts": "ea005ac82a9d968fc1188126c9a03fb5",
+      "src/lib/notificationLinks.ts": "56e8c9a5da52b4303f8c170bf11da239",
+      "src/lib/payments/__tests__/createStripeCheckoutSession.test.ts": "02241dc4c56db00a73bddd4f87596fa0",
+      "src/lib/payments/createStripeCheckoutSession.ts": "07d2255d5f35e9178ea2a75c3ebb6d7d",
+      "src/lib/payments/logPaymentEvent.ts": "4c848675239e3674c171185279ee5d95",
+      "src/lib/premium.ts": "55358c8bea83c03eb55c741d0a583dac",
+      "src/lib/realtime-sync.ts": "f85b9e3f1f8c76904760b6dd8cd634aa",
+      "src/lib/storage/signedUrl.ts": "be82d99eb1f8f97922651c39534975f3",
+      "src/lib/uploadWithProgress.ts": "e234bfec1b86a968a68891486e7b018b",
+      "src/lib/utils.ts": "5a6fd53fdcf2be529e9cc0b718fde352",
+      "src/lib/validation.ts": "eab24a92ef9449e1cbf7798452aeb22d",
+      "src/main.tsx": "c620a3f213733e996ca8829c038e022c",
+      "src/pages/AboutUs.tsx": "1b1cb9a7c0f4450d69ed947f25af8b1a",
+      "src/pages/AdminDashboard.tsx": "ed163185c46aff89ba41905d320a18e4",
+      "src/pages/ArtistDashboard.tsx": "ecb4438adc3a23276b97fe49b28c9c78",
+      "src/pages/ArtistProfile.tsx": "356e59115738a773d10f3fb536a06247",
+      "src/pages/ArtworkDetails.tsx": "353e08c75beb71d05ee3b501b7225aae",
+      "src/pages/Categories.tsx": "a12ae33159e9391efc15c0cbba119f83",
+      "src/pages/ClientDashboard.tsx": "6380338f7aff33cf24ff7fe2823cdeaa",
+      "src/pages/Collections.tsx": "2ef6423a280135e27f1a9aa3931e113e",
+      "src/pages/Commissions.tsx": "b075f6982be565a5fa5baf0b138d9455",
+      "src/pages/ContactUs.tsx": "58b6063a4084a7a96d46a6cc5ddbf59d",
+      "src/pages/EmailVerification.tsx": "dfc3cb40de6b3ed1c9ac9c8591fec715",
+      "src/pages/Events.tsx": "ce5f69cdac485952596a2dc0a8c435f6",
+      "src/pages/Explore.tsx": "f07664c26b2dab6739541b131df7add4",
+      "src/pages/ExploreArtists.tsx": "0f2a24914fd50782bd5e2ea1fe8f2fd4",
+      "src/pages/ForgotPassword.tsx": "46263c7aa55c21a4b12b50536b847b22",
+      "src/pages/Index.tsx": "fe4253708e3f78eef2a3877bfc20b3d0",
+      "src/pages/LiveStreaming.tsx": "3e1c2fea7361f137d9305b2e3800c9b8",
+      "src/pages/Login.tsx": "13c2d1424e616b05eaf6254af4a632e9",
+      "src/pages/Merchandise.tsx": "f1ab80e2b2c2a9ab8e8311ad07f30c5d",
+      "src/pages/NotFound.tsx": "af19b9426e305b32d9a1c975922cbf8e",
+      "src/pages/Notifications.tsx": "6c46ee70844d507af1759c73f603fed3",
+      "src/pages/PrivacyPolicy.tsx": "92c4edae810082cc52617cd9c3956936",
+      "src/pages/Recommendations.tsx": "36d43328383556f79ca018dc057f3981",
+      "src/pages/RefundPolicy.tsx": "e13f1385b11c3b0285bd5dc76b4af46c",
+      "src/pages/ResetPassword.tsx": "d82af8d6b032664e3b7e69660c73991a",
+      "src/pages/ReviewRedirect.tsx": "a062a270c071813108877bd4046c82ff",
+      "src/pages/Signup.tsx": "b5fe11d6ed012ed650100f0615740d56",
+      "src/pages/TermsOfService.tsx": "8726c84789bb905ca9c841d2cbba93b4",
+      "src/pages/Trending.tsx": "f8b1ab6015207ea25132c3fe597578ad",
+      "src/pages/UserProfile.tsx": "56526dc12a3def05508300d95118286d",
+      "src/providers/RealtimeProvider.tsx": "2a3cfcd310ee302ff7ab8a06d623237d",
+      "src/pwa/register.ts": "3b7c36d97a6803d90d927c7e1b034330",
+      "src/styles/homepage-hero.css": "60d13f66e2f40d8a1c00a8b3a4ad8960",
+      "src/test/setup.ts": "485f970cbfc55dccf713945341c66c7e",
+      "src/tests/run-tests.cjs": "55fb630f27334e079a8a5132baf82503",
+      "src/tests/run-tests.js": "df095473006953da14d13e92909084da",
+      "src/vite-env.d.ts": "11ecfcbd6f7344db8ce9e9ae76e70a6c",
+      "supabase/.temp/cli-latest": "7b883c312eac5831a2e39b617190783f",
+      "supabase/.temp/gotrue-version": "51d146daa078666d0033646e566e4cec",
+      "supabase/.temp/pooler-url": "bdea0cec59bec3c11a693b8cbc3ec066",
+      "supabase/.temp/postgres-version": "a5e3af3b9ebadad49ee1e8fbfd6a5dfc",
+      "supabase/.temp/project-ref": "4eccb859e7cd786bca1faea75ded773b",
+      "supabase/.temp/rest-version": "8278e9a799306374b74c2d5a817191e8",
+      "supabase/.temp/storage-migration": "3cc1e018b25bda1ddce2603f1775f25a",
+      "supabase/.temp/storage-version": "e22020a05c9b116cb719a295fe3e00d7",
+      "supabase/config.toml": "fcaf67d4593593291a889922b6be90ce",
+      "supabase/functions/_shared/posthog.ts": "405b58e0627f94782975ab7c8f256b56",
+      "supabase/functions/_shared/rateLimit.ts": "b74c33b8d63fd078081f6a00b44f2aba",
+      "supabase/functions/_shared/timingSafe.ts": "e3c33f0d81bde9553c6a5bb340d2f6ed",
+      "supabase/functions/_shared/timingSafe_test.ts": "707796776bc3fa7dad05850b2840edb0",
+      "supabase/functions/artist-gpt-chat/index.ts": "161ce9cca8ec76bfd7b6d1ac9f2c01cb",
+      "supabase/functions/auto-approve-milestones/index.ts": "d85bc841a52eed50962ec2a8d19950e2",
+      "supabase/functions/create-artist-razorpay-account/index.ts": "581042d9be5ff1423a4784e137a0f517",
+      "supabase/functions/create-artwork-order/index.ts": "7936ad31840a7a5da71b28294ef57ee3",
+      "supabase/functions/create-checkout-session/index.ts": "0e5ce1664b3e93922629334e7aba7fb7",
+      "supabase/functions/create-milestone-order/index.ts": "32c595348553c446d9ff5ad7feb0507f",
+      "supabase/functions/create-premium-checkout/index.ts": "76db7ea7405970eea269201cbcc9b34f",
+      "supabase/functions/create-razorpay-subscription/index.ts": "7f8e804a5309ae01a458e6d12bd904f2",
+      "supabase/functions/customer-portal/index.ts": "06c563b5a91eba68ec789828325b358a",
+      "supabase/functions/delete-artwork-and-media/index.ts": "850bf5022bff10cf2826f236e9a4e95d",
+      "supabase/functions/get-artist-dashboard-stats/index.ts": "759a1523075c8b8dd4c30464a65376f6",
+      "supabase/functions/mcp/index.ts": "534e6867a488a46cb0054c7f82d4800e",
+      "supabase/functions/posthog-insights/index.ts": "9deda4c564239daf18cef4a126b52612",
+      "supabase/functions/razorpay-subscription-webhook/index.ts": "6be716c53e722a987b62713919e126cb",
+      "supabase/functions/razorpay-webhook/index.ts": "0ec4f4a5ae597dd9a1dd856db6218511",
+      "supabase/functions/release-milestone-payout/index.ts": "b8e10dff9f1fad62b5381d4a2d8b6cb6",
+      "supabase/functions/report-content/index.ts": "d5e9d64566afce3af0fb2468af88990a",
+      "supabase/functions/resolve-dispute/index.ts": "8be24e7f95fdb1e542e4d146bce0c146",
+      "supabase/functions/stripe-webhook-handler/index.ts": "20c263bc3bdc6466eeef4b471df20ac3",
+      "supabase/functions/universal-chatgpt-assistant/index.ts": "494ac6750702e06186ed6412c16d1123",
+      "supabase/functions/update-user-profile/index.ts": "98bb7bc4a269e71895a4e5c4fce7576a",
+      "supabase/functions/verify-artwork-payment/index.ts": "8211961e86c7e0d7c541e2d846d884b4",
+      "supabase/functions/verify-razorpay-payment/index.ts": "8443f41128312725d374740e482c0f61",
+      "supabase/migrations/20250614180818-35d407ed-092e-4b14-9249-a8c687795096.sql": "9fccf7a688e910ef377dc9cbfe0bd4d9",
+      "supabase/migrations/20250615075006-d88884d5-dd6d-4831-9445-3c44d8f0fda2.sql": "21a9d0b6155699f2cff09799141c08d2",
+      "supabase/migrations/20250615100520-63c22e0d-4aa0-43d0-8f73-d183ec383bbd.sql": "6be021729465dad660823dd139657a77",
+      "supabase/migrations/20250615121338-ef8b33a9-4b06-48d1-9dfa-084fba797cc3.sql": "194b4499e45625ac03ce85fc64b006e7",
+      "supabase/migrations/20250615125240-bf784a7b-2501-4e30-89f7-ae00f8aa3dd4.sql": "941fe0c296db80977621c3b87f4ecab4",
+      "supabase/migrations/20250615214816-13c6daef-2513-4212-9432-17ac78766e41.sql": "484d3a712912248a4443328ad9e4317b",
+      "supabase/migrations/20250726225840-4c0a9820-898f-4ead-9db7-1d53f69c9cbd.sql": "7047ea9db234d3f89774a8ed8b896672",
+      "supabase/migrations/20250922122725_7ba180da-7d86-48e3-a415-953bab53281e.sql": "0248a61b0cf7b2b040466b7aad06b4dd",
+      "supabase/migrations/20250922122835_26a3d4a4-c938-48f3-b270-5c6f82ba07ce.sql": "0248a61b0cf7b2b040466b7aad06b4dd",
+      "supabase/migrations/20250922122922_797b1639-1444-4a66-a269-d835bbdf3c8a.sql": "b682b5a075a4a5c1dfdc522548997e53",
+      "supabase/migrations/20250922123005_a80cf388-2241-4b97-90b1-c257ed6bba58.sql": "9ae55cfd86b5ca0fec981d7c755a0c7a",
+      "supabase/migrations/20251223195754_f3f45cdc-0aab-4027-b024-7760f4410098.sql": "462c3ab41634e5e9f1475724f58a5bbd",
+      "supabase/migrations/20251223203111_af4c404e-06a8-40a8-80e6-8f1cca155cb9.sql": "100b50a54643af50b3072bc6f7cc2900",
+      "supabase/migrations/20251223205457_ebe7cda7-1053-4b39-8ba1-395a1f17a3d1.sql": "b71a25c75000bff718d7e10cd118c366",
+      "supabase/migrations/20251223205549_f3e4c014-3ef0-4e89-acec-6468c0730222.sql": "207e68e2639ee0f47cdb8ed1ed53a717",
+      "supabase/migrations/20251223205640_17f46ae3-220b-4757-8a99-2cf688c7a264.sql": "eaec0152b3ae1bd9423de74a7de55e33",
+      "supabase/migrations/20251223210011_e7ec09cf-18ee-4f8b-9e3a-958ec5669cf4.sql": "618c3549b95db9e0e33998d49a66677f",
+      "supabase/migrations/20251223221548_1c331c0e-3997-4e30-8243-65d624ca1c03.sql": "8f6292afa036f04e4a2851d1c9abc8ed",
+      "supabase/migrations/20251225215631_c8c8dbc7-45bc-4b70-91c6-a93296b7c557.sql": "8f25d8c8e262861d44eb1d5b1713c3d5",
+      "supabase/migrations/20251225220439_0a523d4c-c974-41d3-b81e-f0f47cb4a757.sql": "926ebba2fae8bf4fae3e0f74ba2ad52c",
+      "supabase/migrations/20251225221123_a129f5bd-9722-4431-a98e-ef92a3d8363e.sql": "357169d2e9d4d2c7a6b33de1cbe2f991",
+      "supabase/migrations/20251225224055_52524edc-811f-486f-8405-b5bb31b05ec4.sql": "378b867b7245052bd4cd4f4ca6a0def9",
+      "supabase/migrations/20251225224451_43c2f305-7379-4a91-bd0d-0fed7526b6d4.sql": "f2c4f85101ce1f762d0fa9ae20b9dd93",
+      "supabase/migrations/20251225224919_76da3cf7-08c2-488f-b8f1-91bffdf5cc02.sql": "a97deb19cd25e38645ce519660b7a0f1",
+      "supabase/migrations/20251229095335_7108fe02-adf5-4ee9-aff2-d349bb1a7c21.sql": "cdaa817623b26ec02786f55b48cd4b54",
+      "supabase/migrations/20251229115616_e9e1c90f-2123-48a5-a024-722f8d32442e.sql": "af7c887ea2bdf3ef1e095b9b33f362ea",
+      "supabase/migrations/20251229115652_8d70d10d-19a9-4cbe-b3aa-fcfa2ef6ffb1.sql": "4eb57e3a39815e7e7a969137223d96ce",
+      "supabase/migrations/20260103121026_34e2b941-88f2-4ef7-99d2-fdf123d92a9b.sql": "58ba473b992a1ff7a2543e7ef5dd9f54",
+      "supabase/migrations/20260103121945_274f16b4-ddee-479e-8be8-694c9dae6011.sql": "127348cac20d07c298e5141712d5a86d",
+      "supabase/migrations/20260103135014_02bb09e3-7037-4eee-a9b7-50e3f53ed8d2.sql": "27bbd5db47225db34772ce3abb2ef4a5",
+      "supabase/migrations/20260103135913_fb0d99a6-6c4d-4227-8d0c-e7ea0f9384bb.sql": "bce9776aee84a73d85cee423c155f5b3",
+      "supabase/migrations/20260103172631_b4cd5eaf-1117-4d7d-b54c-c120defa5727.sql": "2d399e3da51a0467c35c55b4122e453f",
+      "supabase/migrations/20260103190623_2739557f-25b9-45f9-8756-834bb94842b5.sql": "b419876ca2ba93675bae063efc788dcf",
+      "supabase/migrations/20260103191030_b2190163-6a1d-415e-b2b2-83c946f02503.sql": "ae849aeb54df9a6dbc5f2590e9591a64",
+      "supabase/migrations/20260103193420_c5e208da-a94f-43a0-9df7-370fc4fbbe5a.sql": "88eac97870b38c12c7fd0ad2a2732067",
+      "supabase/migrations/20260103203712_907a393a-c49b-4746-aed8-23645319bd4a.sql": "97816bf5ade53b82e2098594cac86031",
+      "supabase/migrations/20260106201332_8b16061d-bcc9-46de-abed-27315f13d871.sql": "e4ae40376626a0b21cbee465a0126a02",
+      "supabase/migrations/20260107110811_1b24c346-2c8c-44ad-bd0b-e532a840ff74.sql": "958bc5a749ebac98e2ea6c929a6247ca",
+      "supabase/migrations/20260111123016_6a1e18ed-af2c-4b15-ac86-1667894a0f3b.sql": "5468e2d9454002ae58dbdf59ad9db209",
+      "supabase/migrations/20260111124640_7fc2b189-805c-4655-a2a2-dedc15518cb0.sql": "245c03a884570a337f599b49ad7fe945",
+      "supabase/migrations/20260112162215_f646c9d3-2a1e-4126-bd34-2707e9d44037.sql": "d7d887767944f3bfacb2921e4ae79730",
+      "supabase/migrations/20260116075427_09743faf-f646-4697-9537-924e11dcab11.sql": "67bba622cee3ed64c7480597e92bd686",
+      "supabase/migrations/20260119065852_49347316-7d7d-47cd-bf31-0be781666be2.sql": "9552e3d535de94c8e07e610888a1ba8b",
+      "supabase/migrations/20260122213554_5978202c-42d8-46b0-aca9-bf2c2b7e8d65.sql": "f8ec318e2841ebfd9e69fe31d142161c",
+      "supabase/migrations/20260131053051_cd443536-a4a0-4aff-aaca-6243254896a1.sql": "d60ff93994a49fdca9422b900b5a2e40",
+      "supabase/migrations/20260204084346_f3c5d778-1680-44ab-9bdb-a7512cd7b9a5.sql": "19f216c4a1609a05c31f6d49ad090c5b",
+      "supabase/migrations/20260211120000_milestone_escrow_status.sql": "c8f5c2a00ab66f263ead4df352c69784",
+      "supabase/migrations/20260212000000_add_delete_policy_messages.sql": "8da7be2a24e25459b82e106daa6c8c0e",
+      "supabase/migrations/20260212000001_add_clear_chat_timestamps.sql": "7391e2fba5ef17121dd8ae569543f664",
+      "supabase/migrations/20260213000000_exclusive_memberships.sql": "e60910b6cbab8e9694c2790cebdf2301",
+      "supabase/migrations/20260216120000_enable_exclusive_memberships_realtime.sql": "95eeebf7d97aabfc92e29360b0cecde5",
+      "supabase/migrations/20260301_admin_realtime_patch.sql": "2d2e6311092f971de8acc21cce223764",
+      "supabase/migrations/20260301_create_audit_logs.sql": "ad5bbf480464aca26dff553b5970845a",
+      "supabase/migrations/20260310050511_allow_admin_update_artworks.sql": "e284d13c73cc5832180742103781d4e2",
+      "supabase/migrations/20260315000000_enable_subscribers_realtime.sql": "4c818dc6f2d3afd26ae196144b1a8bc7",
+      "supabase/migrations/20260315175018_add_currency_to_projects_and_services.sql": "b97b0a1c271bb22908b8f28cd1b134bd",
+      "supabase/migrations/20260315222737_multi_currency_system.sql": "d1c2ae70af0582da0c8154e570a534dc",
+      "supabase/migrations/20260316135500_fix_currency_columns.sql": "9fc5981a9d4ec95a66d2e0524503e064",
+      "supabase/migrations/20260316193000_allow_project_deletion.sql": "86a0340f342d16d00c67cef8d8907f79",
+      "supabase/migrations/20260317000000_add_cascade_deletes.sql": "bb93da20911ebb63ab67ab089039a429",
+      "supabase/migrations/20260407134104_bb13bcc6-6c52-4488-ad15-285aa8f16ed8.sql": "cf43e90906263bca59a451bc53cc9a5d",
+      "supabase/migrations/20260628223915_c9ac8721-0122-4b77-bbf6-732b85ba1672.sql": "cef4f7798bbb4afeacfc159ef72bda04",
+      "supabase/migrations/20260629203614_4329ef02-fd27-414d-9ada-21f54d376766.sql": "0319caf31a0fd426b6c4e91ed2ac0d00",
+      "supabase/migrations/20260629203955_b95dec68-2882-42fb-a3d0-b584820c1f5b.sql": "e6e7222bbdd32222fb8bee4f73bd833f",
+      "supabase/migrations/20260629204830_8c37a6c6-9223-4cd5-927e-eada79cf4bdd.sql": "a779295d6e68b5046e4018fcf0eeacae",
+      "supabase/migrations/20260629212611_4446db2d-2ede-426c-a5cf-43ea450ec293.sql": "460349d3331bc954a2e9550e056885f4",
+      "supabase/migrations/20260630194427_da1615ec-90ef-4c67-a1e0-4fff799738f9.sql": "93eaeeca29845522dd3d7293004d4a75",
+      "supabase/migrations/20260630201319_37a6fbef-00f0-42ad-9bd9-22083d184c24.sql": "b2ff98a4da428d753b1fec71ec60e155",
+      "supabase/migrations/20260701200048_bca219ed-36b8-4302-87d4-2eaaac9b72f4.sql": "e9fffabf89b5e0fb2c4cf2fd6fda9ce9",
+      "supabase/migrations/20260716000000_audit_fixes.sql": "9950b22e0f0fedd3e3c3fbbd2341204c",
+      "supabase/migrations/20260806095705_3075d961-0982-4296-bf23-de1e530ef744.sql": "798fb9e0d6e0ea961f59d2b0a93d04b7",
+      "supabase/migrations/20260806095750_b73f9356-92ec-4b2f-b6ff-b790972b52ac.sql": "8f829420a9252d1e5e50ad23524ab27f",
+      "supabase/migrations/20260810120000_security_rls_hardening.sql": "7717935a06e70d869502709d2ed07fd8",
+      "supabase/migrations/20260810130000_api_rate_limiting.sql": "38af364569e68ef14b156c29ad333f84",
+      "supabase/migrations/20260810140000_enforce_user_blocks.sql": "e59bba365c60fb9becc9a070daa60782",
+      "supabase/migrations/20260810150000_storage_upload_limits.sql": "5724afc88303da410964c79249225417",
+      "supabase/migrations/20260810160000_restrict_public_email_exposure.sql": "32db39145c319e06ce278e4fe9cf0b0a",
+      "supabase/migrations/20260810170000_stop_email_leak_via_name.sql": "9fc8ea8216b99af06915bb5b83e27045",
+      "supabase/migrations/20260814090000_public_artwork_access_filter.sql": "906421db82395dc84b82fe6442800dac",
+      "supabase/migrations/20260825054320_bf35dfac-545b-43d1-b61c-8fe0a40a8969.sql": "bf9b2dc0a027e0e54ab1bfbd1f6d6167",
+      "supabase/migrations/20260825054412_7c7cbbbf-4aec-4674-a553-bbe95adc2c0f.sql": "200ccd67fca299b77ac33acb4769a615",
+      "supabase/migrations/20260825054440_f612401f-512e-4eea-9874-f4c0f3ffe883.sql": "c320cf5e3a34ebd95ff19ede119dddc8",
+      "supabase/migrations/20260825054606_ceadf54b-d397-4014-af97-55ce7b1f9130.sql": "a963203261c5e5a00f527f71189f443e",
+      "supabase/migrations/20260902090000_close_email_and_media_exposure.sql": "934e52349ca2c881fa172e0c0029345d",
+      "supabase/migrations/20260907084707_b01f397e-d1f4-414e-a943-874635936656.sql": "410905f2884679ba5ba8ab9b2eb04ce4",
+      "tailwind.config.ts": "53c25a8335158df97b9f2f114f7ee636",
+      "tests/e2e/README.md": "2743008c6056113f487cbf62c433294c",
+      "tests/e2e/chat-modal.spec.ts": "e79d2246f8f1546e7b83c62c338d684d",
+      "tests/e2e/dashboard-layout.spec.ts": "faffb38354bf60fe519dfc571f845c68",
+      "tests/e2e/helpers.ts": "444e7da0aee7cc674ab55593b2ba3f3b",
+      "tmp/check_projects_cols.cjs": "869eb230a12c8617028d65baad38cb77",
+      "tmp/fix_submission.cjs": "4429e02b534190b33ebd3bf6a45b51af",
+      "tmp/fix_submission.ps1": "de2a009645690a202f8745dc19645970",
+      "tmp/verify_payment.js": "0005b0e5640663ae50fd7e42649bb9d0",
+      "tsconfig.app.json": "4811c20936e1d8980ff9b6d2b9bd1a86",
+      "tsconfig.json": "bb72695c901d34a52a46196ba258371d",
+      "tsconfig.node.json": "1417fb05378a1d1102f085e60b20db0e",
+      "vercel.json": "6411d2fbb5f0e00aaff0ca0ded84e0b6",
+      "vite.config.ts": "ac47579ecc644a7f52d23dd98f9fd16e",
+      "vitest.config.ts": "4e1120b27f0352e4c5fe3670d8431f86"
+    },
+    "pipeline_version": 8
+  },
+  "tokens": {
+    "color": [
+      {
+        "name": "--brand-from",
+        "raw": "#7C4DFF",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--brand-to",
+        "raw": "#3B82F6",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--brand-from-dark",
+        "raw": "#5E35B1",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--brand-to-dark",
+        "raw": "#2563EB",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--brand-foreground",
+        "raw": "0 0% 100%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--pro-from",
+        "raw": "45 93% 58%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--pro-to",
+        "raw": "25 95% 53%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--pro-from-dark",
+        "raw": "45 93% 50%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--pro-to-dark",
+        "raw": "25 95% 45%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--pro-foreground",
+        "raw": "45 100% 11%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--pro-muted",
+        "raw": "45 93% 95%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--background",
+        "raw": "220 70% 98%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--foreground",
+        "raw": "220 10% 10%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--card",
+        "raw": "0 0% 100%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--card-foreground",
+        "raw": "220 10% 10%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--popover",
+        "raw": "0 0% 100%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--popover-foreground",
+        "raw": "220 10% 10%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--primary",
+        "raw": "250 70% 60%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--primary-foreground",
+        "raw": "0 0% 100%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--secondary",
+        "raw": "220 20% 96%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--secondary-foreground",
+        "raw": "220 10% 10%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--muted",
+        "raw": "220 20% 96%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--muted-foreground",
+        "raw": "220 10% 40%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--accent",
+        "raw": "250 70% 96%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--accent-foreground",
+        "raw": "250 70% 30%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--destructive",
+        "raw": "0 72% 45%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--destructive-foreground",
+        "raw": "220 20% 98%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--border",
+        "raw": "220 20% 90%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--input",
+        "raw": "220 14% 60%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--ring",
+        "raw": "250 70% 60%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--success",
+        "raw": "152 60% 38%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--success-foreground",
+        "raw": "0 0% 100%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--success-muted",
+        "raw": "152 60% 95%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--warning",
+        "raw": "34 90% 48%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--warning-foreground",
+        "raw": "0 0% 100%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--warning-muted",
+        "raw": "34 90% 95%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--info",
+        "raw": "217 85% 55%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--info-foreground",
+        "raw": "0 0% 100%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--info-muted",
+        "raw": "217 85% 96%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--glass-rim",
+        "raw": "0 0% 100% / 0.65",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--glass-rim-low",
+        "raw": "220 20% 20% / 0.10",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--glass-glare",
+        "raw": "0 0% 100% / 0.20",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--surface",
+        "raw": "0 0% 100%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--surface-muted",
+        "raw": "220 30% 97%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-background",
+        "raw": "220 20% 98%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-foreground",
+        "raw": "220 10% 26%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-primary",
+        "raw": "250 70% 60%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-primary-foreground",
+        "raw": "220 20% 98%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-accent",
+        "raw": "220 20% 96%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-accent-foreground",
+        "raw": "220 10% 10%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-border",
+        "raw": "220 20% 90%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--sidebar-ring",
+        "raw": "250 70% 60%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--hero-foreground",
+        "raw": "0 0% 100%",
+        "source": "src/styles/homepage-hero.css"
+      },
+      {
+        "name": "--hero-action",
+        "raw": "262 83% 58%",
+        "source": "src/styles/homepage-hero.css"
+      }
+    ],
+    "typography": [
+      {
+        "name": "--pro-text",
+        "raw": "45 100% 25%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--success-text",
+        "raw": "152 60% 28%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--warning-text",
+        "raw": "34 90% 30%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--info-text",
+        "raw": "217 85% 40%",
+        "source": "src/index.css"
+      }
+    ],
+    "radius": [
+      {
+        "name": "--radius",
+        "raw": "0.75rem",
+        "source": "src/index.css"
+      }
+    ],
+    "shadow": [
+      {
+        "name": "--shadow-xs",
+        "raw": "0 0 0 1px hsl(220 25% 12% / 0.04),\n    0 1px 2px hsl(220 25% 12% / 0.05),\n    0 2px 6px -2px hsl(220 25% 12% / 0.04)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--shadow-sm",
+        "raw": "0 0 0 1px hsl(220 25% 12% / 0.05),\n    0 1px 2px hsl(220 25% 12% / 0.06),\n    0 6px 14px -6px hsl(220 25% 12% / 0.10)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--shadow-md",
+        "raw": "0 0 0 1px hsl(220 25% 12% / 0.06),\n    0 2px 4px hsl(220 25% 12% / 0.06),\n    0 12px 24px -8px hsl(220 25% 12% / 0.12)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--shadow-lg",
+        "raw": "0 0 0 1px hsl(220 25% 12% / 0.06),\n    0 2px 4px hsl(220 25% 12% / 0.07),\n    0 16px 28px -8px hsl(220 25% 12% / 0.14)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--shadow-elevated",
+        "raw": "0 0 0 1px hsl(220 25% 12% / 0.07),\n    0 3px 6px hsl(220 25% 12% / 0.08),\n    0 20px 28px -10px hsl(220 25% 12% / 0.16)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--shadow-brand",
+        "raw": "0 0 0 1px hsl(var(--primary) / 0.14),\n    0 2px 4px hsl(var(--primary) / 0.10),\n    0 12px 24px -8px hsl(var(--primary) / 0.22)",
+        "source": "src/index.css"
+      }
+    ],
+    "other": [
+      {
+        "name": "--ease-apple",
+        "raw": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--ease-apple-in",
+        "raw": "cubic-bezier(0.32, 0, 0.67, 0)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--safe-bottom",
+        "raw": "env(safe-area-inset-bottom, 0px)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--gradient-brand",
+        "raw": "linear-gradient(135deg, var(--brand-from), var(--brand-to))",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--gradient-brand-hover",
+        "raw": "linear-gradient(135deg, var(--brand-from-dark), var(--brand-to-dark))",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--gradient-pro",
+        "raw": "linear-gradient(135deg, hsl(var(--pro-from)), hsl(var(--pro-to)))",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--gradient-pro-hover",
+        "raw": "linear-gradient(135deg, hsl(var(--pro-from-dark)), hsl(var(--pro-to-dark)))",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--icon-xs",
+        "raw": "0.75rem",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--icon-sm",
+        "raw": "0.875rem",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--icon-md",
+        "raw": "1rem",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--icon-lg",
+        "raw": "1.25rem",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--icon-xl",
+        "raw": "1.5rem",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--icon-stroke",
+        "raw": "1.75",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--bubble-origin",
+        "raw": "bottom right",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--glass-blur",
+        "raw": "24px",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--glass-saturate",
+        "raw": "180%",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--glass-opacity",
+        "raw": "0.62",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--navbar-height-mobile",
+        "raw": "4rem",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--navbar-height-desktop",
+        "raw": "5rem",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--safe-top",
+        "raw": "env(safe-area-inset-top, 0px)",
+        "source": "src/index.css"
+      },
+      {
+        "name": "--hero-showcase-overlay",
+        "raw": "linear-gradient(to right, #513ac3, #7631cd, #3065e8)",
+        "source": "src/styles/homepage-hero.css"
+      },
+      {
+        "name": "--hero-connect-overlay",
+        "raw": "linear-gradient(to right, #3065e8, #5038c6, #9226cf)",
+        "source": "src/styles/homepage-hero.css"
+      },
+      {
+        "name": "--hero-earn-overlay",
+        "raw": "linear-gradient(110deg, #9823ce 0%, #4937bf 48%, #2d6beb 100%)",
+        "source": "src/styles/homepage-hero.css"
+      },
+      {
+        "name": "--hero-crossfade",
+        "raw": "1000ms",
+        "source": "src/styles/homepage-hero.css"
+      },
+      {
+        "name": "extend.typography",
+        "raw": "prefer the platform",
+        "source": "tailwind.config.ts"
+      },
+      {
+        "name": "extend.style",
+        "raw": "tracking goes *negative* as type",
+        "source": "tailwind.config.ts"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "AdminContent",
+      "file": "src/components/admin/AdminContent",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "AdminDashboard",
+      "file": "src/components/admin/AdminDashboard",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "AdminEngagement",
+      "file": "src/components/admin/AdminEngagement",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "AdminEscrow",
+      "file": "src/components/admin/AdminEscrow",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "AdminFilters",
+      "file": "src/components/admin/AdminFilters",
+      "import_path": "",
+      "is_default": true,
+      "props": [
+        {
+          "name": "range",
+          "type": "enum",
+          "values": [
+            "7d",
+            "30d",
+            "90d"
+          ],
+          "required": true
+        },
+        {
+          "name": "onChange",
+          "type": "function",
+          "required": true
+        },
+        {
+          "name": "className",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "AdminFinance",
+      "file": "src/components/admin/AdminFinance",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "AdminOperations",
+      "file": "src/components/admin/AdminOperations",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "AdminOverview",
+      "file": "src/components/admin/AdminOverview",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "AdminRevenue",
+      "file": "src/components/admin/AdminRevenue",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "AdminSystem",
+      "file": "src/components/admin/AdminSystem",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "AuditLog",
+      "file": "src/components/admin/AuditLog",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "ContentModeration",
+      "file": "src/components/admin/ContentModeration",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "DisputeSettlement",
+      "file": "src/components/admin/DisputeSettlement",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "KpiCard",
+      "file": "src/components/admin/KpiCard",
+      "import_path": "",
+      "is_default": true,
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "delta",
+          "type": "object"
+        },
+        {
+          "name": "icon",
+          "type": "any"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": "flex items-start justify-between mb-3"
+        }
+      ]
+    },
+    {
+      "name": "UserGovernance",
+      "file": "src/components/admin/UserGovernance",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "EscrowVolumeChart",
+      "file": "src/components/admin/overview/EscrowVolumeChart",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "OverviewKpis",
+      "file": "src/components/admin/overview/OverviewKpis",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "OverviewSection",
+      "file": "src/components/admin/overview/OverviewSection",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "PlatformHealthPanel",
+      "file": "src/components/admin/overview/PlatformHealthPanel",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "RecentActivityFeed",
+      "file": "src/components/admin/overview/RecentActivityFeed",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "RevenueTrendChart",
+      "file": "src/components/admin/overview/RevenueTrendChart",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "SubscriptionGrowthChart",
+      "file": "src/components/admin/overview/SubscriptionGrowthChart",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "TopCategoriesChart",
+      "file": "src/components/admin/overview/TopCategoriesChart",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "UserGrowthChart",
+      "file": "src/components/admin/overview/UserGrowthChart",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "AdminShell",
+      "file": "src/components/admin/shell/AdminShell",
+      "import_path": "",
+      "is_default": true,
+      "props": [
+        {
+          "name": "active",
+          "type": "any",
+          "required": true
+        },
+        {
+          "name": "onChange",
+          "type": "function",
+          "required": true
+        },
+        {
+          "name": "children",
+          "type": "any",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "AdminSidebar",
+      "file": "src/components/admin/shell/AdminSidebar",
+      "import_path": "",
+      "is_default": true,
+      "props": [
+        {
+          "name": "active",
+          "type": "enum",
+          "values": [
+            "overview",
+            "users",
+            "projects",
+            "escrow",
+            "disputes",
+            "withdrawals",
+            "portfolio",
+            "payments",
+            "analytics",
+            "audit",
+            "settings"
+          ],
+          "required": true
+        },
+        {
+          "name": "onChange",
+          "type": "function",
+          "required": true
+        },
+        {
+          "name": "disputeBadge",
+          "type": "number",
+          "default": "0"
+        }
+      ]
+    },
+    {
+      "name": "AdminTopBar",
+      "file": "src/components/admin/shell/AdminTopBar",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "SavedArtworks",
+      "file": "src/components/dashboard/SavedArtworks",
+      "import_path": "",
+      "is_default": true
+    },
+    {
+      "name": "ArtistSelectionModal",
+      "file": "src/components/dashboard/projects/ArtistSelectionModal",
+      "import_path": "",
+      "is_default": true,
+      "props": [
+        {
+          "name": "isOpen",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "onClose",
+          "type": "function",
+          "required": true
+        },
+        {
+          "name": "onSelectArtist",
+          "type": "function",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "SubscriptionManagement",
+      "file": "src/components/settings/SubscriptionManagement",
+      "import_path": "",
+      "is_default": true
+    }
+  ]
+}
