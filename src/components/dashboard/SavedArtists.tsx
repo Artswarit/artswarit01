@@ -260,6 +260,10 @@ const SavedArtists = ({ activity = [], onActivityClick }: SavedArtistsProps) => 
   };
 
   const handleOpenRequestDialog = (artist: SavedArtist) => {
+    if (!user?.id) {
+      toast({ title: "Login required", description: "Please log in to send a project request" });
+      return;
+    }
     setSelectedArtist(artist);
     setIsRequestDialogOpen(true);
   };

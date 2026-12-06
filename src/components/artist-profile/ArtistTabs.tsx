@@ -93,6 +93,17 @@ const ArtistTabs: React.FC<ArtistTabsProps> = ({
   const { initiatePayment, loading: paymentLoading } = useArtworkPayment();
   const { toast } = useToast();
   const { formatPlus, userCurrencySymbol, convert } = useCurrencyFormat();
+
+  const openServiceRequest = (service: { title: string; price: number }) => {
+    if (!user?.id) {
+      toast({
+        title: "Login required",
+        description: "Please log in to send a project request",
+      });
+      return;
+    }
+    setRequestService(service);
+  };
   
   // Track unlocked artworks
   const [unlockedArtworkIds, setUnlockedArtworkIds] = useState<Set<string>>(new Set());
@@ -555,7 +566,7 @@ const ArtistTabs: React.FC<ArtistTabsProps> = ({
                   This artist hasn't listed fixed services yet.
                   <div className="mt-4">
                     <Button
-                      onClick={() => setRequestService({ title: "", price: 0 })}
+                      onClick={() => openServiceRequest({ title: "", price: 0 })}
                       className="gap-2"
                     >
                       <Mail size={16} /> Send a Project Request
@@ -586,7 +597,7 @@ const ArtistTabs: React.FC<ArtistTabsProps> = ({
                       </div>
                       <div className="shrink-0 sm:ml-auto">
                         <Button
-                          onClick={() => setRequestService({
+                          onClick={() => openServiceRequest({
                             title: service.title,
                             // starting_price is stored in USD; the form's budget
                             // field is in the viewer's display currency.

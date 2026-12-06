@@ -49,8 +49,8 @@ export function FollowersList() {
         }
 
         const { data: profilesData, error: profilesError } = await supabase
-          .from('public_users')
-          .select('id, name, profile_pic_url, role')
+          .from('public_profiles')
+          .select('id, full_name, avatar_url, role')
           .in('id', followerIds);
 
         if (profilesError) {
@@ -62,8 +62,8 @@ export function FollowersList() {
 
         const normalized: FollowerProfile[] = (profilesData || []).map((row: any) => ({
           id: row.id,
-          full_name: row.name ?? null,
-          avatar_url: row.profile_pic_url ?? null,
+          full_name: row.full_name ?? null,
+          avatar_url: row.avatar_url ?? null,
           country: null,
           role: row.role ?? null,
         }));

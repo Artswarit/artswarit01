@@ -196,6 +196,13 @@ export function CreateProjectForm({ artistId, initialTitle, initialBudget, onSuc
       }
     }
     
+    // Check before validation or mutations, including when a session expires
+    // while an already-open brief is being filled in.
+    if (!user?.id) {
+      toast.error('Please log in to send a project request');
+      return;
+    }
+
     // Validation
     if (!title.trim()) {
       toast.error('Please enter a project title');
@@ -229,7 +236,7 @@ export function CreateProjectForm({ artistId, initialTitle, initialBudget, onSuc
         description,
         budget: budgetUSD,
         deadline: deadline || null,
-        client_id: user?.id,
+        client_id: user.id,
         artist_id: artistId || null,
         status: 'pending',
         is_locked: artistId ? true : false,
@@ -317,7 +324,7 @@ export function CreateProjectForm({ artistId, initialTitle, initialBudget, onSuc
           exchange_rate: currentRate,
           sort_order: index,
           status: index === 0 ? 'WAITING_FUNDS' : 'LOCKED',
-          created_by: user!.id,
+          created_by: user.id,
         };
       });
 
@@ -348,7 +355,7 @@ export function CreateProjectForm({ artistId, initialTitle, initialBudget, onSuc
           type: 'project_request',
           title: 'New Project Request',
           message: `You received a new project request: "${title.trim()}"`,
-          metadata: { project_id: project.id, client_id: user!.id },
+          metadata: { project_id: project.id, client_id: user.id },
         });
         if (notifError) console.error('Failed to notify artist', notifError);
       }
