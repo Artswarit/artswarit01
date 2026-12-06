@@ -405,7 +405,7 @@ const Explore = () => {
           page title now lives only in the document head and for screen
           readers. */}
       <h1 className="sr-only">Explore artwork</h1>
-      <div className="pt-[calc(4rem+var(--safe-top))] sm:pt-[calc(5rem+var(--safe-top))]" />
+      <div className="pt-[calc(4rem+var(--safe-top))] sm:pt-[calc(4rem+var(--safe-top))]" />
 
       {/* Recently Viewed — only outside the reel, where it would break the
           one-artwork-per-screen rhythm. */}
@@ -423,13 +423,13 @@ const Explore = () => {
             before a visitor had seen a single artwork. Filtering is the
             occasional action here; browsing is the frequent one, so the
             toolbar is opened on demand and animates in over the feed. */}
-        {/* The bar is a glass surface in its own right, not a transparent
-            strip. Without it the count rendered as muted-foreground text
-            directly on whatever artwork happened to scroll under it — on a
-            dark photograph it was unreadable, and the button looked like it
-            was floating loose over the feed rather than sitting on a
-            toolbar. Full-bleed so the blur covers the whole band. */}
-        <div className="liquid-glass sticky top-[calc(4rem+var(--safe-top))] z-40 mb-2 flex items-center justify-end gap-2 px-3 py-2 sm:top-[calc(5rem+var(--safe-top))] sm:px-6">
+        {/* Static, in the flow of the page. This bar used to be sticky, which
+            meant the count sat as muted text on whatever artwork scrolled
+            beneath it — unreadable over a dark photograph — and the button
+            hung loose above the feed. Giving it a glass backdrop made it
+            legible but still left it floating, so it simply scrolls with the
+            page now and needs no surface of its own. */}
+        <div className="mb-2 flex items-center justify-end gap-2 px-3 py-2 sm:px-6">
           <span className="mr-auto text-footnote tabular-nums text-muted-foreground">
             {filteredArtworks?.length || 0} artworks
           </span>

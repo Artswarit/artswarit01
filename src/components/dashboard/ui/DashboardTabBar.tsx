@@ -22,7 +22,18 @@ export const DashboardTabBar: React.FC<DashboardTabBarProps> = ({ tabs, badges, 
     <TabsList
       className={cn(
         // Inner radius = outer − padding: rounded-xl (16) track, p-1 (4), rounded-lg (12) segment.
-        "h-auto w-full items-stretch gap-0.5 rounded-xl border border-border/60 bg-card/80 p-1 shadow-token-xs backdrop-blur-xl",
+        //
+        // No border, card background or shadow of its own: this sits inside the
+        // dashboard's sticky glass bar, and giving it all three made it read as
+        // a separate rounded card floating on top of that bar rather than part
+        // of it. The bar is the surface; the track just holds the segments.
+        //
+        // `w-auto`, not `w-full`. With `w-full` here and `flex-1` on each
+        // segment the six tabs stretched across the full 1400px container, so
+        // on a wide screen they sat marooned a couple of hundred pixels apart.
+        // Sized to their content they stay a readable group at the left, which
+        // is also where the navbar's own items start.
+        "h-auto w-auto max-w-full items-stretch gap-0.5 rounded-xl p-1",
         "flex overflow-x-auto no-scrollbar",
         className,
       )}
@@ -40,7 +51,7 @@ export const DashboardTabBar: React.FC<DashboardTabBarProps> = ({ tabs, badges, 
               // and at 44px plus the track's padding the row was the tallest
               // thing on the page before any content had been read.
               // Weight never changes on selection (it reflows the row).
-              "relative flex min-h-10 min-w-max flex-1 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 text-subhead font-medium leading-none",
+              "relative flex min-h-10 min-w-max shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 text-subhead font-medium leading-none",
               "text-muted-foreground transition-[background-color,color,box-shadow] duration-200 ease-apple",
               "hover:bg-muted/70 hover:text-foreground",
               "data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-token-sm",

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { ModeToggle } from "@/components/ModeToggle";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -85,7 +86,15 @@ const Navbar = () => {
           same blur, saturation and rim as every other glass surface, so the
           header belongs to the same system as the dashboard bar and the menus.
           No border-b — the rim's lower inset line already draws that edge. */}
-      <div className="liquid-glass mx-auto flex h-16 w-full max-w-none items-center justify-between gap-3 px-3 sm:h-20 sm:px-8 lg:px-12">
+      {/* 64px at every width. It was sm:h-20, so on desktop the bar was 80px
+          tall before a single word of the page had been read, and every sticky
+          offset below had to be pushed down to clear it.
+
+          Horizontal padding was sm:px-8 lg:px-12, which held the logo 48px off
+          the left edge on a large screen — far enough that it read as inset
+          rather than as the corner mark it is. px-4/px-6 puts it in the corner
+          and lines its left edge up with the content below. */}
+      <div className="liquid-glass mx-auto flex h-16 w-full max-w-none items-center justify-between gap-3 px-3 sm:px-4 lg:px-6">
 
 
         {/* Left: logo + desktop menu */}
@@ -166,6 +175,18 @@ const Navbar = () => {
                       Dashboard
                     </Link>
                   </DropdownMenuItem>
+                  <DropdownMenuSeparator className="bg-muted/50" />
+                  {/* ModeToggle existed but was rendered nowhere in the app, so
+                      dark mode was unreachable despite the ThemeProvider and
+                      every dark: variant being in place.
+
+                      Deliberately NOT a DropdownMenuItem: Radix closes the menu
+                      on select, so flipping the switch would dismiss the menu
+                      before you could see the theme change. */}
+                  <div className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5">
+                    <span className="text-sm font-medium">Dark mode</span>
+                    <ModeToggle />
+                  </div>
                   <DropdownMenuSeparator className="bg-muted/50" />
                   <DropdownMenuItem onClick={signOut} className="rounded-xl focus:bg-destructive/10 focus:text-destructive cursor-pointer py-2.5 font-medium text-destructive">
                     Log out

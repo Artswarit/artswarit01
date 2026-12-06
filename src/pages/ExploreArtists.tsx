@@ -482,7 +482,7 @@ const ExploreArtists = () => {
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
       
-      <main className="flex-1 container mx-auto px-4 py-6 sm:py-8 pt-[calc(5rem+var(--safe-top))] sm:pt-[calc(6rem+var(--safe-top))]">
+      <main className="flex-1 container mx-auto px-4 py-6 sm:py-8 pt-[calc(4rem+var(--safe-top))] sm:pt-[calc(5.25rem+var(--safe-top))]">
         <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="max-w-full overflow-hidden">
             <h1 className="text-2xl xs:text-3xl sm:text-4xl font-bold text-foreground mb-1 sm:mb-2 leading-tight tracking-tight">Explore artists</h1>

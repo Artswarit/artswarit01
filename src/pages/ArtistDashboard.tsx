@@ -132,7 +132,7 @@ const ArtistDashboard = () => {
   return (
       <div className="min-h-screen bg-background">
         <Navbar />
-        <main className="w-full max-w-[1400px] mx-auto px-3 sm:px-4 lg:px-6 xl:px-8 pt-[calc(4.75rem+var(--safe-top))] sm:pt-[calc(6rem+var(--safe-top))] pb-[calc(7rem+var(--safe-bottom))] sm:pb-20">
+        <main className="w-full max-w-[1400px] mx-auto px-3 sm:px-4 lg:px-6 xl:px-8 pt-[calc(4.75rem+var(--safe-top))] sm:pt-[calc(5.25rem+var(--safe-top))] pb-[calc(7rem+var(--safe-bottom))] sm:pb-20">
           {activeTab === 'overview' && (
             <>
               <DashboardHeader
@@ -148,7 +148,7 @@ const ArtistDashboard = () => {
           <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
             {/* Bleed must match the page gutter at every breakpoint, or a strip
                 of the content scrolling underneath shows beside the glass. */}
-            <div className="sticky top-[calc(4rem+var(--safe-top,0px))] sm:top-[calc(5rem+var(--safe-top,0px))] z-30 -mx-3 px-3 sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 xl:-mx-8 xl:px-8 mb-6 hidden liquid-glass py-2 sm:block sm:mb-8">
+            <div className="sticky top-[calc(4rem+var(--safe-top,0px))] sm:top-[calc(4rem+var(--safe-top,0px))] z-30 -mx-3 px-3 sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 xl:-mx-8 xl:px-8 mb-6 hidden liquid-glass py-2 sm:block sm:mb-8">
               <DashboardTabBar tabs={tabs} />
             </div>
 
@@ -231,7 +231,7 @@ const ArtistDashboard = () => {
                             phone the offset is the header alone — adding its
                             5.25rem there would park this row in mid-air with
                             content scrolling visibly behind it. */}
-                        <TabsList className="sticky top-[calc(4rem+var(--safe-top,0px))] z-20 mb-8 flex h-auto w-full overflow-x-auto rounded-xl bg-muted/40 p-1 backdrop-blur-xl sm:top-[calc(5rem+var(--safe-top,0px)+4.25rem)] sm:grid sm:grid-cols-4">
+                        <TabsList className="sticky top-[calc(4rem+var(--safe-top,0px))] z-20 mb-8 flex h-auto w-full overflow-x-auto rounded-xl bg-muted/40 p-1 backdrop-blur-xl sm:top-[calc(4rem+var(--safe-top,0px)+4.25rem)] sm:grid sm:grid-cols-4">
                           <TabsTrigger value="profile_settings" className="min-h-[44px] shrink-0 rounded-lg px-4 text-sm">Profile</TabsTrigger>
                           <TabsTrigger value="earnings" className="min-h-[44px] shrink-0 rounded-lg px-4 text-sm">Earnings</TabsTrigger>
                           <TabsTrigger value="settings" className="min-h-[44px] shrink-0 rounded-lg px-4 text-sm">Privacy</TabsTrigger>

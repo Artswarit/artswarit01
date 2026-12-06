@@ -651,7 +651,7 @@ const ClientDashboard = () => {
     <div className="flex flex-col min-h-screen bg-background">
       <Navbar />
 
-      <div className="w-full max-w-[1400px] mx-auto px-3 sm:px-4 lg:px-6 xl:px-8 pb-[calc(7rem+var(--safe-bottom))] sm:pb-12 pt-[calc(4.75rem+var(--safe-top))] sm:pt-[calc(6rem+var(--safe-top))] lg:pt-[calc(6.5rem+var(--safe-top))]">
+      <div className="w-full max-w-[1400px] mx-auto px-3 sm:px-4 lg:px-6 xl:px-8 pb-[calc(7rem+var(--safe-bottom))] sm:pb-12 pt-[calc(4.75rem+var(--safe-top))] sm:pt-[calc(5.25rem+var(--safe-top))] lg:pt-[calc(5.5rem+var(--safe-top))]">
         {/* Dashboard Header */}
         {selectedTab === 'overview' && (
           <div className="pt-4 sm:pt-6 mb-5 sm:mb-6 animate-fade-in">
@@ -687,7 +687,7 @@ const ClientDashboard = () => {
               flat -mx-3 against an sm:px-4 lg:px-6 xl:px-8 container, the glass
               stopped short of the page edge and a strip of the content
               scrolling underneath stayed visible down both sides of it. */}
-          <div className="sticky top-[calc(4rem+var(--safe-top,0px))] sm:top-[calc(5rem+var(--safe-top,0px))] z-30 -mx-3 px-3 sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 xl:-mx-8 xl:px-8 mb-6 hidden liquid-glass py-2 sm:block">
+          <div className="sticky top-[calc(4rem+var(--safe-top,0px))] sm:top-[calc(4rem+var(--safe-top,0px))] z-30 -mx-3 px-3 sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 xl:-mx-8 xl:px-8 mb-6 hidden liquid-glass py-2 sm:block">
             <DashboardTabBar tabs={clientDashboardTabs} />
           </div>
 
@@ -1237,7 +1237,7 @@ const ClientDashboard = () => {
                 <Tabs defaultValue="purchased" className="w-full">
                   {/* Same as the Account sub-tabs: parked below the dashboard
                       tab bar so the two never stack. */}
-                  <TabsList className="sticky top-[calc(4rem+var(--safe-top,0px))] z-20 sm:top-[calc(5rem+var(--safe-top,0px)+4.25rem)] mb-4 inline-flex h-auto w-auto rounded-xl bg-muted/50 p-1">
+                  <TabsList className="sticky top-[calc(4rem+var(--safe-top,0px))] z-20 sm:top-[calc(4rem+var(--safe-top,0px)+4.25rem)] mb-4 inline-flex h-auto w-auto rounded-xl bg-muted/50 p-1">
                     <TabsTrigger value="purchased" className="min-h-[44px] rounded-lg px-4 text-sm">Purchased</TabsTrigger>
                     <TabsTrigger value="saved" className="min-h-[44px] rounded-lg px-4 text-sm">Wishlist</TabsTrigger>
                   </TabsList>
@@ -1291,7 +1291,7 @@ const ClientDashboard = () => {
                 <Tabs defaultValue="profile" className="w-full">
                   {/* Sticky, parked just below the dashboard's own tab bar so
                       the two never stack on top of each other. */}
-                  <div className="sticky top-[calc(4rem+var(--safe-top,0px))] z-20 sm:top-[calc(5rem+var(--safe-top,0px)+4.25rem)] -mx-3 mb-6 flex overflow-x-auto bg-background/95 px-3 pb-2 pt-1 backdrop-blur-xl scrollbar-hide sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 xl:-mx-8 xl:px-8">
+                  <div className="sticky top-[calc(4rem+var(--safe-top,0px))] z-20 sm:top-[calc(4rem+var(--safe-top,0px)+4.25rem)] -mx-3 mb-6 flex overflow-x-auto bg-background/95 px-3 pb-2 pt-1 backdrop-blur-xl scrollbar-hide sm:-mx-4 sm:px-4 lg:-mx-6 lg:px-6 xl:-mx-8 xl:px-8">
                     <TabsList className="flex h-auto overflow-x-auto rounded-xl bg-muted/30 p-1 sm:grid sm:grid-cols-4">
                       <TabsTrigger value="profile" className="min-h-[44px] shrink-0 rounded-lg px-4 text-sm">Profile</TabsTrigger>
                       <TabsTrigger value="payments" className="min-h-[44px] shrink-0 rounded-lg px-4 text-sm">Payments</TabsTrigger>
