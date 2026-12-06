@@ -2763,6 +2763,46 @@ export type Database = {
         Returns: Json
       }
       get_artist_stats: { Args: { artist_uuid: string }; Returns: Json }
+      get_my_profile_settings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          account_status: string
+          avatar_url: string
+          avg_response_hours: number
+          bio: string
+          city: string
+          country: string
+          cover_url: string
+          created_at: string
+          currency: string
+          email: string
+          email_notifications: boolean
+          experience_years: number
+          full_name: string
+          has_recovery_codes: boolean
+          hourly_rate: number
+          id: string
+          in_app_notifications: boolean
+          is_on_vacation: boolean
+          is_verified: boolean
+          language: string
+          last_active_at: string
+          location: string
+          message_notifications: boolean
+          portfolio_url: string
+          profile_visibility: boolean
+          project_update_notifications: boolean
+          recovery_phone: string
+          role: string
+          show_activity_stats: boolean
+          show_last_active: boolean
+          social_links: Json
+          tags: string[]
+          timezone: string
+          updated_at: string
+          website: string
+        }[]
+      }
       get_public_user_info: {
         Args: { target_user_id: string }
         Returns: {
