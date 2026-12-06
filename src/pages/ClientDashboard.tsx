@@ -600,8 +600,20 @@ const ClientDashboard = () => {
     !projectSearch ||
     p.title.toLowerCase().includes(projectSearch.toLowerCase()) ||
     p.artist.toLowerCase().includes(projectSearch.toLowerCase());
+  // `all` is built from `projects` itself, not by concatenating the three
+  // buckets. The buckets match on display status, so a project whose status
+  // is not in one of those lists vanished from every chip INCLUDING All —
+  // the count and the list disagreed and the row was unreachable. Known
+  // statuses keep their order (things still needing you first); anything
+  // unrecognised is appended rather than silently dropped.
+  const categorizedProjects = new Set([...activeProjects, ...completedProjects, ...rejectedProjects]);
   const projectsByFilter = {
-    all: [...activeProjects, ...completedProjects, ...rejectedProjects],
+    all: [
+      ...activeProjects,
+      ...completedProjects,
+      ...rejectedProjects,
+      ...projects.filter(p => !categorizedProjects.has(p)),
+    ],
     active: activeProjects,
     completed: completedProjects,
     rejected: rejectedProjects,
@@ -614,7 +626,15 @@ const ClientDashboard = () => {
       { value: 'rejected', label: 'Rejected', count: rejectedProjects.length },
     ] as const
   ).filter((o) => o.value === 'all' || o.count > 0);
-  const visibleProjects = projectsByFilter[projectFilter].filter(matchesProjectSearch);
+  // A chip disappears once its bucket empties, but the selection kept
+  // pointing at the chip that is no longer rendered: the list went blank
+  // with nothing highlighted, which reads as a filter that stopped working.
+  // Fall back to All whenever the selected chip is gone.
+  const effectiveProjectFilter = projectFilterOptions.some(o => o.value === projectFilter)
+    ? projectFilter
+    : 'all';
+  const hasActiveProjectFilters = effectiveProjectFilter !== 'all' || projectSearch.trim() !== '';
+  const visibleProjects = projectsByFilter[effectiveProjectFilter].filter(matchesProjectSearch);
 
   if (loading || profileLoading) {
     return (
@@ -969,14 +989,28 @@ const ClientDashboard = () => {
                         className="liquid-glass h-12 w-full rounded-full pl-11 pr-4 text-subhead placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       />
                     </div>
+                    {/* This clears filters; it does not open a filter panel.
+                        It used to look identical whether or not there was
+                        anything to clear, so pressing it with no filter set
+                        did nothing visible and read as a dead control. It is
+                        now disabled until there is something to undo, and
+                        carries a dot while a filter is applied. */}
                     <Button
                       variant="ghost"
                       size="icon"
                       aria-label="Clear project filters"
+                      title="Clear project filters"
+                      disabled={!hasActiveProjectFilters}
                       onClick={() => { setProjectFilter('all'); setProjectSearch(''); }}
-                      className="liquid-glass h-12 w-12 shrink-0 rounded-2xl text-foreground"
+                      className="liquid-glass relative h-12 w-12 shrink-0 rounded-2xl text-foreground disabled:opacity-40"
                     >
                       <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
+                      {hasActiveProjectFilters && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-primary"
+                        />
+                      )}
                     </Button>
                   </div>
 
@@ -984,7 +1018,7 @@ const ClientDashboard = () => {
                       a filter will give you before you commit to it. */}
                   <div role="tablist" aria-label="Filter projects by status" className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide">
                     {projectFilterOptions.map(opt => {
-                      const active = opt.value === projectFilter;
+                      const active = opt.value === effectiveProjectFilter;
                       return (
                         <button
                           key={opt.value}

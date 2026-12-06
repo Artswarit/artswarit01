@@ -423,7 +423,13 @@ const Explore = () => {
             before a visitor had seen a single artwork. Filtering is the
             occasional action here; browsing is the frequent one, so the
             toolbar is opened on demand and animates in over the feed. */}
-        <div className="sticky top-[calc(4rem+var(--safe-top))] z-40 mb-2 flex items-center justify-end gap-2 px-3 sm:top-[calc(5rem+var(--safe-top))] sm:px-6">
+        {/* The bar is a glass surface in its own right, not a transparent
+            strip. Without it the count rendered as muted-foreground text
+            directly on whatever artwork happened to scroll under it — on a
+            dark photograph it was unreadable, and the button looked like it
+            was floating loose over the feed rather than sitting on a
+            toolbar. Full-bleed so the blur covers the whole band. */}
+        <div className="liquid-glass sticky top-[calc(4rem+var(--safe-top))] z-40 mb-2 flex items-center justify-end gap-2 px-3 py-2 sm:top-[calc(5rem+var(--safe-top))] sm:px-6">
           <span className="mr-auto text-footnote tabular-nums text-muted-foreground">
             {filteredArtworks?.length || 0} artworks
           </span>

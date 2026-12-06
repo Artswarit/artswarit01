@@ -76,7 +76,11 @@ export function MilestoneCard({
   
   // Status flags (separate from the isLocked prop, which refers to project-level lock)
   const normalizedStatus = (milestone.status || 'LOCKED').toUpperCase();
-  const isLockedStatus = normalizedStatus === 'LOCKED' || normalizedStatus === 'PENDING';
+  // 'PENDING' is the legacy pre-escrow value and means "not funded yet", so it
+  // belongs with WAITING_FUNDS only. It used to be counted as LOCKED as well,
+  // which made the two flags true at once for the same row: the card claimed
+  // the milestone was waiting on an earlier step AND offered to fund it.
+  const isLockedStatus = normalizedStatus === 'LOCKED';
   const isWaitingFunds = normalizedStatus === 'WAITING_FUNDS' || normalizedStatus === 'PENDING';
   const isActive = normalizedStatus === 'ACTIVE' || normalizedStatus === 'IN_PROGRESS';
   const isReviewPending = normalizedStatus === 'REVIEW_PENDING' || normalizedStatus === 'SUBMITTED';
@@ -225,7 +229,26 @@ export function MilestoneCard({
           </div>
         )}
 
-        {isClient && isWaitingFunds && index === 0 && (
+        {/* A locked milestone had no explanation at all: `isLockedStatus` was
+            computed and never rendered, so the card showed a title, an amount
+            and nothing else. To a client that looks identical to a Fund button
+            that failed to appear, which is exactly how it was reported. Say
+            why it is locked instead. */}
+        {isLockedStatus && (
+          <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
+            <Lock className="h-4 w-4 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">
+              {isClient
+                ? 'Unlocks once the previous milestone is approved and paid.'
+                : 'Unlocks once the client approves and pays the previous milestone.'}
+            </p>
+          </div>
+        )}
+
+        {/* Dropped the `index === 0` guard: the Fund button itself has no such
+            condition, so on a later milestone the button appeared with no
+            accompanying explanation. */}
+        {isClient && isWaitingFunds && (
           <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
             <Clock className="h-4 w-4 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">
