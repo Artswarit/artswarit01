@@ -560,7 +560,7 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
                   name="currentPassword"
                   value={passwordData.currentPassword}
                   onChange={handlePasswordChange}
-                  className="h-12 sm:h-14 bg-muted/50 border-none focus-visible:ring-primary/20 rounded-2xl px-6 font-medium min-h-[48px]"
+                  className="h-12 sm:h-11 bg-muted/50 border-none focus-visible:ring-primary/20 rounded-2xl px-6 font-medium min-h-[48px]"
                   autoComplete="current-password"
                 />
               </div>
@@ -572,7 +572,7 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
                   name="newPassword"
                   value={passwordData.newPassword}
                   onChange={handlePasswordChange}
-                  className="h-12 sm:h-14 bg-muted/50 border-none focus-visible:ring-primary/20 rounded-2xl px-6 font-medium min-h-[48px]"
+                  className="h-12 sm:h-11 bg-muted/50 border-none focus-visible:ring-primary/20 rounded-2xl px-6 font-medium min-h-[48px]"
                   autoComplete="new-password"
                 />
               </div>
@@ -584,7 +584,7 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
                   name="confirmPassword"
                   value={passwordData.confirmPassword}
                   onChange={handlePasswordChange}
-                  className="h-12 sm:h-14 bg-muted/50 border-none focus-visible:ring-primary/20 rounded-2xl px-6 font-medium min-h-[48px]"
+                  className="h-12 sm:h-11 bg-muted/50 border-none focus-visible:ring-primary/20 rounded-2xl px-6 font-medium min-h-[48px]"
                   autoComplete="new-password"
                 />
               </div>
@@ -593,7 +593,7 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
                 onClick={changePassword}
                 disabled={!passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword}
                 loading={changePasswordAction.loading}
-                className="w-full h-12 sm:h-14 font-black text-lg rounded-2xl transition-[transform] active:scale-[0.98] shadow-lg shadow-primary/20 min-h-[48px] mt-2"
+                className="w-full h-12 sm:h-11 font-black text-lg rounded-2xl transition-[transform] active:scale-[0.98] shadow-lg shadow-primary/20 min-h-[48px] mt-2"
               >
                 Update password
               </Button>
@@ -617,7 +617,7 @@ const ArtistSettings = ({ isLoading: propLoading }: ArtistSettingsProps) => {
             <CardContent className="pt-8 pb-8">
               <Button 
                 variant="destructive" 
-                className="w-full h-12 sm:h-14 font-black text-lg rounded-2xl transition-[transform] active:scale-[0.98] shadow-lg shadow-destructive/20 min-h-[48px]"
+                className="w-full h-12 sm:h-11 font-black text-lg rounded-2xl transition-[transform] active:scale-[0.98] shadow-lg shadow-destructive/20 min-h-[48px]"
                 onClick={() => setShowDeleteDialog(true)}
               >
                 <Trash2 className="h-5 w-5 mr-2" />

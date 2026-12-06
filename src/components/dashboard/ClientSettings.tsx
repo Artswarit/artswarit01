@@ -595,7 +595,7 @@ const ClientSettings = () => {
                 value={preferences.timezone} 
                 onValueChange={(value) => setPreferences(prev => ({ ...prev, timezone: value }))}
               >
-                <SelectTrigger className="h-12 sm:h-14 bg-muted/50 border-none focus:ring-primary/20 rounded-2xl px-6 font-medium text-base">
+                <SelectTrigger className="h-12 sm:h-11 bg-muted/50 border-none focus:ring-primary/20 rounded-2xl px-6 font-medium text-base">
                   <SelectValue placeholder="Select timezone" />
                 </SelectTrigger>
                 <SelectContent className="max-h-[300px] rounded-2xl border-primary/10 shadow-2xl">
@@ -617,7 +617,7 @@ const ClientSettings = () => {
                 value={preferences.language} 
                 onValueChange={(value) => setPreferences(prev => ({ ...prev, language: value }))}
               >
-                <SelectTrigger className="h-12 sm:h-14 bg-muted/50 border-none focus:ring-primary/20 rounded-2xl px-6 font-medium text-base">
+                <SelectTrigger className="h-12 sm:h-11 bg-muted/50 border-none focus:ring-primary/20 rounded-2xl px-6 font-medium text-base">
                   <SelectValue placeholder="Select language" />
                 </SelectTrigger>
                 <SelectContent className="rounded-2xl border-primary/10 shadow-2xl">
@@ -874,7 +874,7 @@ const ClientSettings = () => {
           <CardContent className="pt-8 pb-8">
             <Button 
               variant="destructive" 
-              className="w-full h-12 sm:h-14 font-black text-lg rounded-2xl transition-[transform] active:scale-[0.98] shadow-lg shadow-destructive/20 min-h-[48px]"
+              className="w-full h-12 sm:h-11 font-black text-lg rounded-2xl transition-[transform] active:scale-[0.98] shadow-lg shadow-destructive/20 min-h-[48px]"
               onClick={() => setShowDeleteDialog(true)}
             >
               <Trash2 className="h-5 w-5 mr-2" />

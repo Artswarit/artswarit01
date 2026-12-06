@@ -1041,7 +1041,7 @@ const ClientDashboard = () => {
 
                   {/* Full width, above the list: on this tab creating a project
                       IS the primary action, which is not true on Overview. */}
-                  <Button className="mb-5 h-14 w-full rounded-2xl text-base" onClick={() => setCreateProjectOpen(true)}>
+                  <Button size="lg" className="mb-5 w-full rounded-2xl text-base" onClick={() => setCreateProjectOpen(true)}>
                     <PlusCircle className="mr-2 h-5 w-5" aria-hidden="true" />
                     New project
                   </Button>

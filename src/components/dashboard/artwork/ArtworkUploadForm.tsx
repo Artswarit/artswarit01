@@ -492,7 +492,7 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
                     type="number"
                     min="0"
                     step="0.01"
-                    className="h-12 sm:h-14 pl-10 sm:pl-12 rounded-xl bg-background border-primary/20 focus:ring-primary/20 focus:border-primary transition-[box-shadow,background-color,border-color,color,fill,stroke] font-medium text-base sm:text-lg tabular-nums"
+                    className="h-12 sm:h-11 pl-10 sm:pl-12 rounded-xl bg-background border-primary/20 focus:ring-primary/20 focus:border-primary transition-[box-shadow,background-color,border-color,color,fill,stroke] font-medium text-base sm:text-lg tabular-nums"
                   />
                 </div>
                 <div className="flex items-start gap-2 text-[10px] sm:text-xs text-muted-foreground/60 font-medium leading-relaxed italic">
@@ -550,7 +550,7 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
                 ? `Uploading ${uploadProgress}%`
                 : 'Publishing…'
             }
-            className="w-full sm:flex-1 h-12 sm:h-14 rounded-2xl font-medium text-sm sm:text-base uppercase tracking-[0.07em] tabular-nums shadow-xl shadow-primary/20 transition-[transform,opacity,box-shadow,background-color,border-color,color,fill,stroke] hover:shadow-2xl hover:-translate-y-1 active:scale-95 disabled:opacity-50 disabled:hover:translate-y-0"
+            className="w-full sm:flex-1 h-12 sm:h-11 rounded-2xl font-medium text-sm sm:text-base uppercase tracking-[0.07em] tabular-nums shadow-xl shadow-primary/20 transition-[transform,opacity,box-shadow,background-color,border-color,color,fill,stroke] hover:shadow-2xl hover:-translate-y-1 active:scale-95 disabled:opacity-50 disabled:hover:translate-y-0"
           >
             <Plus className="h-5 w-5 mr-2" />
             Publish artwork
@@ -561,7 +561,7 @@ const ArtworkUploadForm = ({ onCancel, onSuccess }: ArtworkUploadFormProps) => {
             variant="ghost" 
             onClick={onCancel}
             disabled={isUploading}
-            className="w-full sm:w-auto h-12 sm:h-14 px-10 rounded-2xl font-medium text-[10px] sm:text-xs uppercase tracking-[0.07em] text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-[background-color,border-color,color,fill,stroke]"
+            className="w-full sm:w-auto h-12 sm:h-11 px-10 rounded-2xl font-medium text-[10px] sm:text-xs uppercase tracking-[0.07em] text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-[background-color,border-color,color,fill,stroke]"
           >
             Cancel
           </Button>

@@ -215,7 +215,7 @@ const ArtworkEditModal = ({ artwork, isOpen, onClose, onSave }: ArtworkEditModal
                 value={formData.title}
                 onChange={(e) => handleInputChange('title', e.target.value)}
                 placeholder="Artwork title"
-                className="h-14 rounded-2xl bg-muted/20 border-primary/10 focus:border-primary/30 focus:ring-4 focus:ring-primary/5 transition-[box-shadow,background-color,border-color,color,fill,stroke] font-medium"
+                className="rounded-2xl bg-muted/20 border-primary/10 focus:border-primary/30 focus:ring-4 focus:ring-primary/5 transition-[box-shadow,background-color,border-color,color,fill,stroke] font-medium"
               />
             </div>
 
@@ -386,7 +386,7 @@ const ArtworkEditModal = ({ artwork, isOpen, onClose, onSave }: ArtworkEditModal
                 value={newTag}
                 onChange={(e) => setNewTag(e.target.value)}
                 placeholder="e.g. portrait"
-                className="h-14 rounded-2xl bg-muted/20 border-primary/10 focus:border-primary/30 focus:ring-4 focus:ring-primary/5 transition-[box-shadow,background-color,border-color,color,fill,stroke] font-medium"
+                className="rounded-2xl bg-muted/20 border-primary/10 focus:border-primary/30 focus:ring-4 focus:ring-primary/5 transition-[box-shadow,background-color,border-color,color,fill,stroke] font-medium"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
@@ -394,18 +394,18 @@ const ArtworkEditModal = ({ artwork, isOpen, onClose, onSave }: ArtworkEditModal
                   }
                 }}
               />
-              <Button type="button" onClick={addTag} size="icon" className="h-14 w-14 rounded-2xl shrink-0 shadow-lg shadow-primary/20 hover:shadow-primary/30 active:scale-95 transition-[transform,box-shadow]" aria-label="Add tag">
-                <Plus className="h-7 w-7" />
+              <Button type="button" onClick={addTag} size="icon" className="rounded-2xl shrink-0 shadow-lg shadow-primary/20 hover:shadow-primary/30 active:scale-95 transition-[transform,box-shadow]" aria-label="Add tag">
+                <Plus className="h-5 w-5" />
               </Button>
             </div>
           </div>
 
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row justify-end gap-4 pt-6 border-t border-primary/10">
-            <Button variant="outline" onClick={onClose} disabled={saving} className="w-full sm:w-auto h-14 rounded-2xl sm:px-10 font-medium uppercase tracking-[0.07em] text-xs border-primary/10 hover:bg-primary/5 hover:border-primary/30 transition-[transform,background-color,border-color,color,fill,stroke] active:scale-95 order-2 sm:order-1">
+            <Button variant="outline" onClick={onClose} disabled={saving} size="lg" className="w-full sm:w-auto rounded-2xl sm:px-10 font-medium uppercase tracking-[0.07em] text-xs border-primary/10 hover:bg-primary/5 hover:border-primary/30 transition-[transform,background-color,border-color,color,fill,stroke] active:scale-95 order-2 sm:order-1">
               Cancel
             </Button>
-            <Button onClick={handleSave} loading={saving} className="w-full sm:w-auto h-14 rounded-2xl sm:px-10 font-medium uppercase tracking-[0.07em] text-xs shadow-xl shadow-primary/20 hover:shadow-primary/30 active:scale-95 transition-[transform,box-shadow] gap-3 order-1 sm:order-2">
+            <Button onClick={handleSave} loading={saving} size="lg" className="w-full sm:w-auto rounded-2xl sm:px-10 font-medium uppercase tracking-[0.07em] text-xs shadow-xl shadow-primary/20 hover:shadow-primary/30 active:scale-95 transition-[transform,box-shadow] gap-3 order-1 sm:order-2">
               {!saving && <Save className="h-5 w-5" />}
               {saving ? "Saving changes…" : "Save changes"}
             </Button>

@@ -87,7 +87,7 @@ export function ProjectReviewDialog({
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button className="w-full h-14 rounded-2xl font-bold" onClick={() => onOpenChange(false)}>
+            <Button size="lg" className="w-full rounded-2xl font-bold" onClick={() => onOpenChange(false)}>
               Back to my projects
             </Button>
           </DialogFooter>

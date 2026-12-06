@@ -394,7 +394,7 @@ const MessagingModule = ({ onChatActiveChange }: MessagingModuleProps) => {
                 placeholder="Search conversations…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-12 bg-card/80 dark:bg-background/40 border-muted/20 focus:border-primary/40 focus:ring-4 focus:ring-primary/5 rounded-[1.25rem] h-12 sm:h-14 text-base shadow-token-xs min-h-[48px]"
+                className="pl-12 bg-card/80 dark:bg-background/40 border-muted/20 focus:border-primary/40 focus:ring-4 focus:ring-primary/5 rounded-[1.25rem] h-12 sm:h-11 text-base shadow-token-xs min-h-[48px]"
               />
             </div>
           </div>

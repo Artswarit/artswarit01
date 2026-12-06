@@ -462,7 +462,7 @@ const ServicesManagement: React.FC = () => {
               >
                 Cancel
               </Button>
-              <Button onClick={handleSave} loading={saving} className="h-14 flex-1 font-medium text-[10px] uppercase tracking-[0.07em] rounded-2xl bg-primary text-primary-foreground shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-[transform]">
+              <Button onClick={handleSave} loading={saving} size="lg" className="flex-1 font-medium text-[10px] uppercase tracking-[0.07em] rounded-2xl bg-primary text-primary-foreground shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-[transform]">
                 {saving ? null : editingService ? (
                   <Pencil className="h-4 w-4 mr-2" />
                 ) : (
