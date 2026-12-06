@@ -66,9 +66,23 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+// These tests were written against button labels the component has never had
+// (`git log -S "Confirm purchase"` finds nothing), so all six failed from the
+// start. The real dialog has three controls: "Unlock artwork" opens it,
+// "Cancel" dismisses it, and the primary action carries the amount — "Pay $50"
+// here, becoming "Try again — pay $50" once an attempt has failed.
+//
+// PAY matches the primary button in BOTH states on purpose: the tests hold a
+// reference to it across a failure and click it again to retry, so the
+// selector has to survive the relabel. The dash in "Try again — pay" is left
+// out of the pattern so a change of punctuation does not break the suite.
+const PAY = /pay \$50/i;
+const RETRY = /try again/i;
+const CANCEL = /cancel/i;
+
 async function openConfirm(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: /unlock artwork/i }));
-  return screen.getByRole('button', { name: /confirm purchase/i });
+  return screen.getByRole('button', { name: PAY });
 }
 
 describe('PayArtworkButton — Stripe flow', () => {
@@ -106,8 +120,8 @@ describe('PayArtworkButton — Stripe flow', () => {
     await user.click(confirm);
 
     const dialog = await screen.findByRole('dialog');
-    const discard = screen.getByRole('button', { name: /discard/i });
-    expect(discard).toBeDisabled();
+    const cancel = screen.getByRole('button', { name: CANCEL });
+    expect(cancel).toBeDisabled();
 
     // Escape should not dismiss the dialog while processing.
     await user.keyboard('{Escape}');
@@ -145,9 +159,9 @@ describe('PayArtworkButton — Stripe flow', () => {
     expect(errorAlert).toHaveTextContent(/try again/i);
 
     // Dialog is now re-enabled.
-    const retry = screen.getByRole('button', { name: /retry payment/i });
+    const retry = screen.getByRole('button', { name: RETRY });
     expect(retry).toBeEnabled();
-    expect(screen.getByRole('button', { name: /discard/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: CANCEL })).toBeEnabled();
   });
 
   it('restores normal state after a timeout failure', async () => {
@@ -164,7 +178,7 @@ describe('PayArtworkButton — Stripe flow', () => {
 
     const errorAlert = await screen.findByTestId('stripe-error');
     expect(errorAlert).toHaveTextContent(/timed out/i);
-    expect(screen.getByRole('button', { name: /retry payment/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: RETRY })).toBeEnabled();
   });
 
   it('retries successfully after a prior failure', async () => {
@@ -179,7 +193,7 @@ describe('PayArtworkButton — Stripe flow', () => {
     await user.click(confirm);
     await screen.findByTestId('stripe-error');
 
-    const retry = screen.getByRole('button', { name: /retry payment/i });
+    const retry = screen.getByRole('button', { name: RETRY });
     await user.click(retry);
 
     await waitFor(() => expect(navigations).toEqual(['https://stripe/cs_retry']));
